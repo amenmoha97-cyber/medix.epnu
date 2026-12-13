@@ -2079,7 +2079,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             <div class="student-card-shell">
                 <div class="student-card-intro"><span class="student-card-emblem"><i class="fa-solid fa-id-card"></i></span><div><span class="student-card-kicker">NOVA · STUDENT ID</span><p>اكتب بياناتك، وهنجهز لك بطاقة QR بهوية NOVA. لما تتعمل Scan هيظهر الاسم والكود اللي كتبتهم.</p></div></div>
                 <div class="student-card-fields">
-                    <label class="student-card-field"><span><i class="fa-solid fa-user"></i> الاسم الكامل</span><input id="studentCardName" maxlength="40" autocomplete="name" placeholder="اكتب اسمك الكامل"></label>
+                    <label class="student-card-field"><span><i class="fa-solid fa-user"></i> الاسم الكامل</span><input id="studentCardName" maxlength="100" autocomplete="name" placeholder="اكتب اسمك الكامل"></label>
                     <label class="student-card-field"><span><i class="fa-solid fa-hashtag"></i> الكود الجامعي</span><input id="studentCardCode" maxlength="20" autocomplete="off" placeholder="اكتب الكود الجامعي"></label>
                 </div>
                 <button class="student-card-generate" type="button" onclick="generateStudentQR()"><i class="fa-solid fa-qrcode"></i><span>إنشاء بطاقتي</span><i class="fa-solid fa-arrow-left"></i></button>
@@ -4872,9 +4872,9 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
 function studentCardStorageKey(){return 'nova_student_card:'+getUserKey()}
 function loadStudentCard(){try{const v=JSON.parse(localStorage.getItem(studentCardStorageKey())||'{}');document.getElementById('studentCardName').value=v.name||'';document.getElementById('studentCardCode').value=v.code||'';}catch(_){}}
 let studentQrLibraryPromise;
-function ensureStudentQrLibrary(){if(typeof QRCode!=='undefined')return Promise.resolve(true);if(studentQrLibraryPromise)return studentQrLibraryPromise;studentQrLibraryPromise=new Promise(resolve=>{const sources=['https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js','https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'];let index=0;const next=()=>{if(typeof QRCode!=='undefined'){resolve(true);return;}if(index>=sources.length){resolve(false);return;}const script=document.createElement('script');script.src=sources[index++];script.onload=()=>typeof QRCode!=='undefined'?resolve(true):next();script.onerror=next;document.head.appendChild(script);};next();});return studentQrLibraryPromise;}
+function ensureStudentQrLibrary(){if(window.NovaQR?.toCanvas)return Promise.resolve(true);if(studentQrLibraryPromise)return studentQrLibraryPromise;studentQrLibraryPromise=new Promise(resolve=>{const sources=['https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js','https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js'];let index=0;const next=()=>{if(window.QRCode?.toCanvas){window.NovaQR=window.QRCode;resolve(true);return;}if(index>=sources.length){resolve(false);return;}const script=document.createElement('script');script.src=sources[index++];script.onload=()=>{if(window.QRCode?.toCanvas){window.NovaQR=window.QRCode;resolve(true);}else next();};script.onerror=next;document.head.appendChild(script);};next();});return studentQrLibraryPromise;}
 function generateStudentQR(){
- const name=document.getElementById('studentCardName').value.trim().slice(0,40),code=document.getElementById('studentCardCode').value.trim().slice(0,20),status=document.getElementById('studentQrStatus');
+ const name=document.getElementById('studentCardName').value.trim().slice(0,100),code=document.getElementById('studentCardCode').value.trim().slice(0,40),status=document.getElementById('studentQrStatus');
  if(!name||!code){status.textContent='اكتب الاسم والكود الأول.';return;}
  document.getElementById('studentCardName').value=name;document.getElementById('studentCardCode').value=code;
  status.textContent='جارٍ تجهيز منشئ QR...';
@@ -4883,12 +4883,9 @@ function generateStudentQR(){
 function renderStudentQR(name,code,status){
  const target=document.getElementById('studentQrCode');target.replaceChildren();
  try{
-  const payload='\uFEFF'+`${name}\n${code}`;
-  new QRCode(target,{text:payload,width:280,height:280,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel?.L??1});
-  document.getElementById('studentQrLabel').textContent=`${name} · ${code}`;
-  document.getElementById('studentQrResult').hidden=false;
-  try{localStorage.setItem(studentCardStorageKey(),JSON.stringify({name,code}));}catch(storageError){console.warn('تعذر حفظ بيانات بطاقة الطالب محليًا:',storageError);}
-  status.textContent='اتعمل QR Code بنجاح. جرّب تمسحه بكاميرا موبايل.';
+  const payload=`الاسم: ${name}\nالكود: ${code}`;
+  const canvas=document.createElement('canvas');target.appendChild(canvas);
+  window.NovaQR.toCanvas(canvas,payload,{errorCorrectionLevel:'L',width:280,margin:4,color:{dark:'#111111',light:'#ffffff'}},error=>{if(error){console.error('Student QR generation failed:',error);target.replaceChildren();status.textContent='فشل إنشاء QR: '+(error.message||'تعذر رسم الرمز.');return;}document.getElementById('studentQrLabel').textContent=`${name} · ${code}`;document.getElementById('studentQrResult').hidden=false;try{localStorage.setItem(studentCardStorageKey(),JSON.stringify({name,code}));}catch(storageError){console.warn('تعذر حفظ بيانات بطاقة الطالب:',storageError);}status.textContent='اتعمل QR Code بنجاح. جرّب تمسحه بكاميرا موبايل.';});
  }catch(error){console.error('Student QR generation failed:',error);status.textContent='فشل إنشاء QR: '+(error?.message||'تعذر رسم الرمز في المتصفح.');}
 }
 function downloadStudentQR(){const root=document.getElementById('studentQrCode'),img=root.querySelector('img'),canvas=root.querySelector('canvas'),src=img?.src||canvas?.toDataURL('image/png');if(!src)return;const a=document.createElement('a');a.href=src;a.download='NOVA-student-QR.png';a.click();}
