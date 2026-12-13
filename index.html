@@ -4883,7 +4883,7 @@ function generateStudentQR(){
 function renderStudentQR(name,code,status){
  const target=document.getElementById('studentQrCode');target.replaceChildren();
  try{
-  const payload=`الاسم: ${name}\nالكود: ${code}`;
+  const payload=`${name} | ${code}`;
   const canvas=document.createElement('canvas');target.appendChild(canvas);
   window.NovaQR.toCanvas(canvas,payload,{errorCorrectionLevel:'L',width:280,margin:4,color:{dark:'#111111',light:'#ffffff'}},error=>{if(error){console.error('Student QR generation failed:',error);target.replaceChildren();status.textContent='فشل إنشاء QR: '+(error.message||'تعذر رسم الرمز.');return;}document.getElementById('studentQrLabel').textContent=`${name} · ${code}`;document.getElementById('studentQrResult').hidden=false;try{localStorage.setItem(studentCardStorageKey(),JSON.stringify({name,code}));}catch(storageError){console.warn('تعذر حفظ بيانات بطاقة الطالب:',storageError);}status.textContent='اتعمل QR Code بنجاح. جرّب تمسحه بكاميرا موبايل.';});
  }catch(error){console.error('Student QR generation failed:',error);status.textContent='فشل إنشاء QR: '+(error?.message||'تعذر رسم الرمز في المتصفح.');}
