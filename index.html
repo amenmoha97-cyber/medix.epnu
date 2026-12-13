@@ -2079,7 +2079,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             <div class="student-card-shell">
                 <div class="student-card-intro"><span class="student-card-emblem"><i class="fa-solid fa-id-card"></i></span><div><span class="student-card-kicker">NOVA · STUDENT ID</span><p>اكتب بياناتك، وهنجهز لك بطاقة QR بهوية NOVA. لما تتعمل Scan هيظهر الاسم والكود اللي كتبتهم.</p></div></div>
                 <div class="student-card-fields">
-                    <label class="student-card-field"><span><i class="fa-solid fa-user"></i> الاسم الكامل</span><input id="studentCardName" maxlength="100" autocomplete="name" placeholder="مثال: أمين محمد أمين"></label>
+                    <label class="student-card-field"><span><i class="fa-solid fa-user"></i> الاسم الكامل</span><input id="studentCardName" maxlength="100" autocomplete="name" placeholder="اكتب اسمك الكامل"></label>
                     <label class="student-card-field"><span><i class="fa-solid fa-hashtag"></i> الكود الجامعي</span><input id="studentCardCode" maxlength="40" autocomplete="off" placeholder="اكتب الكود الجامعي"></label>
                 </div>
                 <button class="student-card-generate" type="button" onclick="generateStudentQR()"><i class="fa-solid fa-qrcode"></i><span>إنشاء بطاقتي</span><i class="fa-solid fa-arrow-left"></i></button>
@@ -4881,8 +4881,14 @@ function generateStudentQR(){
 }
 function renderStudentQR(name,code,status){
  const target=document.getElementById('studentQrCode');target.replaceChildren();
- try{new QRCode(target,{text:`الاسم: ${name}\nالكود: ${code}`,width:240,height:240,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});localStorage.setItem(studentCardStorageKey(),JSON.stringify({name,code}));document.getElementById('studentQrLabel').textContent=`${name} · ${code}`;document.getElementById('studentQrResult').hidden=false;status.textContent='اتعمل QR Code بنجاح. جرّب تمسحه بكاميرا موبايل.';}
- catch(_){status.textContent='ماقدرناش نعمل QR. راجع البيانات وجرب تاني.';}
+ try{
+  const payload=`الاسم: ${name}\nالكود: ${code}`;
+  new QRCode(target,{text:payload,width:240,height:240,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel?.M??0});
+  document.getElementById('studentQrLabel').textContent=`${name} · ${code}`;
+  document.getElementById('studentQrResult').hidden=false;
+  try{localStorage.setItem(studentCardStorageKey(),JSON.stringify({name,code}));}catch(storageError){console.warn('تعذر حفظ بيانات بطاقة الطالب محليًا:',storageError);}
+  status.textContent='اتعمل QR Code بنجاح. جرّب تمسحه بكاميرا موبايل.';
+ }catch(error){console.error('Student QR generation failed:',error);status.textContent='فشل إنشاء QR: '+(error?.message||'تعذر رسم الرمز في المتصفح.');}
 }
 function downloadStudentQR(){const root=document.getElementById('studentQrCode'),img=root.querySelector('img'),canvas=root.querySelector('canvas'),src=img?.src||canvas?.toDataURL('image/png');if(!src)return;const a=document.createElement('a');a.href=src;a.download='NOVA-student-QR.png';a.click();}
 document.addEventListener('DOMContentLoaded',loadStudentCard);
