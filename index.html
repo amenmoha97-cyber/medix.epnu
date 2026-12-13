@@ -2079,7 +2079,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             <div class="student-card-shell">
                 <div class="student-card-intro"><span class="student-card-emblem"><i class="fa-solid fa-id-card"></i></span><div><span class="student-card-kicker">NOVA · STUDENT ID</span><p>اكتب بياناتك، وهنجهز لك بطاقة QR بهوية NOVA. لما تتعمل Scan هيظهر الاسم والكود اللي كتبتهم.</p></div></div>
                 <div class="student-card-fields">
-                    <label class="student-card-field"><span><i class="fa-solid fa-user"></i> الاسم الكامل</span><input id="studentCardName" maxlength="50" autocomplete="name" placeholder="اكتب اسمك الكامل"></label>
+                    <label class="student-card-field"><span><i class="fa-solid fa-user"></i> الاسم الكامل</span><input id="studentCardName" maxlength="40" autocomplete="name" placeholder="اكتب اسمك الكامل"></label>
                     <label class="student-card-field"><span><i class="fa-solid fa-hashtag"></i> الكود الجامعي</span><input id="studentCardCode" maxlength="20" autocomplete="off" placeholder="اكتب الكود الجامعي"></label>
                 </div>
                 <button class="student-card-generate" type="button" onclick="generateStudentQR()"><i class="fa-solid fa-qrcode"></i><span>إنشاء بطاقتي</span><i class="fa-solid fa-arrow-left"></i></button>
@@ -4874,8 +4874,9 @@ function loadStudentCard(){try{const v=JSON.parse(localStorage.getItem(studentCa
 let studentQrLibraryPromise;
 function ensureStudentQrLibrary(){if(typeof QRCode!=='undefined')return Promise.resolve(true);if(studentQrLibraryPromise)return studentQrLibraryPromise;studentQrLibraryPromise=new Promise(resolve=>{const sources=['https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js','https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'];let index=0;const next=()=>{if(typeof QRCode!=='undefined'){resolve(true);return;}if(index>=sources.length){resolve(false);return;}const script=document.createElement('script');script.src=sources[index++];script.onload=()=>typeof QRCode!=='undefined'?resolve(true):next();script.onerror=next;document.head.appendChild(script);};next();});return studentQrLibraryPromise;}
 function generateStudentQR(){
- const name=document.getElementById('studentCardName').value.trim(),code=document.getElementById('studentCardCode').value.trim(),status=document.getElementById('studentQrStatus');
+ const name=document.getElementById('studentCardName').value.trim().slice(0,40),code=document.getElementById('studentCardCode').value.trim().slice(0,20),status=document.getElementById('studentQrStatus');
  if(!name||!code){status.textContent='اكتب الاسم والكود الأول.';return;}
+ document.getElementById('studentCardName').value=name;document.getElementById('studentCardCode').value=code;
  status.textContent='جارٍ تجهيز منشئ QR...';
  ensureStudentQrLibrary().then(available=>{if(!available){status.textContent='تعذر تحميل منشئ QR. تأكد من اتصال الإنترنت وجرب تاني.';return;}renderStudentQR(name,code,status);});
 }
