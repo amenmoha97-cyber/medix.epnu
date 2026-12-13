@@ -4883,7 +4883,7 @@ function renderStudentQR(name,code,status){
  const target=document.getElementById('studentQrCode');target.replaceChildren();
  try{
   const payload=`الاسم: ${name}\nالكود: ${code}`;
-  new QRCode(target,{text:payload,width:240,height:240,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel?.M??0});
+  new QRCode(target,{text:payload,width:280,height:280,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel?.L??1});
   document.getElementById('studentQrLabel').textContent=`${name} · ${code}`;
   document.getElementById('studentQrResult').hidden=false;
   try{localStorage.setItem(studentCardStorageKey(),JSON.stringify({name,code}));}catch(storageError){console.warn('تعذر حفظ بيانات بطاقة الطالب محليًا:',storageError);}
