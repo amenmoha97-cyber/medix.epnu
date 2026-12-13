@@ -4888,7 +4888,21 @@ function renderStudentQR(name,code,status){
   window.NovaQR.toCanvas(canvas,payload,{errorCorrectionLevel:'L',width:280,margin:4,color:{dark:'#111111',light:'#ffffff'}},error=>{if(error){console.error('Student QR generation failed:',error);target.replaceChildren();status.textContent='فشل إنشاء QR: '+(error.message||'تعذر رسم الرمز.');return;}document.getElementById('studentQrLabel').textContent=`${name} · ${code}`;document.getElementById('studentQrResult').hidden=false;try{localStorage.setItem(studentCardStorageKey(),JSON.stringify({name,code}));}catch(storageError){console.warn('تعذر حفظ بيانات بطاقة الطالب:',storageError);}status.textContent='اتعمل QR Code بنجاح. جرّب تمسحه بكاميرا موبايل.';});
  }catch(error){console.error('Student QR generation failed:',error);status.textContent='فشل إنشاء QR: '+(error?.message||'تعذر رسم الرمز في المتصفح.');}
 }
-function downloadStudentQR(){const root=document.getElementById('studentQrCode'),img=root.querySelector('img'),canvas=root.querySelector('canvas'),src=img?.src||canvas?.toDataURL('image/png');if(!src)return;const a=document.createElement('a');a.href=src;a.download='NOVA-student-QR.png';a.click();}
+function downloadStudentQR(){
+ const qrRoot=document.getElementById('studentQrCode'),qrCanvas=qrRoot.querySelector('canvas'),qrImage=qrRoot.querySelector('img'),qrSource=qrCanvas||qrImage;
+ if(!qrSource){document.getElementById('studentQrStatus').textContent='أنشئ رمز QR أولًا قبل تنزيل البطاقة.';return;}
+ const name=document.getElementById('studentCardName').value.trim(),code=document.getElementById('studentCardCode').value.trim(),out=document.createElement('canvas');out.width=840;out.height=1160;
+ const ctx=out.getContext('2d'),bg=ctx.createLinearGradient(0,0,840,1160);bg.addColorStop(0,'#1c1914');bg.addColorStop(.55,'#111416');bg.addColorStop(1,'#0c0e10');ctx.fillStyle=bg;ctx.fillRect(0,0,840,1160);
+ ctx.strokeStyle='rgba(212,175,55,.48)';ctx.lineWidth=3;roundRect(ctx,3,3,834,1154,42);ctx.stroke();
+ // Graduation-cap mark, drawn as vector so the downloaded image is self-contained.
+ ctx.save();ctx.translate(76,82);ctx.fillStyle='#d9b45c';ctx.beginPath();ctx.moveTo(0,20);ctx.lineTo(44,0);ctx.lineTo(88,20);ctx.lineTo(44,40);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(18,29);ctx.quadraticCurveTo(44,49,70,29);ctx.lineTo(68,48);ctx.quadraticCurveTo(44,65,20,48);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.fillStyle='#d9b45c';ctx.font='800 40px Inter,Arial,sans-serif';ctx.textAlign='right';ctx.fillText('NOVA',758,92);
+ ctx.fillStyle='#fff';ctx.fillRect(72,150,696,696);const qx=qrCanvas||qrImage;ctx.drawImage(qx,92,170,656,656);
+ ctx.direction='rtl';ctx.textAlign='center';ctx.fillStyle='#f5ebdf';ctx.font='800 31px Cairo,Arial,sans-serif';ctx.fillText(`${name} · ${code}`,420,930,730);
+ ctx.direction='ltr';ctx.fillStyle='#d9b45c';ctx.font='500 25px Inter,Arial,sans-serif';ctx.letterSpacing='4px';ctx.fillText('FOM · EPNU',420,1005);
+ out.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='NOVA-student-card.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');
+}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 document.addEventListener('DOMContentLoaded',loadStudentCard);
 </script>
 </body>
