@@ -2079,8 +2079,8 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             <div class="student-card-shell">
                 <div class="student-card-intro"><span class="student-card-emblem"><i class="fa-solid fa-id-card"></i></span><div><span class="student-card-kicker">NOVA · STUDENT ID</span><p>اكتب بياناتك، وهنجهز لك بطاقة QR بهوية NOVA. لما تتعمل Scan هيظهر الاسم والكود اللي كتبتهم.</p></div></div>
                 <div class="student-card-fields">
-                    <label class="student-card-field"><span><i class="fa-solid fa-user"></i> الاسم الكامل</span><input id="studentCardName" maxlength="100" autocomplete="name" placeholder="اكتب اسمك الكامل"></label>
-                    <label class="student-card-field"><span><i class="fa-solid fa-hashtag"></i> الكود الجامعي</span><input id="studentCardCode" maxlength="40" autocomplete="off" placeholder="اكتب الكود الجامعي"></label>
+                    <label class="student-card-field"><span><i class="fa-solid fa-user"></i> الاسم الكامل</span><input id="studentCardName" maxlength="50" autocomplete="name" placeholder="اكتب اسمك الكامل"></label>
+                    <label class="student-card-field"><span><i class="fa-solid fa-hashtag"></i> الكود الجامعي</span><input id="studentCardCode" maxlength="20" autocomplete="off" placeholder="اكتب الكود الجامعي"></label>
                 </div>
                 <button class="student-card-generate" type="button" onclick="generateStudentQR()"><i class="fa-solid fa-qrcode"></i><span>إنشاء بطاقتي</span><i class="fa-solid fa-arrow-left"></i></button>
                 <div id="studentQrStatus" class="student-card-status" role="status" aria-live="polite"></div>
@@ -4882,7 +4882,7 @@ function generateStudentQR(){
 function renderStudentQR(name,code,status){
  const target=document.getElementById('studentQrCode');target.replaceChildren();
  try{
-  const payload='\uFEFF'+`الاسم: ${name}\nالكود: ${code}`;
+  const payload='\uFEFF'+`${name}\n${code}`;
   new QRCode(target,{text:payload,width:280,height:280,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel?.L??1});
   document.getElementById('studentQrLabel').textContent=`${name} · ${code}`;
   document.getElementById('studentQrResult').hidden=false;
