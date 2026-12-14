@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-<meta name="nova-build" content="20261214-06">
+<meta name="nova-build" content="20261214-09">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MEDIX - Academic Portal</title>
     <link rel="icon" type="image/jpeg" href="logo.jpg">
@@ -1787,12 +1787,12 @@ window.switchAuthMode = switchAuthMode;
 body.nova-locked > header,body.nova-locked > .container,body.nova-locked > footer{visibility:hidden}#novaAdminButton[hidden],#novaAccessGate[hidden],#novaAdminPanel[hidden]{display:none!important}.na-overlay{position:fixed;inset:0;width:100vw;height:100dvh;min-height:100vh;z-index:2500;background:var(--bg-black);color:var(--beige-main);overflow:auto;padding:clamp(16px,4vw,50px);display:grid;align-content:start;gap:20px}.na-gate{place-content:center;text-align:center}.na-card{background:var(--card-black);border:1px solid var(--border-gold);border-radius:22px;padding:clamp(18px,3vw,30px);max-width:1100px;width:100%;margin:auto}.na-gate .na-card{max-width:480px}.na-title{font-family:var(--font-english);color:var(--gold-primary);letter-spacing:2px}.na-muted{color:var(--beige-light);font-size:.9rem}.na-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}.na-actions button,.na-card button{border:1px solid var(--border-gold);border-radius:12px;padding:9px 15px;color:var(--beige-main);background:var(--beige-card);cursor:pointer;font-weight:700}.na-card button:hover{border-color:var(--gold-primary)}.na-card .na-primary{background:var(--gold-primary);color:#15110a}.na-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:22px 0}.na-stat{background:var(--beige-card);padding:15px;border-radius:14px;border:1px solid var(--border-gold)}.na-stat strong{display:block;color:var(--gold-primary);font-size:1.7rem}.na-row{padding:16px 0;border-bottom:1px solid var(--border-gold);display:grid;gap:6px}.na-row small{overflow-wrap:anywhere}.na-card input,.na-card select{background:var(--beige-card);color:var(--beige-main);border:1px solid var(--border-gold);border-radius:10px;padding:10px;max-width:100%}.na-tag{font-size:.8rem;color:var(--gold-primary)}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest?v=20261214-06">
+<link rel="manifest" href="manifest.webmanifest?v=20261214-09">
 <meta name="theme-color" content="#D4AF37">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MEDIX">
-<link rel="apple-touch-icon" href="logo.jpg">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/medix-icon-192.png?v=20261214-09">
 
 </head>
 <body class="nova-locked">
@@ -4843,8 +4843,37 @@ let medixInstallPrompt=null;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();medixInstallPrompt=event;const button=document.getElementById('medixInstallButton');if(button)button.dataset.installReady='true';});
 window.addEventListener('appinstalled',()=>{medixInstallPrompt=null;const button=document.getElementById('medixInstallButton');if(button){button.hidden=true;button.dataset.installReady='false';}});
 async function installMedixApp(){
- if(medixInstallPrompt){const promptEvent=medixInstallPrompt;medixInstallPrompt=null;await promptEvent.prompt();const result=await promptEvent.userChoice;if(result?.outcome==='accepted'){const button=document.getElementById('medixInstallButton');if(button)button.hidden=true;}return;}
- alert('للتثبيت من Microsoft Edge: افتح قائمة ⋯ ثم التطبيقات > تثبيت هذا الموقع كتطبيق. على iPhone: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».');
+ const button=document.getElementById('medixInstallButton');
+ const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ if(isStandalone){alert('MEDIX مثبت بالفعل على هذا الجهاز.');return;}
+ const supportsWebInstall=typeof Navigator!=='undefined'&&typeof Navigator.prototype.install==='function';
+ if(supportsWebInstall){
+  try{await navigator.install();if(button)button.hidden=true;}
+  catch(error){console.warn('MEDIX Web Install API failed:',error);if(error.name!=='AbortError')alert('المتصفح رفض بدء التثبيت. تأكد أن الموقع محدث وأن manifest.webmanifest وأيقونات MEDIX منشورة مع index.html.');}
+  return;
+ }
+ if(medixInstallPrompt){
+  const promptEvent=medixInstallPrompt;medixInstallPrompt=null;
+  try{await promptEvent.prompt();const result=await promptEvent.userChoice;if(result?.outcome==='accepted'&&button)button.hidden=true;}
+  catch(error){console.warn('MEDIX install prompt failed:',error);alert(medixInstallInstructions());}
+  return;
+ }
+ alert(medixInstallInstructions());
+}
+function medixInstallInstructions(){
+ const ua=navigator.userAgent||'';
+ const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const isAndroid=/Android/i.test(ua);
+ if(isIOS)return 'على iPhone أو iPad: من قائمة المشاركة الظاهرة عندك، انزل لآخر القائمة واضغط «تحرير الإجراءات» (Edit Actions)، ثم أضف أو فعّل «إضافة إلى الشاشة الرئيسية» (Add to Home Screen). ارجع لقائمة المشاركة واضغط الخيار، ثم «إضافة». لو لم يظهر في Safari، افتح الموقع في Safari أولاً.';
+ if(isAndroid&&/SamsungBrowser/i.test(ua))return 'على Android باستخدام Samsung Internet: افتح القائمة (≡)، ثم اختر «إضافة الصفحة إلى» > «الشاشة الرئيسية» أو «تثبيت التطبيق».';
+ if(isAndroid&&/Firefox/i.test(ua))return 'على Android باستخدام Firefox: افتح القائمة (⋮)، ثم اختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية». قد يختلف الاسم حسب إصدار المتصفح.';
+ if(isAndroid&&/EdgA/i.test(ua))return 'على Android باستخدام Microsoft Edge: افتح القائمة (⋯)، ثم «إضافة إلى الهاتف» أو «تثبيت التطبيق». إذا لم يظهر الخيار، جرّب Chrome أو Samsung Internet.';
+ if(isAndroid)return 'على Android باستخدام Chrome: افتح القائمة (⋮)، ثم «تثبيت التطبيق» أو «تثبيت وإنشاء اختصار». إذا لم يظهر، اختر «إضافة إلى الشاشة الرئيسية».';
+ if(/Safari/i.test(ua)&&/Macintosh|Mac OS X/i.test(ua)&&!/Chrome|Chromium|Edg\//i.test(ua))return 'على Mac باستخدام Safari: من شريط القوائم اختر File > Add to Dock. وفي Chrome أو Edge استخدم أيقونة التثبيت بجوار شريط العنوان أو خيار Install app من القائمة.';
+ if(/Edg\//i.test(ua))return 'على الكمبيوتر باستخدام Microsoft Edge: افتح القائمة (⋯) > Apps > Install this site as an app.';
+ if(/Chrome\//i.test(ua))return 'على الكمبيوتر باستخدام Google Chrome: افتح القائمة (⋮) > Cast, save, and share > Install page as app، أو اضغط أيقونة التثبيت بجوار شريط العنوان إن ظهرت.';
+ if(/Firefox\//i.test(ua))return 'Firefox على الكمبيوتر لا يعرض تثبيت تطبيقات الويب بالطريقة نفسها في Chrome وEdge. افتح MEDIX في Chrome أو Edge، ثم اختر Install app من القائمة.';
+ return 'افتح قائمة المتصفح وابحث عن «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، جرّب فتح MEDIX في Chrome أو Edge على الكمبيوتر، أو Chrome/Samsung Internet على Android، أو Safari على iPhone وiPad.';
 }
 // Remove the previous project-path worker, then register a network-first app shell.
 if('serviceWorker' in navigator&&location.protocol==='https:'){
