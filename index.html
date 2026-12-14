@@ -1921,6 +1921,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         </div>
         <span class="user-info" id="userInfoDisplay">أهلاً بك</span>
     </div>
+    <button class="theme-toggle" id="medixInstallButton" type="button" onclick="installMedixApp()" title="تثبيت MEDIX كتطبيق"><i class="fa-solid fa-download"></i> تثبيت التطبيق</button>
     <button class="theme-toggle n2-header-search" onclick="n2Search()" title="بحث شامل"><i class="fa-solid fa-magnifying-glass"></i> <span class="n2-search-key">Ctrl K</span></button>
     <button class="theme-toggle" onclick="toggleTheme()" title="تبديل السمة"><i class="fa-solid fa-moon"></i></button>
     <button class="logout-btn" onclick="logout()">خروج <i class="fa-solid fa-right-from-bracket"></i></button>
@@ -4837,8 +4838,21 @@ supabaseClient.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')setTimeo
 </script>
     
 <script>
-// Remove stale NOVA service workers that may keep serving an old index.html.
-if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(list=>list.filter(r=>r.scope.includes('/nova.epnu/')).forEach(r=>r.unregister())).catch(()=>{});if(window.caches)caches.keys().then(keys=>keys.filter(k=>k.toLowerCase().includes('nova')).forEach(k=>caches.delete(k))).catch(()=>{});}
+// Install MEDIX as a PWA under the current GitHub Pages project path.
+let medixInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();medixInstallPrompt=event;const button=document.getElementById('medixInstallButton');if(button)button.dataset.installReady='true';});
+window.addEventListener('appinstalled',()=>{medixInstallPrompt=null;const button=document.getElementById('medixInstallButton');if(button){button.hidden=true;button.dataset.installReady='false';}});
+async function installMedixApp(){
+ if(medixInstallPrompt){const promptEvent=medixInstallPrompt;medixInstallPrompt=null;await promptEvent.prompt();const result=await promptEvent.userChoice;if(result?.outcome==='accepted'){const button=document.getElementById('medixInstallButton');if(button)button.hidden=true;}return;}
+ alert('للتثبيت من Microsoft Edge: افتح قائمة ⋯ ثم التطبيقات > تثبيت هذا الموقع كتطبيق. على iPhone: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».');
+}
+// Remove the previous project-path worker, then register a network-first app shell.
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ const medixAppRoot=new URL('./',location.href);
+ navigator.serviceWorker.getRegistrations().then(list=>Promise.all(list.filter(registration=>new URL(registration.scope).pathname.includes('/nova.epnu/')).map(registration=>registration.unregister()))).catch(()=>{});
+ navigator.serviceWorker.register(new URL('service-worker.js',medixAppRoot).href,{scope:medixAppRoot.pathname}).catch(error=>console.warn('MEDIX service worker registration failed:',error));
+ if(window.caches)caches.keys().then(keys=>keys.filter(key=>key.toLowerCase().includes('nova')).forEach(key=>caches.delete(key))).catch(()=>{});
+}
 // Poll the published build marker and apply GitHub Pages updates automatically.
 (function(){const current=document.querySelector('meta[name="nova-build"]')?.content;if(!current)return;let checking=false;async function checkPublishedBuild(){if(checking||document.hidden)return;checking=true;try{const url=new URL('index.html',location.href);url.searchParams.set('_nova_check',Date.now());const response=await fetch(url,{cache:'no-store',credentials:'same-origin'});if(!response.ok)return;const html=await response.text(),match=html.match(/<meta\s+name=["']nova-build["']\s+content=["']([^"']+)["']/i);if(match&&match[1]!==current)location.reload();}catch(error){console.debug('NOVA update check postponed:',error);}finally{checking=false;}}setTimeout(checkPublishedBuild,15000);setInterval(checkPublishedBuild,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPublishedBuild();});})();
 </script>
