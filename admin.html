@@ -154,6 +154,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 <div class="stat"><strong id="announcementStatus">جارٍ التحميل</strong><span>الإعلانات العامة</span><small id="announcementInfo"></small></div>
 <div class="stat"><strong>مؤجل</strong><span>التحكم في ظهور البلوكات</span><small>سيتم تفعيله في المرحلة الأخيرة</small></div>
 </div>
+<div class="maincard" style="margin-top:16px"><div class="sectionhead"><div><h3>طلبات التسجيل الجديدة</h3><p>اختر هل يحتاج الحساب الجديد موافقة الإدارة أم يُفعّل تلقائيًا.</p></div><strong id="registrationModeStatus">جارٍ التحميل</strong></div><div class="notice" id="registrationModeInfo">الإعداد يطبق على الحسابات الجديدة فقط؛ لن يغيّر حالات الحسابات الموجودة.</div><button class="btn primary" id="registrationModeToggle" type="button" style="margin-top:12px" disabled>تغيير وضع التسجيل</button><div class="msg" id="registrationModeMsg"></div></div>
 <div class="notice" id="platformSettingsMsg" style="margin-top:16px">يتم تحميل الحالة من Supabase.</div>
 <button class="btn" id="refreshPlatformSettings" type="button" style="margin-top:12px">تحديث الحالات</button>
 </div></section>
@@ -171,6 +172,7 @@ const { createClient } = supabase;
 const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let users = [];
 let studentProgressRows = [];
+let registrationApprovalRequired = true;
 const $ = id => document.getElementById(id);
 // Any iframe must use the parent-session handoff; the parent-origin check below
 // still rejects messages from other origins without reading parent.location.
@@ -195,7 +197,7 @@ async function loadPlatformSettings(){
  try{
   await verifyOwner();
   const [mRes,aRes]=await Promise.all([
-   supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message').eq('id',1).single(),
+   supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message,registration_approval_required').eq('id',1).single(),
    supabaseClient.from('nova_global_announcements').select('is_published,title').eq('id',1).single()
   ]);
   if(mRes.error)throw new Error('وضع الصيانة: '+mRes.error.message);
@@ -204,9 +206,33 @@ async function loadPlatformSettings(){
   $('maintenanceInfo').textContent=mRes.data.maintenance_message||'لا توجد رسالة صيانة';
   $('announcementStatus').textContent=aRes.data.is_published?'منشور':'مخفي';
   $('announcementInfo').textContent=aRes.data.title||'لا يوجد عنوان إعلان';
+  registrationApprovalRequired=mRes.data.registration_approval_required!==false;
+  $('registrationModeStatus').textContent=registrationApprovalRequired?'موافقة مطلوبة':'تفعيل تلقائي';
+  $('registrationModeStatus').style.color=registrationApprovalRequired?'#f3d779':'#64e2a6';
+  $('registrationModeToggle').textContent=registrationApprovalRequired?'السماح بالدخول التلقائي':'إلزام الموافقة على التسجيل';
+  $('registrationModeToggle').disabled=false;
+  $('registrationModeInfo').textContent=registrationApprovalRequired?'الحسابات الجديدة ستنتظر موافقة الإدارة.':'الحسابات الجديدة ستُفعّل تلقائيًا. الحسابات السابقة لن تتغير.';
   msg.textContent='تم تحديث الحالات مباشرة من قاعدة البيانات.';
- }catch(e){$('maintenanceStatus').textContent='غير متاح';$('announcementStatus').textContent='غير متاح';if(msg)msg.textContent='تعذر تحميل الحالات: '+e.message;}
+ }catch(e){$('maintenanceStatus').textContent='غير متاح';$('announcementStatus').textContent='غير متاح';$('registrationModeStatus').textContent='غير متاح';$('registrationModeToggle').disabled=true;if(msg)msg.textContent='تعذر تحميل الحالات: '+e.message;}
 }
+async function toggleRegistrationApproval(){
+ const button=$('registrationModeToggle');button.disabled=true;message('registrationModeMsg','جارٍ حفظ وضع التسجيل...');
+ try{
+  await verifyOwner();
+  const next=!registrationApprovalRequired;
+  const {data,error}=await supabaseClient.rpc('nova_set_registration_approval',{p_required:next});
+  if(error)throw error;
+  if(data!==true)throw new Error('لم يؤكد الخادم حفظ وضع التسجيل.');
+  registrationApprovalRequired=next;
+  $('registrationModeStatus').textContent=next?'موافقة مطلوبة':'تفعيل تلقائي';
+  $('registrationModeStatus').style.color=next?'#f3d779':'#64e2a6';
+  $('registrationModeToggle').textContent=next?'السماح بالدخول التلقائي':'إلزام الموافقة على التسجيل';
+  $('registrationModeInfo').textContent=next?'الحسابات الجديدة ستنتظر موافقة الإدارة.':'الحسابات الجديدة ستُفعّل تلقائيًا. الحسابات السابقة لن تتغير.';
+  message('registrationModeMsg','تم حفظ وضع التسجيل.');
+ }catch(e){message('registrationModeMsg','تعذر تغيير وضع التسجيل: '+e.message);}
+ finally{button.disabled=false;}
+}
+document.getElementById('registrationModeToggle').addEventListener('click',toggleRegistrationApproval);
 async function showApp(){
   if(isEmbeddedOwnerConsole && !ownerSessionReceived){
     $('loginCard').classList.add('hidden');$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;
