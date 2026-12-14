@@ -50,6 +50,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
       <nav class="side">
         <button class="active" data-view="overview"><i class="fa-solid fa-gauge-high"></i> Overview</button>
         <button data-view="users"><i class="fa-solid fa-users"></i> إدارة المستخدمين</button>
+        <button data-view="progress"><i class="fa-solid fa-chart-line"></i> تقدم الطلاب</button>
         <button data-view="content"><i class="fa-solid fa-book-open"></i> المحتوى والبلوكات</button>
         <button data-view="timetable"><i class="fa-solid fa-calendar-days"></i> الجدول الدراسي</button>
         <button data-view="analytics"><i class="fa-solid fa-chart-line"></i> الإحصائيات</button>
@@ -80,6 +81,16 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
             <div class="toolbar"><input class="field" id="userSearch" placeholder="ابحث بالبريد أو الاسم..." oninput="renderUsers()"><select class="field" id="statusFilter" onchange="renderUsers()"><option value="">كل الحالات</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="blocked">Blocked</option></select></div>
             <div class="tablewrap"><table><thead><tr><th>المستخدم</th><th>البريد</th><th>الحالة</th><th>الصلاحية</th><th>تاريخ الانتهاء</th><th>إجراءات</th></tr></thead><tbody id="usersBody"><tr><td colspan="6">جارٍ التحميل...</td></tr></tbody></table></div>
             <div class="msg" id="usersMsg"></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-progress">
+          <div class="maincard">
+            <div class="sectionhead"><div><h3>متابعة تقدم الطلاب</h3><p>يعرض الملفات التي وضع الطالب عليها «ذاكرته» أو «راجعه»، وآخر تحديث لها.</p></div><button class="btn" id="refreshProgressBtn" type="button"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
+            <div class="notice" id="progressNotice">يُحفظ التقدم بعد تشغيل إعداد Supabase الخاص بالميزة. كل طالب يرى بياناته فقط؛ عرض جميع الطلاب متاح للمالك.</div>
+            <div class="toolbar" style="margin-top:14px"><input class="field" id="progressSearch" placeholder="ابحث باسم الطالب أو البريد..." oninput="renderStudentProgress()"></div>
+            <div class="tablewrap"><table style="min-width:760px"><thead><tr><th>الطالب</th><th>البريد</th><th>ملفات مسجلة</th><th>ذاكرته</th><th>راجعه</th><th>آخر نشاط</th><th>التفاصيل</th></tr></thead><tbody id="progressBody"><tr><td colspan="7">اضغط تحديث لتحميل تقدم الطلاب.</td></tr></tbody></table></div>
+            <div class="msg" id="progressMsg"></div>
           </div>
         </section>
 
@@ -159,6 +170,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_L-R6C_VpaL0MJR_DLVz-3Q_NbvPiKae
 const { createClient } = supabase;
 const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let users = [];
+let studentProgressRows = [];
 const $ = id => document.getElementById(id);
 // Any iframe must use the parent-session handoff; the parent-origin check below
 // still rejects messages from other origins without reading parent.location.
@@ -270,6 +282,54 @@ async function loadUsers(){
     renderUsers();updateStats();message('usersMsg','تم تحديث البيانات.');
   }catch(e){message('usersMsg','تعذر تحميل المستخدمين: '+e.message);}
 }
+async function loadStudentProgress(){
+  message('progressMsg','جارٍ تحميل تقدم الطلاب...');
+  $('progressNotice').textContent='يتم تحميل السجلات المحفوظة في Supabase.';
+  try{
+    await verifyOwner();
+    const rows=[];const pageSize=1000;
+    for(let from=0;from<100000;from+=pageSize){
+      const {data,error}=await supabaseClient.from('nova_student_progress').select('user_id,resource_url,resource_title,subject_name,block_code,memorized,reviewed,updated_at').order('updated_at',{ascending:false}).range(from,from+pageSize-1);
+      if(error)throw error;
+      rows.push(...(data||[]));
+      if(!data||data.length<pageSize)break;
+    }
+    studentProgressRows=rows;
+    renderStudentProgress();
+    $('progressNotice').textContent='تم تحميل تقدم الطلاب من قاعدة البيانات. تظهر هنا الملفات التي حدّد الطالب حالتها.';
+    message('progressMsg',`تم تحميل ${rows.length} سجل تقدم.`);
+  }catch(e){
+    studentProgressRows=[];renderStudentProgress();
+    $('progressNotice').textContent='إذا كان الجدول غير موجود، شغّل ملف nova-student-progress.sql في Supabase SQL Editor.';
+    message('progressMsg','تعذر تحميل التقدم: '+e.message);
+  }
+}
+function renderStudentProgress(){
+  const body=$('progressBody');if(!body)return;body.replaceChildren();
+  const query=$('progressSearch').value.trim().toLowerCase();
+  const byUser=new Map();
+  for(const row of studentProgressRows){if(!byUser.has(row.user_id))byUser.set(row.user_id,[]);byUser.get(row.user_id).push(row);}
+  const students=users.filter(u=>!u.is_admin&&(!query||`${u.full_name||u.name||''} ${u.email||''}`.toLowerCase().includes(query)));
+  for(const student of students){
+    const rows=byUser.get(student.user_id)||[];
+    const tr=document.createElement('tr');
+    const latest=rows.reduce((max,r)=>!max||new Date(r.updated_at)>new Date(max)?r.updated_at:max,null);
+    const name=esc(student.full_name||student.name||'طالب');
+    tr.innerHTML=`<td>${name}</td><td dir="ltr">${esc(student.email||'—')}</td><td>${rows.length}</td><td>${rows.filter(r=>r.memorized).length}</td><td>${rows.filter(r=>r.reviewed).length}</td><td>${latest?new Date(latest).toLocaleString('ar-EG'):'—'}</td><td><button type="button" class="btn" data-progress-details="${esc(student.user_id)}">عرض</button></td>`;
+    body.append(tr);
+    const detail=document.createElement('tr');detail.hidden=true;detail.dataset.progressDetail=student.user_id;
+    const cell=document.createElement('td');cell.colSpan=7;
+    cell.innerHTML=rows.length?`<div class="notice"><strong>تفاصيل التقدم — ${name}</strong><div style="margin-top:10px;display:grid;gap:8px">${rows.map(r=>`<div style="padding:9px;border-bottom:1px solid #30291c"><strong>${esc(r.resource_title||'مورد دراسي')}</strong><br><small>${esc(r.subject_name||'—')} · ${esc(r.block_code||'—')} · ${r.memorized?'ذاكرته':''}${r.memorized&&r.reviewed?'، ':''}${r.reviewed?'راجعه':''}</small></div>`).join('')}</div></div>`:'<div class="notice">لا توجد حالات مذاكرة مسجلة لهذا الطالب حتى الآن.</div>';
+    detail.append(cell);body.append(detail);
+  }
+  if(!students.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="7">لا توجد نتائج مطابقة.</td>';body.append(tr);}
+}
+document.getElementById('progressBody').addEventListener('click',event=>{
+  const button=event.target.closest('[data-progress-details]');if(!button)return;
+  const row=document.querySelector(`[data-progress-detail="${CSS.escape(button.dataset.progressDetails)}"]`);
+  if(row)row.hidden=!row.hidden;
+});
+document.getElementById('refreshProgressBtn').addEventListener('click',loadStudentProgress);
 function updateStats(){
   $('totalUsers').textContent=users.length;
   $('approvedUsers').textContent=users.filter(u=>u.status==='approved').length;
@@ -454,6 +514,7 @@ document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',
   document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('active',x===b));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+b.dataset.view));
   if(b.dataset.view==='content')loadContent();
+  if(b.dataset.view==='progress')loadStudentProgress();
   if(b.dataset.view==='timetable')loadTimetable();
   if(b.dataset.view==='overview')loadSystemStatus();if(b.dataset.view==='settings')loadPlatformSettings();
 }));
