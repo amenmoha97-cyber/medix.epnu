@@ -1787,12 +1787,12 @@ window.switchAuthMode = switchAuthMode;
 body.nova-locked > header,body.nova-locked > .container,body.nova-locked > footer{visibility:hidden}#novaAdminButton[hidden],#novaAccessGate[hidden],#novaAdminPanel[hidden]{display:none!important}.na-overlay{position:fixed;inset:0;width:100vw;height:100dvh;min-height:100vh;z-index:2500;background:var(--bg-black);color:var(--beige-main);overflow:auto;padding:clamp(16px,4vw,50px);display:grid;align-content:start;gap:20px}.na-gate{place-content:center;text-align:center}.na-card{background:var(--card-black);border:1px solid var(--border-gold);border-radius:22px;padding:clamp(18px,3vw,30px);max-width:1100px;width:100%;margin:auto}.na-gate .na-card{max-width:480px}.na-title{font-family:var(--font-english);color:var(--gold-primary);letter-spacing:2px}.na-muted{color:var(--beige-light);font-size:.9rem}.na-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}.na-actions button,.na-card button{border:1px solid var(--border-gold);border-radius:12px;padding:9px 15px;color:var(--beige-main);background:var(--beige-card);cursor:pointer;font-weight:700}.na-card button:hover{border-color:var(--gold-primary)}.na-card .na-primary{background:var(--gold-primary);color:#15110a}.na-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:22px 0}.na-stat{background:var(--beige-card);padding:15px;border-radius:14px;border:1px solid var(--border-gold)}.na-stat strong{display:block;color:var(--gold-primary);font-size:1.7rem}.na-row{padding:16px 0;border-bottom:1px solid var(--border-gold);display:grid;gap:6px}.na-row small{overflow-wrap:anywhere}.na-card input,.na-card select{background:var(--beige-card);color:var(--beige-main);border:1px solid var(--border-gold);border-radius:10px;padding:10px;max-width:100%}.na-tag{font-size:.8rem;color:var(--gold-primary)}
 </style>
 
-<link rel="manifest" href="/nova.epnu/manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#D4AF37">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MEDIX">
-<link rel="apple-touch-icon" href="/nova.epnu/logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
 
 </head>
 <body class="nova-locked">
@@ -2402,6 +2402,62 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             all[getUserKey()] = map;
             localStorage.setItem('nova_file_status', JSON.stringify(all));
         }
+        function getProgressMetadata(url) {
+            for (const [subject, blocks] of Object.entries(subjectFiles || {})) {
+                for (const [blockCode, block] of Object.entries(blocks || {})) {
+                    const groups = [block?.Data?.Lectures, block?.Data?.Prelabs, block?.Data?.Records, block?.['From Doctor'], block?.['Past Exams'], block?.['Question Bank']];
+                    for (const files of groups) {
+                        const file = (files || []).find(item => item?.url === url);
+                        if (file) return { subject_name: subject, block_code: blockCode, resource_title: file.name || file.title || url };
+                    }
+                }
+            }
+            return { subject_name: '', block_code: '', resource_title: String(url).split('/').pop() || 'مورد دراسي' };
+        }
+        async function persistStudentProgress(url, status) {
+            try {
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (error) throw error;
+                const user = data?.session?.user;
+                if (!user?.id) return;
+                const meta = getProgressMetadata(url);
+                const { error: saveError } = await supabaseClient.from('nova_student_progress').upsert({
+                    user_id: user.id, resource_url: url, subject_name: meta.subject_name, block_code: meta.block_code,
+                    resource_title: meta.resource_title, memorized: !!status.memorized, reviewed: !!status.reviewed,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'user_id,resource_url' });
+                if (saveError) throw saveError;
+            } catch (error) { console.warn('Student progress was saved locally but cloud sync failed:', error.message); }
+        }
+        async function syncStudentProgressFromCloud() {
+            try {
+                const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+                if (sessionError) throw sessionError;
+                const userId = sessionData?.session?.user?.id;
+                if (!userId) return;
+                const { data: rows, error } = await supabaseClient.from('nova_student_progress').select('resource_url,subject_name,block_code,resource_title,memorized,reviewed').eq('user_id', userId);
+                if (error) throw error;
+                const map = getFileStatusMap();
+                const cloudUrls = new Set();
+                for (const row of rows || []) {
+                    cloudUrls.add(row.resource_url);
+                    map[row.resource_url] = { memorized: !!row.memorized, reviewed: !!row.reviewed };
+                }
+                saveFileStatusMap(map);
+                const pending = Object.entries(map).filter(([url, status]) => !cloudUrls.has(url) && (status.memorized || status.reviewed)).map(([url, status]) => {
+                    const meta = getProgressMetadata(url);
+                    return { user_id: userId, resource_url: url, subject_name: meta.subject_name, block_code: meta.block_code, resource_title: meta.resource_title, memorized: !!status.memorized, reviewed: !!status.reviewed, updated_at: new Date().toISOString() };
+                });
+                if (pending.length) {
+                    const { error: saveError } = await supabaseClient.from('nova_student_progress').upsert(pending, { onConflict: 'user_id,resource_url' });
+                    if (saveError) throw saveError;
+                }
+                updateDashboardStats();
+                refreshBlockCards();
+                if (currentSubjectModal.subject && document.getElementById('dynamicSubjectModal')) refreshSubjectModal();
+                if (typeof n2Home === 'function') n2Home();
+            } catch (error) { console.warn('Student progress cloud sync is unavailable:', error.message); }
+        }
         function getFileStatus(url) {
             const m = getFileStatusMap();
             const s = m[url];
@@ -2414,6 +2470,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             cur[field] = !cur[field];
             map[url] = cur;
             saveFileStatusMap(map);
+            persistStudentProgress(url, cur);
             if (currentSubjectModal.subject && document.getElementById('dynamicSubjectModal')) refreshSubjectModal();
             updatePdfStatusButtons();
             updateAudioStatusButtons();
@@ -4705,7 +4762,7 @@ async function showMainApp(name){if(naBusy)return;naBusy=true;try{const {data:s,
 // Maintenance check: owners may enter; students see the maintenance screen.
 try{const {data:maintenance,error:maintenanceError}=await supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message').eq('id',1).single();if(maintenanceError)throw maintenanceError;if(maintenance?.maintenance_mode===true&&!ownerAccess){novaGate('NOVA تحت الصيانة',maintenance.maintenance_message||'المنصة تحت الصيانة مؤقتًا. يرجى المحاولة لاحقًا.');return;}}catch(maintenanceReadError){console.warn('NOVA maintenance setting could not be read; access remains available:',maintenanceReadError.message);}
 novaAnnouncementLoadForStudent();
-document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');}document.getElementById('authOverlay').removeAttribute('aria-busy');loadNOVAAdminFiles().then(()=>{novaSubscribeContentRealtime();}).catch(error=>console.warn('Content loaded after sign-in:',error));}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات NOVA Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
+document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');}document.getElementById('authOverlay').removeAttribute('aria-busy');syncStudentProgressFromCloud();loadNOVAAdminFiles().then(()=>{novaSubscribeContentRealtime();}).catch(error=>console.warn('Content loaded after sign-in:',error));}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات NOVA Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
 async function novaOwnerConsoleOpen(){
  const trigger=document.getElementById('novaOwnerConsoleButton');if(trigger.hidden)return;
  const panel=document.getElementById('novaOwnerConsole');const frame=document.getElementById('novaOwnerConsoleFrame');
@@ -4717,7 +4774,10 @@ async function novaOwnerConsoleOpen(){
  frame.dataset.loaded='false';
  frame.__novaOwnerLoadHandler=async()=>{frame.dataset.loaded='true';await sendSession();};
  frame.addEventListener('load',frame.__novaOwnerLoadHandler,{once:true});
- frame.src='/nova.epnu/admin.html?embedded=1&v='+Date.now();
+ const ownerConsoleUrl=new URL('admin.html',document.baseURI);
+ ownerConsoleUrl.searchParams.set('embedded','1');
+ ownerConsoleUrl.searchParams.set('v',Date.now());
+ frame.src=ownerConsoleUrl.href;
 }
 
 function novaOwnerConsoleClose(){const panel=document.getElementById('novaOwnerConsole');if(!panel)return;panel.hidden=true;panel.style.display='none';document.body.style.overflow='';const frame=document.getElementById('novaOwnerConsoleFrame');if(frame){if(frame.__novaOwnerLoadHandler)frame.removeEventListener('load',frame.__novaOwnerLoadHandler);frame.removeAttribute('src');frame.dataset.loaded='false';frame.__novaOwnerLoadHandler=null;}}
