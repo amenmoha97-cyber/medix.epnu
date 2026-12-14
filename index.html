@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-<meta name="nova-build" content="20261214-04">
+<meta name="nova-build" content="20261214-05">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MEDIX - Academic Portal</title>
     <link rel="icon" type="image/jpeg" href="logo.jpg">
@@ -3926,12 +3926,12 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 if (!authData.user) { setBtnLoading(btn, false); return showErr("فشل إنشاء الحساب."); }
                 setBtnLoading(btn, false);
                 if (!authData.session) {
-                    showErr("✅ تم إنشاء الحساب. أكد بريدك الإلكتروني ثم سجل الدخول. سيظل الحساب في انتظار موافقة الإدارة.", true);
+                    showErr("✅ تم إنشاء الحساب. أكد بريدك الإلكتروني ثم سجل الدخول؛ وسيُفعّل الحساب حسب وضع التسجيل الحالي.", true);
                     return;
                 }
                 localStorage.setItem("nova_active_user", JSON.stringify({name, email, supabaseId: authData.user.id}));
                 setBtnSuccess(btn);
-                showErr("✅ تم إنشاء الحساب. جارٍ التحقق من موافقة الإدارة...", true);
+                showErr("✅ تم إنشاء الحساب. جارٍ تفعيل الحساب حسب وضع التسجيل الحالي...", true);
                 setTimeout(() => { showMainApp(name); }, 900);
             } catch (err) {
                 console.error(err);
