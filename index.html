@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-<meta name="nova-build" content="20261214-03">
+<meta name="nova-build" content="20261214-04">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MEDIX - Academic Portal</title>
     <link rel="icon" type="image/jpeg" href="logo.jpg">
@@ -4762,7 +4762,7 @@ async function showMainApp(name){if(naBusy)return;naBusy=true;try{const {data:s,
 // Maintenance check: owners may enter; students see the maintenance screen.
 try{const {data:maintenance,error:maintenanceError}=await supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message').eq('id',1).single();if(maintenanceError)throw maintenanceError;if(maintenance?.maintenance_mode===true&&!ownerAccess){novaGate('NOVA تحت الصيانة',maintenance.maintenance_message||'المنصة تحت الصيانة مؤقتًا. يرجى المحاولة لاحقًا.');return;}}catch(maintenanceReadError){console.warn('NOVA maintenance setting could not be read; access remains available:',maintenanceReadError.message);}
 novaAnnouncementLoadForStudent();
-document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');}document.getElementById('authOverlay').removeAttribute('aria-busy');syncStudentProgressFromCloud();loadNOVAAdminFiles().then(()=>{novaSubscribeContentRealtime();}).catch(error=>console.warn('Content loaded after sign-in:',error));}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات NOVA Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
+document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');}document.getElementById('authOverlay').removeAttribute('aria-busy');loadNOVAAdminFiles().then(()=>{novaSubscribeContentRealtime();syncStudentProgressFromCloud();}).catch(error=>console.warn('Content loaded after sign-in:',error));}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات NOVA Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
 async function novaOwnerConsoleOpen(){
  const trigger=document.getElementById('novaOwnerConsoleButton');if(trigger.hidden)return;
  const panel=document.getElementById('novaOwnerConsole');const frame=document.getElementById('novaOwnerConsoleFrame');
