@@ -98,7 +98,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
           <div class="maincard">
             <div class="sectionhead"><div><h3>إدارة البلوكات</h3><p>إظهار وإخفاء البلوكات المتاحة للطلاب.</p></div><button class="btn" onclick="loadContent()"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
             <div class="toolbar" id="blocksToolbar"></div>
-            <div class="tablewrap"><table><thead><tr><th>البلوك</th><th>الاسم</th><th>الترتيب</th><th>الظهور</th><th>إجراء</th></tr></thead><tbody id="blocksBody"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
+            <div class="tablewrap"><table><thead><tr><th>البلوك</th><th>الاسم</th><th>الترتيب</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="blocksBody"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
             <div class="msg" id="contentMsg"></div>
           </div>
           <div class="maincard">
@@ -464,13 +464,27 @@ function renderBlocks(){
  const body=$('blocksBody');body.replaceChildren();
  contentBlocks.forEach(b=>{
   const tr=document.createElement('tr');
-  tr.innerHTML=`<td>${esc(b.block_code)}</td><td>${esc(b.title)}</td><td>${esc(b.sort_order)}</td><td><span class="status ${b.is_visible?'approved':'blocked'}">${b.is_visible?'ظاهر':'مخفي'}</span></td><td></td>`;
-  const btn=document.createElement('button');btn.className='btn';btn.textContent=b.is_visible?'إخفاء':'إظهار';
-  btn.onclick=async()=>{try{await verifyOwner();const {error}=await supabaseClient.from('nova_content_blocks').update({is_visible:!b.is_visible,updated_at:new Date().toISOString()}).eq('id',b.id);if(error)throw error;await loadContent();}catch(e){message('contentMsg',e.message);}};
-  tr.lastElementChild.append(btn);body.append(tr);
+  tr.innerHTML=`<td>${esc(b.block_code)}</td><td>${esc(b.title)}</td><td>${esc(b.sort_order)}</td>
+   <td><span class="status ${b.is_visible?'approved':'blocked'}">${b.is_visible?'ظاهر':'مخفي'}</span>
+   <span class="status ${b.is_locked?'blocked':'approved'}">${b.is_locked?'مقفول':'مفتوح'}</span></td><td></td>`;
+  const visibility=document.createElement('button');visibility.className='btn';visibility.textContent=b.is_visible?'إخفاء':'إظهار';
+  const lock=document.createElement('button');lock.className='btn';lock.textContent=b.is_locked?'فتح القفل':'قفل البلوك';
+  async function update(values){
+   visibility.disabled=lock.disabled=true;
+   try{
+    await verifyOwner();
+    const {error}=await supabaseClient.from('nova_content_blocks').update({...values,updated_at:new Date().toISOString()}).eq('id',b.id);
+    if(error)throw error;await loadContent();
+   }catch(e){message('contentMsg',e.message);}
+   finally{visibility.disabled=lock.disabled=false;}
+  }
+  visibility.onclick=()=>update({is_visible:!b.is_visible});
+  lock.onclick=()=>update({is_locked:!b.is_locked});
+  tr.lastElementChild.append(visibility,lock);body.append(tr);
  });
  if(!contentBlocks.length)body.innerHTML='<tr><td colspan="5">لا توجد بلوكات.</td></tr>';
 }
+
 let draggedContentId=null;
 function contentGroupKey(x){return [x._kind||'core',x.area_type||'core',x.block_code,x.subject_name,x.category].join('||');}
 function renderContentFiles(){
