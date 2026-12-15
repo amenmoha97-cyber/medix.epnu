@@ -2803,7 +2803,7 @@ document.addEventListener('click', event => {
                 if (due.length > 0) {
                     const newlyDue = due.filter(a => !window._apptNotified.has(a.id));
                     if (newlyDue.length > 0) {
-                        playAlarmSound('appointment');
+                        ringAppointmentPulse(newlyDue);
                         newlyDue.forEach(a => {
                             window._apptNotified.add(a.id);
                             if (window.novaToast) {
@@ -2842,6 +2842,7 @@ document.addEventListener('click', event => {
                 if (cdSeconds) cdSeconds.innerText = String(s).padStart(2,'0');
                 if (label) label.innerText = '⏳ الموعد القادم: ' + next.title;
             }
+            syncAppointmentPulse();
             tick();
             window._apptInterval = setInterval(tick, 1000);
         }
@@ -3323,6 +3324,137 @@ document.addEventListener('click', event => {
             return _alarmCtx;
         }
         function ensureAudioCtx() { getAlarmCtx(); }
+
+        // Pulse is reserved for "فكرني". Other timer sounds remain unchanged.
+        let appointmentPulseSource = null;
+        let appointmentPulseOwner = null;
+        let appointmentPulseItems = [];
+        let appointmentPulseBuffer = null;
+        let appointmentPulsePreviousFocus = null;
+
+        function appointmentPulseKey() { return 'medix_ringing_appointments:' + getUserKey(); }
+        function readAppointmentPulse() {
+            try {
+                const items = JSON.parse(localStorage.getItem(appointmentPulseKey()) || '[]');
+                return Array.isArray(items) ? items : [];
+            } catch (e) { return []; }
+        }
+        function saveAppointmentPulse(items) {
+            try { localStorage.setItem(appointmentPulseKey(), JSON.stringify(items)); } catch (e) {}
+        }
+        function makeAppointmentPulseBuffer(ctx) {
+            const rate = ctx.sampleRate;
+            const buffer = ctx.createBuffer(1, rate * 3, rate);
+            const data = buffer.getChannelData(0);
+            const tau = 2 * Math.PI;
+            for (let n = 0; n < 10; n++) {
+                const start = Math.floor((0.07 + n * 0.285) * rate);
+                const count = Math.floor(0.14 * rate);
+                const volume = n % 2 ? 0.55 : 0.9;
+                for (let i = 0; i < count && start + i < data.length; i++) {
+                    const t = i / rate;
+                    const fade = Math.max(0, Math.min(1, t / 0.008, (0.14 - t) / 0.035));
+                    const phase = tau * 440 * t;
+                    data[start + i] = fade * volume * (0.8 * Math.sin(phase) + 0.12 * Math.sin(3 * phase));
+                }
+            }
+            return buffer;
+        }
+        function stopAppointmentPulseAudio() {
+            if (appointmentPulseSource) {
+                try { appointmentPulseSource.stop(); } catch (e) {}
+                appointmentPulseSource.disconnect();
+                appointmentPulseSource = null;
+            }
+        }
+        function startAppointmentPulseAudio() {
+            const ctx = getAlarmCtx();
+            const unlock = document.getElementById('appointmentPulseUnlock');
+            if (!ctx) { if (unlock) unlock.hidden = false; return; }
+            if (!appointmentPulseSource) {
+                if (!appointmentPulseBuffer) appointmentPulseBuffer = makeAppointmentPulseBuffer(ctx);
+                const source = ctx.createBufferSource();
+                source.buffer = appointmentPulseBuffer;
+                source.loop = true;
+                source.connect(ctx.destination);
+                source.start();
+                appointmentPulseSource = source;
+            }
+            if (unlock) unlock.hidden = ctx.state === 'running';
+            if (ctx.state !== 'running') {
+                ctx.resume().then(() => {
+                    if (unlock) unlock.hidden = ctx.state === 'running';
+                }).catch(() => { if (unlock) unlock.hidden = false; });
+            }
+        }
+        function renderAppointmentPulse() {
+            const overlay = document.getElementById('appointmentPulseOverlay');
+            const list = document.getElementById('appointmentPulseList');
+            if (!overlay || !list) return;
+            if (!appointmentPulseItems.length) {
+                const wasOpen = !overlay.hidden;
+                overlay.hidden = true;
+                if (wasOpen && appointmentPulsePreviousFocus?.isConnected) appointmentPulsePreviousFocus.focus();
+                appointmentPulsePreviousFocus = null;
+                return;
+            }
+            const wasHidden = overlay.hidden;
+            if (wasHidden) appointmentPulsePreviousFocus = document.activeElement;
+            list.replaceChildren();
+            appointmentPulseItems.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'appointment-pulse-item';
+                const title = document.createElement('span');
+                title.textContent = item.title || 'موعد';
+                const stop = document.createElement('button');
+                stop.type = 'button';
+                stop.textContent = 'إيقاف التنبيه';
+                stop.addEventListener('click', () => dismissAppointmentPulse(item.id));
+                row.append(title, stop);
+                list.appendChild(row);
+            });
+            overlay.hidden = false;
+            if (wasHidden) list.querySelector('button')?.focus();
+        }
+        function syncAppointmentPulse() {
+            const owner = getUserKey();
+            if (appointmentPulseOwner !== owner) {
+                stopAppointmentPulseAudio();
+                appointmentPulseOwner = owner;
+            }
+            appointmentPulseItems = readAppointmentPulse();
+            renderAppointmentPulse();
+            if (appointmentPulseItems.length) startAppointmentPulseAudio();
+            else stopAppointmentPulseAudio();
+        }
+        function ringAppointmentPulse(items) {
+            const pending = readAppointmentPulse();
+            items.forEach(item => {
+                if (!pending.some(p => p.id === item.id)) pending.push({ id: item.id, title: item.title });
+            });
+            saveAppointmentPulse(pending);
+            syncAppointmentPulse();
+        }
+        function dismissAppointmentPulse(id) {
+            const pending = readAppointmentPulse().filter(item => item.id !== id);
+            saveAppointmentPulse(pending);
+            syncAppointmentPulse();
+            if (pending.length) document.querySelector('#appointmentPulseList button')?.focus();
+        }
+        function pauseAppointmentPulseForLogout() {
+            stopAppointmentPulseAudio();
+            appointmentPulseOwner = null;
+            appointmentPulseItems = [];
+            renderAppointmentPulse();
+        }
+        window.addEventListener('storage', event => {
+            if (appointmentPulseOwner && event.key === appointmentPulseKey()) syncAppointmentPulse();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && appointmentPulseOwner === getUserKey() && appointmentPulseItems.length) {
+                startAppointmentPulseAudio();
+            }
+        });
 
         function playAlarmSound(type) {
             const ctx = getAlarmCtx();
@@ -4951,7 +5083,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 </div>
 <section id="novaAccessGate" class="na-overlay na-gate" hidden><div class="na-card"><i class="fa-solid fa-shield-halved" style="font-size:3rem;color:var(--gold-primary)"></i><h2 class="na-title">MEDIX ACCESS</h2><h3 id="naGateTitle"></h3><p class="na-muted" id="naGateText"></p><div class="na-actions" style="justify-content:center"><button class="na-primary" onclick="showMainApp()">إعادة التحقق</button><button onclick="logout()">تسجيل الخروج</button></div></div></section><section id="novaAdminPanel" class="na-overlay" hidden><div class="na-card"><div class="na-actions" style="justify-content:space-between;margin:0"><div><span class="na-muted">MEDIX / ADMINISTRATION</span><h2 class="na-title">Access Management</h2></div><button onclick="novaAdminClose()">العودة للمنصة ×</button></div><div class="na-stats" id="naStats"></div><div class="na-actions"><input id="naSearch" placeholder="بحث بالبريد أو الاسم" oninput="novaAdminRender()"><select id="naFilter" onchange="novaAdminRender()"><option value="all">جميع الحسابات</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="blocked">Blocked</option></select><button onclick="novaAdminOpen()">تحديث</button></div><p id="naMessage" class="na-muted" role="status"></p><div id="naUsers"></div></div></section><script>
 let naActive=false,naAdmin=false,naUsers=[],naBusy=false;
-function novaAccessReset(){naActive=false;naAdmin=false;document.body.classList.add('nova-locked');for(const id of ['novaWeeklyModal','nwLightbox','pdfViewerModal','audioPlayerModal','portfolioModal','extraModal','novaAnnouncementEditor']){const el=document.getElementById(id);if(el)el.style.display='none';}const audio=document.getElementById('novaAudioPlayer');if(audio)audio.pause();const frame=document.getElementById('novaOwnerConsoleFrame');if(frame)frame.removeAttribute('src');document.getElementById('novaAdminButton').hidden=true;document.getElementById('novaOwnerConsoleButton').hidden=true;document.getElementById('novaAccessGate').hidden=true;novaAdminClose();novaOwnerConsoleClose();}
+function novaAccessReset(){pauseAppointmentPulseForLogout();naActive=false;naAdmin=false;document.body.classList.add('nova-locked');for(const id of ['novaWeeklyModal','nwLightbox','pdfViewerModal','audioPlayerModal','portfolioModal','extraModal','novaAnnouncementEditor']){const el=document.getElementById(id);if(el)el.style.display='none';}const audio=document.getElementById('novaAudioPlayer');if(audio)audio.pause();const frame=document.getElementById('novaOwnerConsoleFrame');if(frame)frame.removeAttribute('src');document.getElementById('novaAdminButton').hidden=true;document.getElementById('novaOwnerConsoleButton').hidden=true;document.getElementById('novaAccessGate').hidden=true;novaAdminClose();novaOwnerConsoleClose();}
 function novaGate(title,message){novaAccessReset();document.getElementById('authOverlay').style.display='none';document.getElementById('naGateTitle').textContent=title;document.getElementById('naGateText').textContent=message;document.getElementById('novaAccessGate').hidden=false;}
 async function novaForceLogin(message){
  novaAccessReset();localStorage.removeItem('nova_active_user');
@@ -6204,5 +6336,25 @@ document.addEventListener('DOMContentLoaded', () => {
  </form>
 </dialog>
 
+<style>
+#appointmentPulseOverlay[hidden],#appointmentPulseUnlock[hidden]{display:none!important}
+#appointmentPulseOverlay{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;background:rgba(0,0,0,.78);padding:18px;direction:rtl}
+#appointmentPulseOverlay .pulse-card{width:min(440px,100%);max-height:85vh;overflow:auto;background:#1d1b16;border:1px solid #b99a47;border-radius:22px;color:#f5ead4;padding:24px;box-shadow:0 18px 60px #0008;text-align:center}
+#appointmentPulseOverlay .pulse-icon{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#3c311a;color:#edc66b;font-size:24px}
+#appointmentPulseOverlay h2{margin:12px 0 5px;color:#edc66b}
+#appointmentPulseOverlay p{font-size:.9rem;color:#c9bdab;margin:0 0 15px}
+#appointmentPulseOverlay .appointment-pulse-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #51452e;text-align:right;overflow-wrap:anywhere}
+#appointmentPulseOverlay button{border:1px solid #d1aa50;border-radius:10px;background:#d1aa50;color:#19140b;padding:9px 13px;font-weight:700;cursor:pointer;flex:none}
+#appointmentPulseOverlay button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style>
+<div id="appointmentPulseOverlay" role="alertdialog" aria-modal="true" aria-labelledby="appointmentPulseTitle" aria-describedby="appointmentPulseDescription" hidden>
+ <div class="pulse-card">
+  <span class="pulse-icon" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
+  <h2 id="appointmentPulseTitle">حان وقت الموعد</h2>
+  <p id="appointmentPulseDescription">تنبيه فكرني يعمل حتى تضغط إيقاف التنبيه.</p>
+  <button id="appointmentPulseUnlock" type="button" hidden onclick="startAppointmentPulseAudio()">تفعيل الصوت</button>
+  <div id="appointmentPulseList"></div>
+ </div>
+</div>
 </body>
 </html>
