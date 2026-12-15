@@ -52,7 +52,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
         <button data-view="users"><i class="fa-solid fa-users"></i> إدارة المستخدمين</button>
         <button data-view="progress"><i class="fa-solid fa-chart-line"></i> تقدم الطلاب</button>
         <button data-view="content"><i class="fa-solid fa-book-open"></i> المحتوى والبلوكات</button>
-        <button data-view="timetable"><i class="fa-solid fa-calendar-days"></i> الجدول الدراسي</button>
+        <button data-view="timetable"><i class="fa-solid fa-calendar-days"></i> الجداول</button>
         <button data-view="analytics"><i class="fa-solid fa-chart-line"></i> الإحصائيات</button>
         <button data-view="settings"><i class="fa-solid fa-sliders"></i> إعدادات المنصة</button>
         <button data-view="security"><i class="fa-solid fa-shield-halved"></i> الأمان والسجل</button>
@@ -131,11 +131,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 
         <section class="view" id="view-timetable">
  <div class="maincard">
-  <div class="sectionhead"><div><h3>جداول الأسابيع بالصور</h3><p>اختر البلوك والأسبوع ثم ارفع صورة الجدول.</p></div><button class="btn" type="button" id="wsgRefresh">تحديث</button></div>
+  <div class="sectionhead"><div><h3>إدارة الجداول</h3><p>ارفع صور الجداول الأسبوعية أو جداول الامتحانات لكل بلوك.</p></div><button class="btn" type="button" id="wsgRefresh">تحديث</button></div>
   <form id="wsgForm" class="formgrid">
    <label>البلوك<select id="wsgBlock" required><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select></label>
-   <label>رقم الأسبوع<input id="wsgWeek" type="number" min="1" max="60" required placeholder="مثال: 1"></label>
-   <label>اسم الأسبوع (اختياري)<input id="wsgTitle" maxlength="100" placeholder="Week 1"></label>
+   <label>نوع الجدول<select id="wsgType"><option value="weekly">جدول أسبوعي</option><option value="exam">جدول امتحانات</option></select></label>
+   <label><span id="wsgNumberLabel">رقم الأسبوع</span><input id="wsgWeek" type="number" min="1" max="60" required placeholder="مثال: 1"></label>
+   <label><span id="wsgTitleLabel">اسم الأسبوع (اختياري)</span><input id="wsgTitle" maxlength="100" placeholder="Week 1"></label>
    <label>صورة الجدول (JPG / PNG / WEBP)<input id="wsgImage" type="file" accept="image/jpeg,image/png,image/webp" required></label>
    <div style="grid-column:1/-1"><button class="btn primary" id="wsgUpload" type="submit">رفع صورة الجدول</button></div>
   </form>
@@ -612,6 +613,12 @@ document.getElementById('refreshPlatformSettings')?.addEventListener('click',loa
 
 <script>
 const WSG_BUCKET='nova-weekly-schedules';
+$('wsgType').addEventListener('change',()=>{
+ const exam=$('wsgType').value==='exam';
+ $('wsgNumberLabel').textContent=exam?'ترتيب جدول الامتحانات':'رقم الأسبوع';
+ $('wsgTitleLabel').textContent=exam?'اسم جدول الامتحانات':'اسم الأسبوع (اختياري)';
+ $('wsgTitle').required=exam;$('wsgTitle').placeholder=exam?'مثال: امتحانات B2 النهائية':'Week 1';
+});
 let wsgRows=[];
 const wsgEsc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 async function wsgLoad(){
@@ -626,7 +633,7 @@ async function wsgLoad(){
    const {data:signed,error:se}=await supabaseClient.storage.from(WSG_BUCKET).createSignedUrl(row.image_path,900);
    const card=document.createElement('article');card.className='maincard';
    card.innerHTML=`${!se&&signed?.signedUrl?`<img src="${signed.signedUrl}" alt="جدول ${wsgEsc(row.block_code)} أسبوع ${row.week_number}" style="width:100%;height:170px;object-fit:contain;background:#101010;border-radius:10px">`:'<div class="notice">تعذر تحميل معاينة الصورة</div>'}
-    <h4>${wsgEsc(row.block_code)} — Week ${row.week_number}</h4><p>${wsgEsc(row.week_title||'')}</p><p>${row.is_published?'منشور':'مخفي'}</p>
+    <h4>${wsgEsc(row.block_code)} — ${row.schedule_type==='exam'?'امتحانات ':'Week '}${row.week_number}</h4><p>${row.schedule_type==='exam'?'جدول امتحانات':'جدول أسبوعي'} · ${wsgEsc(row.week_title||'')}</p><p>${row.is_published?'منشور':'مخفي'}</p>
     <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" data-wsg-toggle="${row.id}">${row.is_published?'إخفاء':'نشر'}</button><button class="btn danger" data-wsg-delete="${row.id}">حذف</button></div>`;
    box.append(card);
   }
@@ -634,17 +641,17 @@ async function wsgLoad(){
 }
 $('wsgForm').addEventListener('submit',async e=>{
  e.preventDefault();const file=$('wsgImage').files[0],block=$('wsgBlock').value,week=Number($('wsgWeek').value);
- const btn=$('wsgUpload');btn.disabled=true;
+ const type=$('wsgType').value,btn=$('wsgUpload');btn.disabled=true;
  try{
   await verifyOwner();
   if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw new Error('اختر صورة JPG أو PNG أو WEBP بحجم أقل من 10 MB.');
-  const path=`${block}/week-${week}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+  const path=`${block}/${type}-${week}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
   const {error:up}=await supabaseClient.storage.from(WSG_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
   if(up)throw up;
   const {data:userData}=await supabaseClient.auth.getUser();
-  const {error:ins}=await supabaseClient.from('nova_weekly_schedules').insert({block_code:block,week_number:week,week_title:$('wsgTitle').value.trim()||`Week ${week}`,image_path:path,created_by:userData.user.id,is_published:false});
-  if(ins){await supabaseClient.storage.from(WSG_BUCKET).remove([path]);throw ins;}
-  $('wsgForm').reset();$('wsgBlock').value=block;$('wsgMsg').textContent='تم رفع الصورة كمسودة. انشرها من قائمة الصور بعد مراجعتها.';await wsgLoad();
+  const {error:ins}=await supabaseClient.from('nova_weekly_schedules').insert({...(type==='exam'?{schedule_type:'exam'}:{}),block_code:block,week_number:week,week_title:$('wsgTitle').value.trim()||`Week ${week}`,image_path:path,created_by:userData.user.id,is_published:false});
+  if(ins){await supabaseClient.storage.from(WSG_BUCKET).remove([path]);if(type==='exam'&&/schedule_type|schema cache/i.test(ins.message))throw new Error('شغّل ملف nova-schedule-types.sql في Supabase أولاً.');throw ins;}
+  $('wsgForm').reset();$('wsgType').dispatchEvent(new Event('change'));$('wsgBlock').value=block;$('wsgMsg').textContent='تم رفع الصورة كمسودة. انشرها من قائمة الصور بعد مراجعتها.';await wsgLoad();
  }catch(err){$('wsgMsg').textContent='فشل الرفع: '+err.message;}
  finally{btn.disabled=false;}
 });
