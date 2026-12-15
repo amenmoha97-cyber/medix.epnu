@@ -2193,7 +2193,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     <button class="audio-speed-btn" data-speed="1.5" onclick="audioSetSpeed(1.5, this)">1.5x</button>
                     <button class="audio-speed-btn" data-speed="2" onclick="audioSetSpeed(2, this)">2x</button>
                 </div>
-                <div class="audio-status-wrap">
+                <div class="audio-status-wrap"><button class="audio-status-btn" type="button" onclick="downloadMedixFile(medixCurrentAudioDownload?.url,medixCurrentAudioDownload?.name)"><i class="fa-solid fa-download"></i> تنزيل</button>
                     <button class="audio-status-btn" id="audioMemBtn" onclick="audioToggleStatus('memorized')"><i class="fa-regular fa-square-check"></i> <span>ذاكرته</span></button>
                     <button class="audio-status-btn" id="audioRevBtn" onclick="audioToggleStatus('reviewed')"><i class="fa-regular fa-square-check"></i> <span>مراجعة</span></button>
                 </div>
@@ -2216,7 +2216,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     <button class="pdf-tool-btn" onclick="pdfNav(-1)" id="pdfPrevBtn"><i class="fa-solid fa-chevron-right"></i> السابق</button>
                     <button class="pdf-tool-btn" onclick="pdfNav(1)" id="pdfNextBtn">التالي <i class="fa-solid fa-chevron-left"></i></button>
                 </div>
-                <div class="pdf-title-bar" id="pdfTitle">PDF Viewer</div>
+                <div class="pdf-title-bar" id="pdfTitle">PDF Viewer</div><button class="pdf-tool-btn" type="button" onclick="downloadMedixFile(pdfCurrentFile?.url,pdfCurrentFile?.name)" title="تنزيل"><i class="fa-solid fa-download"></i> تنزيل</button>
                 <div class="pdf-toolbar-group">
                     <button class="pdf-tool-btn" onclick="pdfZoom(-0.1)" title="تصغير"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
                     <span id="pdfZoomLevel" style="font-family:var(--font-ui);font-size:0.75rem;color:var(--beige-light);min-width:42px;text-align:center;">100%</span>
@@ -2260,6 +2260,136 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
 
     <script>
         window.novaRecordAudioUrls = window.novaRecordAudioUrls || new Set();
+// Download links for files shown to the signed-in student.
+const medixDownloadSources = new Map();
+let medixCurrentAudioDownload = null;
+
+function rememberMedixDownload(url, path) {
+    if (url && path) medixDownloadSources.set(url, path);
+}
+
+function safeMedixFileUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return '';
+    try {
+        const url = new URL(value, document.baseURI);
+        return /^https?:$/.test(url.protocol) ? url.href : '';
+    } catch (_) { return ''; }
+}
+
+function medixDownloadLink(url, name, className = '', iconOnly = false) {
+    if (!safeMedixFileUrl(url) || isTelegramPostUrl(url)) return '';
+    return '<a href="' + escapeHtml(url) + '" download="' + escapeHtml(name || '') + '" data-medix-download="' + escapeHtml(url) + '" data-medix-filename="' + escapeHtml(name || '') + '" class="' + escapeHtml(className) + '" title="تنزيل" aria-label="تنزيل الملف"><i class="fa-solid fa-download"></i>' + (iconOnly ? '' : ' تنزيل') + '</a>';
+}
+
+function medixDownloadFilename(name, path) {
+    let result = String(name || '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').trim() || 'MEDIX-file';
+    let extension = '';
+    try {
+        const pathname = new URL(path || '', document.baseURI).pathname;
+        extension = decodeURIComponent(pathname).match(/\.([a-z0-9]{1,10})$/i)?.[0] || '';
+    } catch (_) {}
+    if (extension && !/\.[a-z0-9]{1,10}$/i.test(result)) result += extension;
+    return result;
+}
+
+function saveMedixBlob(blob, filename) {
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+}
+
+function showMedixDownloadFallback(url, filename) {
+    const dialog = document.createElement('dialog');
+    dialog.dir = 'rtl';
+    dialog.style.cssText = 'max-width:min(420px,90vw);padding:22px;border:1px solid #d4af37;border-radius:14px;background:#161616;color:#f5ebdf;font-family:inherit';
+    const text = document.createElement('p');
+    text.textContent = 'المتصفح لم يتمكن من تنزيل الملف مباشرة. افتح الرابط واحفظ الملف من قائمة المتصفح.';
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'فتح رابط الملف';
+    link.style.cssText = 'color:#f3dc91;margin-left:16px';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = 'إغلاق';
+    close.onclick = () => dialog.close();
+    dialog.append(text, link, close);
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+}
+
+async function downloadMedixFile(url, name) {
+    const original = safeMedixFileUrl(url);
+    if (!original || isTelegramPostUrl(original)) return;
+    let source = medixDownloadSources.get(url) || medixDownloadSources.get(original) || '';
+    // Saved Supabase links may have expired. Recover the object path from the URL.
+    if (!source) {
+        try {
+            const parsed = new URL(original);
+            const prefix = '/storage/v1/object/sign/nova-academic-files/';
+            if (parsed.origin === new URL(SUPABASE_URL).origin && parsed.pathname.startsWith(prefix)) {
+                source = decodeURIComponent(parsed.pathname.slice(prefix.length));
+            }
+        } catch (_) {}
+    }
+    const filename = medixDownloadFilename(name, source || original);
+    let target = original;
+    try {
+        if (source.startsWith('url:')) {
+            target = safeMedixFileUrl(source.slice(4));
+            if (!target) throw new Error('Invalid file URL');
+        } else if (source.startsWith('r2:')) {
+            const { data, error } = await supabaseClient.functions.invoke('nova-r2-files', { body: { action: 'download-ticket', objectKey: source.slice(3) } });
+            if (error || !data?.url || !safeMedixFileUrl(data.url)) throw error || new Error('Download ticket unavailable');
+            target = safeMedixFileUrl(data.url);
+        } else if (source) {
+            let bucket = 'nova-academic-files', path = source;
+            if (source.startsWith('bucket:')) {
+                const separator = source.indexOf(':', 7);
+                if (separator < 0) throw new Error('Invalid bucket path');
+                bucket = source.slice(7, separator);
+                path = source.slice(separator + 1);
+            }
+            const { data, error } = await supabaseClient.storage.from(bucket).createSignedUrl(path, 60, { download: filename });
+            if (error || !data?.signedUrl) throw error || new Error('Download URL unavailable');
+            const link = document.createElement('a');
+            link.href = data.signedUrl;
+            link.download = filename;
+            document.body.append(link);
+            link.click();
+            link.remove();
+            return;
+        }
+    } catch (error) {
+        console.warn('MEDIX download authorization failed:', error);
+        alert('تعذر تجهيز تنزيل الملف. جرّب تحديث الصفحة وتأكد من صلاحية الوصول.');
+        return;
+    }
+    try {
+        const response = await fetch(target, { credentials: new URL(target).origin === location.origin ? 'same-origin' : 'omit' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        saveMedixBlob(await response.blob(), filename);
+    } catch (error) {
+        console.warn('MEDIX direct download unavailable:', error);
+        showMedixDownloadFallback(target, filename);
+    }
+}
+
+document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-medix-download]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    downloadMedixFile(link.dataset.medixDownload, link.dataset.medixFilename);
+});
+
         function isAudioUrl(url) { const value=String(url||'');return /\.(mp3|m4a|wav|ogg|aac)(?:[?#]|$)/i.test(value)||window.novaRecordAudioUrls.has(value); }
         function telegramPostId(url){try{const u=new URL(url),host=u.hostname.toLowerCase();if(!['t.me','www.t.me','telegram.me','www.telegram.me'].includes(host))return'';let p=u.pathname.split('/').filter(Boolean);if(p[0]==='s')p.shift();if(!p.length||p[0]==='c'||p[0]==='joinchat')return'';const ids=p.slice(1).filter(x=>/^\d+$/.test(x));return ids.length?p[0]+'/'+ids[ids.length-1]:'';}catch(_){return'';}}
         function isTelegramPostUrl(url){return !!telegramPostId(url);}
@@ -2850,7 +2980,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             const list = getSavedResources();
             const idx = list.findIndex(r => r.url === url);
             if (idx >= 0) list.splice(idx, 1);
-            else list.unshift({ url, name, subject, block, type, subType: subType || '', areaType: areaType || '', fileType: subType === 'Records' ? 'record' : isAudioUrl(url) ? 'audio' : 'pdf', savedAt: Date.now() });
+            else list.unshift({ url, name, subject, block, type, subType: subType || '', areaType: areaType || '', fileType: subType === 'Records' ? 'record' : isAudioUrl(url) ? 'audio' : 'pdf', storagePath: medixDownloadSources.get(url) || '', savedAt: Date.now() });
             saveResourcesList(list);
             if (currentSubjectModal.subject && document.getElementById('dynamicSubjectModal')) refreshSubjectModal();
             renderSavedSection();
@@ -2886,6 +3016,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 head.append(heading,total);section.append(head);
                 const grid=document.createElement('div');grid.className='saved-grid';
                 items.forEach((item,index)=>{
+                    rememberMedixDownload(item.url,item.storagePath);
                     const isRecord=item.fileType==='record'||item.subType==='Records';
                     const isTelegram=isRecord&&isTelegramPostUrl(item.url);
                     const isAudio=!isRecord&&item.fileType==='audio';
@@ -2895,7 +3026,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     const info=document.createElement('div');info.className='saved-item-info';const name=document.createElement('div');name.className='saved-item-title';name.textContent=item.name||'مورد محفوظ';const meta=document.createElement('div');meta.className='saved-item-meta';meta.textContent=[item.subject,item.block,item.subType||item.type].filter(Boolean).join(' · ');info.append(name,meta);top.append(icon,info);
                     const actions=document.createElement('div');actions.className='saved-item-actions';
                     const open=document.createElement('button');open.type='button';open.textContent=isRecord?'فتح التسجيل':isAudio?'تشغيل':'فتح الملف';open.onclick=()=>isRecord?openNOVARecord(item.url,item.name,item.subject,item.block,item.type,item.subType):isAudio?openAudioPlayer(item.url,item.name,item.subject,item.block,item.type,item.subType):openPDFViewer(item.url,item.name,item.subject,item.block,item.type,item.subType);actions.append(open);
-                    if(!isTelegram&&(isAudio||!isRecord)){const download=document.createElement('a');download.href=item.url;download.download=item.name||'';download.innerHTML='<i class="fa-solid fa-download"></i> تنزيل';actions.append(download);}
+                    if(!isTelegram) actions.insertAdjacentHTML('beforeend',medixDownloadLink(item.url,item.name));
                     const remove=document.createElement('button');remove.className='remove-btn';remove.textContent='إزالة';remove.onclick=()=>removeSaved(item.url);actions.append(remove);
                     card.append(top,actions);grid.append(card);
                 });
@@ -2912,6 +3043,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             document.getElementById('audioTitle').innerText = name;
             document.getElementById('audioSubtitle').innerText = [subject, block, type, subType].filter(Boolean).join(' · ');
             audioEl = document.getElementById('novaAudioPlayer');
+            medixCurrentAudioDownload = {url,name};
             audioEl.src = url;
             audioEl.playbackRate = 1;
             audioEl.currentTime = 0;
@@ -3347,7 +3479,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             const labels = {Lectures:'محاضرات',Prelabs:'ملفات المعمل',Assignments:'تكليفات',Handouts:'مذكرات',Other:'ملفات أخرى'};
             const container = document.getElementById('extraContentContainer');
             if (!files.length) container.innerHTML = `<div class="block-card"><h4>📄 محتوى ${escapeHtml(title)}</h4><p>لا توجد ملفات مضافة لهذه المادة حتى الآن.</p></div>`;
-            else container.innerHTML = `<div class="saved-grid">${files.map(f => `<article class="saved-item"><div class="saved-item-head"><div class="saved-item-icon"><i class="fa-solid ${isAudioUrl(f.url)?'fa-headphones':'fa-file-pdf'}"></i></div><div class="saved-item-info"><div class="saved-item-title">${escapeHtml(f.title)}</div><div class="saved-item-meta">${escapeHtml(labels[f.category]||f.category||'ملف')}</div></div></div><div class="saved-item-actions"><button type="button" onclick="openSiteAsset(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),decodeURIComponent('${enc(title)}'),'','${esc(f.category)}','${areaType}')">${isAudioUrl(f.url)?'تشغيل':'فتح الملف'}</button><button type="button" onclick="toggleSave(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),decodeURIComponent('${enc(title)}'),'','${esc(f.category)}','',null,'${areaType}')"><i class="fa-regular fa-star"></i> حفظ</button><a href="${f.url}" target="_blank" rel="noopener">فتح مباشر</a></div></article>`).join('')}</div>`;
+            else container.innerHTML = `<div class="saved-grid">${files.map(f => `<article class="saved-item"><div class="saved-item-head"><div class="saved-item-icon"><i class="fa-solid ${isAudioUrl(f.url)?'fa-headphones':'fa-file-pdf'}"></i></div><div class="saved-item-info"><div class="saved-item-title">${escapeHtml(f.title)}</div><div class="saved-item-meta">${escapeHtml(labels[f.category]||f.category||'ملف')}</div></div></div><div class="saved-item-actions"><button type="button" onclick="openSiteAsset(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),decodeURIComponent('${enc(title)}'),'','${esc(f.category)}','${areaType}')">${isAudioUrl(f.url)?'تشغيل':'فتح الملف'}</button><button type="button" onclick="toggleSave(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),decodeURIComponent('${enc(title)}'),'','${esc(f.category)}','',null,'${areaType}')"><i class="fa-regular fa-star"></i> حفظ</button>${medixDownloadLink(f.url,f.title)}<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener">فتح مباشر</a></div></article>`).join('')}</div>`;
             modal.style.display = 'flex';
         }
         function openSiteAsset(url, title, subject, block, category, areaType) {
@@ -3533,7 +3665,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                                     ? `<a href="#" onclick="openAudioPlayer(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}')); return false;" title="تشغيل"><i class="fa-solid fa-play"></i> تشغيل</a>`
                                     : `<a href="#" onclick="openPDFViewer(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}'), event); return false;" title="فتح في MEDIX"><i class="fa-solid fa-book-open"></i> فتح</a>`
                                 }
-                                ${isTelegram ? '' : `<a href="${file.url}" download="${file.name}" title="تنزيل"><i class="fa-solid fa-download"></i> تنزيل</a>`}
+                                ${isTelegram ? '' : medixDownloadLink(file.url,file.name)}
                             </span>
                         </div>`;
                 });
@@ -3673,7 +3805,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                         <div class="pf-template-name">${escapeHtml(file.name)}</div>
                         <div class="pf-template-actions">
                             <a href="#" onclick="openPortfolioFile('${esc(blockName)}', decodeURIComponent('${enc(file.url)}'), event); return false;" class="pf-action-btn"><i class="fa-regular fa-eye"></i> فتح</a>
-                            <a href="${file.url}" download="${file.name}" class="pf-action-btn"><i class="fa-solid fa-download"></i> تنزيل</a>
+                            ${medixDownloadLink(file.url,file.name,'pf-action-btn')}
                         </div>
                     </div>
                 </div>`;
@@ -3689,7 +3821,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                         <span class="pf-file-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
                         <span class="pf-file-actions">
                             <a href="#" onclick="openPortfolioFile('${esc(blockName)}', decodeURIComponent('${enc(f.url)}'), event); return false;" class="pf-action-btn" title="فتح في MEDIX"><i class="fa-regular fa-eye"></i></a>
-                            <a href="${f.url}" download="${f.name}" class="pf-action-btn" title="تنزيل"><i class="fa-solid fa-download"></i></a>
+                            ${medixDownloadLink(f.url,f.name,'pf-action-btn',true)}
                         </span>
                     </li>
                 `).join('')}</ul>`;
@@ -3774,7 +3906,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 siteFiles.forEach(f => { if (!grouped.has(f.category)) grouped.set(f.category, []); grouped.get(f.category).push(f); });
                 const labels = {general_empty:'Portfolio فاضي',general_filled:'Portfolio مليان',formative_unsolved:'Formative غير محلول',formative_solved:'Formative محلول',incision:'Incision'};
                 html += `<div class="pf-section"><div class="pf-section-head"><div class="pf-section-icon"><i class="fa-solid fa-cloud-arrow-down"></i></div><div class="pf-section-title-wrap"><div class="pf-section-title">ملفات أضيفت من لوحة الإدارة</div><div class="pf-section-sub">ملفات هذا البلوك المنشورة حديثًا</div></div><span class="pf-section-count">${siteFiles.length} ملف</span></div>`;
-                for (const [category, files] of grouped) html += `<div class="pf-split-col" style="margin:12px 0"><div class="pf-split-head solved"><i class="fa-regular fa-folder-open"></i><span>${escapeHtml(labels[category]||category)}</span><span class="pf-split-count">${files.length}</span></div><ul class="pf-file-list">${files.map(f => `<li class="pf-file-item"><span class="pf-file-icon"><i class="fa-solid ${isAudioUrl(f.url)?'fa-headphones':'fa-file-pdf'}"></i></span><span class="pf-file-name" title="${escapeHtml(f.title)}">${escapeHtml(f.title)}</span><span class="pf-file-actions"><a href="#" onclick="openPortfolioFile('${esc(blockName)}',decodeURIComponent('${enc(f.url)}'),event);return false" class="pf-action-btn" title="فتح"><i class="fa-regular fa-eye"></i></a><a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" class="pf-action-btn" title="فتح مباشر"><i class="fa-solid fa-arrow-up-right-from-square"></i></a><a href="#" onclick="toggleSave(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),'Portfolio','${esc(blockName)}','Portfolio',decodeURIComponent('${enc(f.category)}'),event,'portfolio');return false" class="pf-action-btn" title="حفظ"><i class="fa-regular fa-star"></i></a></span></li>`).join('')}</ul></div>`;
+                for (const [category, files] of grouped) html += `<div class="pf-split-col" style="margin:12px 0"><div class="pf-split-head solved"><i class="fa-regular fa-folder-open"></i><span>${escapeHtml(labels[category]||category)}</span><span class="pf-split-count">${files.length}</span></div><ul class="pf-file-list">${files.map(f => `<li class="pf-file-item"><span class="pf-file-icon"><i class="fa-solid ${isAudioUrl(f.url)?'fa-headphones':'fa-file-pdf'}"></i></span><span class="pf-file-name" title="${escapeHtml(f.title)}">${escapeHtml(f.title)}</span><span class="pf-file-actions"><a href="#" onclick="openPortfolioFile('${esc(blockName)}',decodeURIComponent('${enc(f.url)}'),event);return false" class="pf-action-btn" title="فتح"><i class="fa-regular fa-eye"></i></a>${medixDownloadLink(f.url,f.title,'pf-action-btn',true)}<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" class="pf-action-btn" title="فتح مباشر"><i class="fa-solid fa-arrow-up-right-from-square"></i></a><a href="#" onclick="toggleSave(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),'Portfolio','${esc(blockName)}','Portfolio',decodeURIComponent('${enc(f.category)}'),event,'portfolio');return false" class="pf-action-btn" title="حفظ"><i class="fa-regular fa-star"></i></a></span></li>`).join('')}</ul></div>`;
                 html += `</div>`;
             }
             html += `</div>`;
@@ -4622,6 +4754,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                         fileUrl = signedData.signedUrl;
                     }
 
+                    rememberMedixDownload(fileUrl,row.storage_path);
                     if (!subjectFiles[subjectName]) subjectFiles[subjectName] = {};
                     if (!subjectFiles[subjectName][row.block_code]) {
                         subjectFiles[subjectName][row.block_code] = {
@@ -4656,7 +4789,9 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                     if (!row.storage_path || !['extra_added', 'extra_unadded', 'portfolio'].includes(row.area_type)) continue;
                     if (row.area_type === 'portfolio' && !allowedBlocks.has(row.block_code)) continue;
                     let fileUrl = '';
-                    if (row.storage_path.startsWith('r2:')) {
+                    if (row.storage_path.startsWith('url:')) {
+                        fileUrl = row.storage_path.slice(4);
+                    } else if (row.storage_path.startsWith('r2:')) {
                         const { data: ticket, error: ticketError } = await supabaseClient.functions.invoke('nova-r2-files', { body: { action: 'download-ticket', objectKey: row.storage_path.slice(3) } });
                         if (ticketError || !ticket?.url) { console.warn('MEDIX R2 asset URL unavailable:', row.title, ticketError || ticket); continue; }
                         fileUrl = ticket.url;
@@ -4665,6 +4800,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                         if (signedError || !signedData?.signedUrl) { console.warn('MEDIX asset URL unavailable:', row.title, signedError); continue; }
                         fileUrl = signedData.signedUrl;
                     }
+                    rememberMedixDownload(fileUrl,row.storage_path);
                     loadedAssets.push({ id: row.id, area_type: row.area_type, item_name: row.item_name, block_code: row.block_code, category: row.category, title: row.title, name: row.title, url: fileUrl, sort_order: row.sort_order, __novaAdminFile: true });
                 }
                 window.novaSiteAssets = loadedAssets;
@@ -4872,7 +5008,7 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
  </div>
  <div id="nwGallery" class="nw-grid">جارٍ تحميل الجداول...</div>
 </div></div>
-<div id="nwLightbox"><button id="nwLightClose" style="position:absolute;top:15px;right:15px;padding:10px">إغلاق</button><img id="nwLargeImage" alt="الجدول الأسبوعي"></div>
+<div id="nwLightbox"><button id="nwLightClose" style="position:absolute;top:15px;right:15px;padding:10px">إغلاق</button><span id="nwDownload" style="position:absolute;top:15px;left:15px;z-index:1;background:#161616;padding:10px;border-radius:8px"></span><img id="nwLargeImage" alt="الجدول الأسبوعي"></div>
 
 <script>
 (async function(){
@@ -4910,7 +5046,11 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
    const card=document.createElement('div');card.className='nw-card';card.dataset.block=row.block_code;
    const img=document.createElement('img');img.src=data.signedUrl;img.alt=`${block} Week ${row.week_number}`;
    const title=document.createElement('strong');title.textContent=row.week_title||`Week ${row.week_number}`;
-   card.append(img,title);card.onclick=()=>{document.getElementById('nwLargeImage').src=data.signedUrl;document.getElementById('nwLightbox').style.display='flex';};
+   const filename=(row.week_title||block+' Week '+row.week_number);
+   rememberMedixDownload(data.signedUrl,'bucket:'+bucket+':'+row.image_path);
+   card.append(img,title);
+   card.insertAdjacentHTML('beforeend',medixDownloadLink(data.signedUrl,filename));
+   card.onclick=event=>{if(event.target.closest('a'))return;document.getElementById('nwLargeImage').src=data.signedUrl;document.getElementById('nwDownload').innerHTML=medixDownloadLink(data.signedUrl,filename);document.getElementById('nwLightbox').style.display='flex';};
    gallery.append(card);
   }
   if(!gallery.children.length)gallery.textContent='تعذر فتح صور الجداول. تحقق من صلاحيات التخزين.';
