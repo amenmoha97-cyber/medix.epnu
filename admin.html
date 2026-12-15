@@ -15,7 +15,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 .top-actions{display:flex;gap:10px;align-items:center}.pill{border:1px solid var(--line);padding:7px 12px;border-radius:30px;color:var(--gold2);font-size:12px}
 .btn{border:1px solid var(--line);background:#1b1915;color:var(--text);padding:10px 15px;border-radius:11px;font-weight:700}.btn:hover{border-color:var(--gold);color:var(--gold2)}.btn.primary{background:linear-gradient(135deg,#e7c967,#b58b2d);color:#17130b;border:0}.btn.danger{border-color:#71342f;color:#ff9a90}
 .layout{display:grid;grid-template-columns:245px 1fr;gap:20px}.side,.maincard,.stat{background:linear-gradient(145deg,#171614,#101010);border:1px solid var(--line);border-radius:18px}.side{padding:14px;height:max-content;position:sticky;top:18px}.side button{display:flex;width:100%;align-items:center;gap:12px;text-align:right;background:transparent;color:var(--muted);border:0;padding:13px;border-radius:11px;margin:3px 0}.side button.active,.side button:hover{background:#d4af3718;color:var(--gold2)}.side i{width:20px;text-align:center}
-.content{min-width:0}.welcome{padding:24px 26px;margin-bottom:18px;background:linear-gradient(110deg,#211b10,#141311 60%);border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden}.welcome:after{content:"NOVA";position:absolute;left:25px;top:0;font:800 78px Inter;color:#d4af370c}.welcome h2{margin:0 0 5px;font-size:24px}.welcome p{margin:0;color:var(--muted)}
+.content{min-width:0}.welcome{padding:24px 26px;margin-bottom:18px;background:linear-gradient(110deg,#211b10,#141311 60%);border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden}.welcome:after{content:"MEDIX";position:absolute;left:25px;top:0;font:800 78px Inter;color:#d4af370c}.welcome h2{margin:0 0 5px;font-size:24px}.welcome p{margin:0;color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}.stat{padding:17px}.stat .ico{color:var(--gold);font-size:18px}.stat strong{display:block;font:800 27px Inter;margin:9px 0 2px}.stat span{color:var(--muted);font-size:12px}
 .maincard{padding:20px;margin-bottom:18px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.sectionhead h3{margin:0;font-size:17px}.sectionhead p{margin:3px 0 0;color:var(--muted);font-size:12px}
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.field{background:#0c0c0c;border:1px solid #413821;color:var(--text);border-radius:10px;padding:10px 12px;min-width:180px;outline:none}.field:focus{border-color:var(--gold)}
@@ -240,7 +240,7 @@ document.getElementById('registrationModeToggle').addEventListener('click',toggl
 async function showApp(){
   if(isEmbeddedOwnerConsole && !ownerSessionReceived){
     $('loginCard').classList.add('hidden');$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;
-    $('ownerState').textContent='WAITING FOR NOVA SESSION';
+    $('ownerState').textContent='WAITING FOR MEDIX SESSION';
     return false;
   }
   if(appInitPromise)return appInitPromise;
@@ -257,7 +257,7 @@ async function showApp(){
     $('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;
     if(isEmbeddedOwnerConsole){
      $('loginCard').classList.add('hidden');$('ownerState').textContent='ACCESS DENIED';
-     console.error('NOVA owner verification failed:',e);
+     console.error('MEDIX owner verification failed:',e);
     }else{
      $('loginCard').classList.remove('hidden');$('ownerState').textContent='OWNER ACCESS';message('loginMsg',e.message);
     }
@@ -272,7 +272,7 @@ async function signIn(){
   if(error){message('loginMsg',error.message);return;}
   await showApp();
 }
-async function signOut(){await supabaseClient.auth.signOut();users=[];$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;if(isEmbeddedOwnerConsole){ownerSessionReceived=false;$('loginCard').classList.add('hidden');$('ownerState').textContent='WAITING FOR NOVA SESSION';}else{$('loginCard').classList.remove('hidden');$('ownerState').textContent='OWNER ACCESS';message('loginMsg','تم تسجيل الخروج.');}}
+async function signOut(){await supabaseClient.auth.signOut();users=[];$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;if(isEmbeddedOwnerConsole){ownerSessionReceived=false;$('loginCard').classList.add('hidden');$('ownerState').textContent='WAITING FOR MEDIX SESSION';}else{$('loginCard').classList.remove('hidden');$('ownerState').textContent='OWNER ACCESS';message('loginMsg','تم تسجيل الخروج.');}}
 
 async function loadSystemStatus(){
   const set=(id,value,color)=>{const el=$(id);if(el){el.textContent=value;if(color)el.style.color=color;}};
@@ -439,7 +439,7 @@ function contentMimeType(file){const name=String(file.name||'').toLowerCase(),ty
 function updateContentInputMode(){const area=$('contentArea').value,isRecord=area==='core'&&$('contentCategory').value==='Records';$('contentFile').hidden=isRecord;$('contentStorage').hidden=isRecord;$('contentUrl').hidden=!isRecord;if(isRecord){$('r2UploadProgress').hidden=true;$('contentUrl').required=true;$('contentFile').required=false;$('saveContentBtn').textContent='حفظ رابط التسجيل';$('contentUploadNotice').textContent='أدخل رابط HTTPS مباشرًا للصوت، أو رابط منشور عام من تيليجرام لعرضه على الموقع.';}else{$('contentUrl').required=false;$('saveContentBtn').textContent=editingContentId?'حفظ التعديلات':'رفع وحفظ الملف';$('contentUploadNotice').textContent='PDF أو MP3 أو M4A. Supabase حتى 50 MB، وR2 حتى 5 GiB عند نشر تحديث دالة R2.';}}
 async function novaR2Request(payload){const {data,error}=await supabaseClient.functions.invoke(NOVA_R2_FUNCTION,{body:payload});if(error)throw new Error(error.message||'تعذر الاتصال بخدمة تخزين R2.');if(data?.error)throw new Error(data.error);return data;}
 function novaR2Put(uploadUrl,file,mime,onProgress){return new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('PUT',uploadUrl);xhr.setRequestHeader('Content-Type',mime);xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.round(e.loaded/e.total*100));};xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error('فشل رفع الملف إلى R2: HTTP '+xhr.status));xhr.onerror=()=>reject(new Error('انقطع الاتصال أثناء رفع الملف إلى R2.'));xhr.onabort=()=>reject(new Error('تم إيقاف رفع الملف.'));xhr.send(file);});}
-async function uploadContentToR2(file,meta,mime){const payload={action:'start-upload',fileName:file.name,contentType:mime,size:file.size,blockCode:meta.block,areaType:meta.areaType||'core',targetName:meta.subject,category:meta.category};const start=await novaR2Request(payload);if(!start?.uploadUrl||!start?.objectKey)throw new Error('لم تُرجع خدمة R2 رابط الرفع.');const box=$('r2UploadProgress'),bar=$('r2UploadBar'),status=$('r2UploadStatus');box.hidden=false;bar.value=0;status.textContent='جارٍ الرفع إلى R2: 0%';await novaR2Put(start.uploadUrl,file,mime,p=>{bar.value=p;status.textContent='جارٍ الرفع إلى R2: '+p+'%';});status.textContent='تم رفع الملف؛ جارٍ تسجيله في NOVA...';const saved=await novaR2Request({action:'complete-upload',objectKey:start.objectKey,title:meta.title,subject:meta.subject,itemName:meta.subject,blockCode:meta.block,category:meta.category,areaType:meta.areaType||'core',replaceId:meta.replaceId||null});if(!saved?.ok)throw new Error('تم رفع الملف لكن لم يتم تأكيد تسجيله في NOVA.');status.textContent='اكتمل الرفع والتسجيل في NOVA.';}
+async function uploadContentToR2(file,meta,mime){const payload={action:'start-upload',fileName:file.name,contentType:mime,size:file.size,blockCode:meta.block,areaType:meta.areaType||'core',targetName:meta.subject,category:meta.category};const start=await novaR2Request(payload);if(!start?.uploadUrl||!start?.objectKey)throw new Error('لم تُرجع خدمة R2 رابط الرفع.');const box=$('r2UploadProgress'),bar=$('r2UploadBar'),status=$('r2UploadStatus');box.hidden=false;bar.value=0;status.textContent='جارٍ الرفع إلى R2: 0%';await novaR2Put(start.uploadUrl,file,mime,p=>{bar.value=p;status.textContent='جارٍ الرفع إلى R2: '+p+'%';});status.textContent='تم رفع الملف؛ جارٍ تسجيله في MEDIX...';const saved=await novaR2Request({action:'complete-upload',objectKey:start.objectKey,title:meta.title,subject:meta.subject,itemName:meta.subject,blockCode:meta.block,category:meta.category,areaType:meta.areaType||'core',replaceId:meta.replaceId||null});if(!saved?.ok)throw new Error('تم رفع الملف لكن لم يتم تأكيد تسجيله في MEDIX.');status.textContent='اكتمل الرفع والتسجيل في MEDIX.';}
 async function loadContent(){
   message('contentMsg','جارٍ تحميل البلوكات والملفات...');
   try{
@@ -447,7 +447,7 @@ async function loadContent(){
     const {data:blocks,error:be}=await supabaseClient.from('nova_content_blocks').select('*').order('sort_order');
     if(be)throw be;
     contentBlocks=blocks||[];
-    // Ensure the current NOVA blocks exist without touching removed B1/B6.
+    // Ensure the current MEDIX blocks exist without touching removed B1/B6.
     const missing=Object.keys(BLOCK_NAMES).filter(code=>!contentBlocks.some(b=>b.block_code===code));
     if(missing.length){
       const rows=missing.map((code,i)=>({block_code:code,title:BLOCK_NAMES[code],is_visible:true,sort_order:i+1}));
@@ -549,17 +549,17 @@ document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',
   if(b.dataset.view==='overview')loadSystemStatus();if(b.dataset.view==='settings')loadPlatformSettings();
 }));
 
-// Embedded owner console: wait for the same-origin NOVA session message.
+// Embedded owner console: wait for the same-origin MEDIX session message.
 if(isEmbeddedOwnerConsole){
   $('loginCard').classList.add('hidden');
   $('adminApp').classList.add('hidden');
   $('signOutBtn').hidden=true;
-  $('ownerState').textContent='WAITING FOR NOVA SESSION';
+  $('ownerState').textContent='WAITING FOR MEDIX SESSION';
   window.addEventListener('message',async event=>{
     if(event.source!==window.parent||event.origin!==location.origin||event.data?.type!=='NOVA_OWNER_SESSION')return;
     try{
       const session=event.data.session;
-      if(!session?.access_token||!session?.refresh_token)throw new Error('جلسة NOVA غير صالحة.');
+      if(!session?.access_token||!session?.refresh_token)throw new Error('جلسة MEDIX غير صالحة.');
       ownerSessionReceived=true;
       const {error}=await supabaseClient.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
       if(error)throw error;
@@ -568,7 +568,7 @@ if(isEmbeddedOwnerConsole){
       ownerSessionReceived=false;
       $('loginCard').classList.add('hidden');$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;
       $('ownerState').textContent='ACCESS DENIED';
-      console.error('NOVA owner session rejected:',error);
+      console.error('MEDIX owner session rejected:',error);
     }
   });
 }else{
@@ -580,7 +580,7 @@ if(isEmbeddedOwnerConsole){
 supabaseClient.auth.onAuthStateChange((event)=>{
   if(event==='SIGNED_OUT'){
     users=[];$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;
-    if(isEmbeddedOwnerConsole){ownerSessionReceived=false;$('loginCard').classList.add('hidden');$('ownerState').textContent='WAITING FOR NOVA SESSION';}
+    if(isEmbeddedOwnerConsole){ownerSessionReceived=false;$('loginCard').classList.add('hidden');$('ownerState').textContent='WAITING FOR MEDIX SESSION';}
     else{$('loginCard').classList.remove('hidden');$('ownerState').textContent='OWNER ACCESS';}
     return;
   }
