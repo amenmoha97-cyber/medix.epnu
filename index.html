@@ -669,6 +669,18 @@
         .appt-input-group input:focus { border-color: var(--gold-primary); }
         .appt-input-group button { background: var(--gold-primary); color: #0A0A0A; border: none; padding: 0.6rem 1.4rem; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem; font-family: var(--font-ui); transition: 0.25s; white-space: nowrap; }
         .appt-input-group button:hover { background: var(--gold-secondary); color: #FFF; transform: translateY(-2px); }
+        .appt-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .appt-field > span { font: 700 .8rem var(--font-ui); color: var(--beige-light); }
+        .appt-selects { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; direction: rtl; }
+        .appt-selects select { width: 100%; min-width: 0; padding: .6rem .3rem; border: 1.5px solid var(--border-gold); border-radius: 10px; background: var(--card-black); color: var(--beige-main); font: .88rem var(--font-ui); cursor: pointer; }
+        .appt-selects select:focus-visible, .appt-field input:focus-visible { outline: 2px solid var(--gold-primary); outline-offset: 2px; }
+        [data-theme="light"] .appt-selects select { background: #F7F4EE; color: #29251F; }
+        .appt-input-group > button { align-self: end; min-height: 40px; }
+        #apptFormStatus:empty { display: none; }
+        #apptFormStatus { font: .85rem var(--font-ui); color: var(--gold-primary); }
+        @media (min-width:1025px) {
+            .appt-input-group { grid-template-columns: minmax(130px,1.2fr) minmax(230px,1.7fr) minmax(160px,1.2fr) auto; align-items: end; }
+        }
         .appt-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
         .appt-item { display: flex; align-items: center; gap: 10px; padding: 0.7rem 1rem; background: rgba(36,32,28,0.5); border: 1px solid var(--border-gold); border-radius: 12px; transition: 0.3s; }
         [data-theme="light"] .appt-item { background: #F7F4EE; }
@@ -2113,12 +2125,27 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                         <div class="time-unit"><span id="cdSeconds">00</span> ثواني</div>
                     </div>
                     <div class="next-appt-label" id="nextApptLabel">لا توجد مواعيد — أضف موعداً</div>
-                    <div class="appt-input-group">
-                        <input type="text" id="apptTitle" placeholder="عنوان الموعد (مثلاً: امتحان Anatomy)">
-                        <input type="date" id="apptDate">
-                        <input type="time" id="apptTime">
-                        <button onclick="addAppointment()"><i class="fa-solid fa-plus"></i> إضافة موعد</button>
-                    </div>
+                    <form class="appt-input-group" id="apptForm" onsubmit="event.preventDefault(); addAppointment();">
+                        <label class="appt-field"><span>عنوان الموعد</span><input type="text" id="apptTitle" maxlength="150" placeholder="مثلاً: امتحان التشريح" required></label>
+                        <div class="appt-field" role="group" aria-labelledby="apptDateLabel">
+                            <span id="apptDateLabel"><i class="fa-solid fa-calendar-days"></i> تاريخ الامتحان</span>
+                            <div class="appt-selects">
+                                <select id="apptDay" aria-label="اليوم" required></select>
+                                <select id="apptMonth" aria-label="الشهر" required></select>
+                                <select id="apptYear" aria-label="السنة" required></select>
+                            </div>
+                        </div>
+                        <div class="appt-field" role="group" aria-labelledby="apptTimeLabel">
+                            <span id="apptTimeLabel"><i class="fa-solid fa-clock"></i> وقت الامتحان</span>
+                            <div class="appt-selects" dir="ltr">
+                                <select id="apptHour" aria-label="الساعة" required></select>
+                                <select id="apptMinute" aria-label="الدقيقة" required></select>
+                                <select id="apptPeriod" aria-label="صباحاً أو مساءً" required><option value="am">صباحاً</option><option value="pm">مساءً</option></select>
+                            </div>
+                        </div>
+                        <button type="submit"><i class="fa-solid fa-plus"></i> إضافة موعد</button>
+                    </form>
+                    <p id="apptFormStatus" role="status" aria-live="polite"></p>
                     <ul class="appt-list" id="apptList"></ul>
                 </div>
 
@@ -2738,18 +2765,59 @@ document.addEventListener('click', event => {
             all[getUserKey()] = arr;
             localStorage.setItem('nova_appointments', JSON.stringify(all));
         }
+        function initAppointmentFields() {
+            const field = id => document.getElementById('appt' + id);
+            if (!field('Day')) return;
+            const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+            const fill = (select, values, label) => {
+                select.replaceChildren(...values.map(n => new Option(label(n), String(n))));
+            };
+            const range = (first, last) => Array.from({ length: last - first + 1 }, (_, i) => first + i);
+            const next = new Date(Math.ceil((Date.now() + 60000) / 300000) * 300000);
+            const year = field('Year'), month = field('Month'), day = field('Day');
+            fill(year, range(new Date().getFullYear(), new Date().getFullYear() + 5), String);
+            fill(month, range(1, 12), n => months[n - 1]);
+            fill(field('Hour'), range(1, 12), n => String(n).padStart(2, '0'));
+            fill(field('Minute'), range(0, 59), n => String(n).padStart(2, '0'));
+            year.value = String(next.getFullYear());
+            month.value = String(next.getMonth() + 1);
+            function updateDays(preferred) {
+                const count = new Date(Number(year.value), Number(month.value), 0).getDate();
+                fill(day, range(1, count), n => String(n).padStart(2, '0'));
+                day.value = String(Math.min(preferred || 1, count));
+            }
+            updateDays(next.getDate());
+            year.addEventListener('change', () => updateDays(Number(day.value)));
+            month.addEventListener('change', () => updateDays(Number(day.value)));
+            field('Hour').value = String(next.getHours() % 12 || 12);
+            field('Minute').value = String(next.getMinutes());
+            field('Period').value = next.getHours() < 12 ? 'am' : 'pm';
+        }
+        function selectedAppointmentTime() {
+            const value = id => document.getElementById('appt' + id).value;
+            const y = Number(value('Year')), m = Number(value('Month')), d = Number(value('Day'));
+            const h = Number(value('Hour')), minute = Number(value('Minute')), period = value('Period');
+            if (!y || !m || !d || h < 1 || h > 12 || !value('Minute') || !['am','pm'].includes(period)) return NaN;
+            const hour = h % 12 + (period === 'pm' ? 12 : 0);
+            const date = new Date(y, m - 1, d, hour, minute, 0, 0);
+            if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d ||
+                date.getHours() !== hour || date.getMinutes() !== minute) return NaN;
+            return date.getTime();
+        }
+        initAppointmentFields();
         function addAppointment() {
             const title = document.getElementById('apptTitle').value.trim();
-            const date = document.getElementById('apptDate').value;
-            const time = document.getElementById('apptTime').value;
-            if (!title || !date || !time) { alert('املأ العنوان والتاريخ والوقت'); return; }
-            const dt = new Date(date + 'T' + time + ':00').getTime();
-            if (isNaN(dt)) { alert('تاريخ غير صحيح'); return; }
+            const status = document.getElementById('apptFormStatus');
+            const dt = selectedAppointmentTime();
+            if (!title) { status.textContent = 'اكتب عنوان الموعد أولاً.'; return; }
+            if (!Number.isFinite(dt)) { status.textContent = 'اختار تاريخ ووقت صحيحين.'; return; }
+            if (dt <= Date.now()) { status.textContent = 'اختار موعداً في المستقبل.'; return; }
             const list = getAppointments();
             list.push({ id: 'appt_' + Date.now() + '_' + Math.random().toString(36).slice(2,7), title, dateTime: dt });
             list.sort((a,b) => a.dateTime - b.dateTime);
             saveAppointments(list);
             document.getElementById('apptTitle').value = '';
+            status.textContent = 'تمت إضافة الموعد بنجاح.';
             renderAppointments();
             startAppointmentsCountdown();
             updateDashExamCard();
