@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-<meta name="nova-build" content="20261214-09">
+<meta name="nova-build" content="20261215-01">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MEDIX - Academic Portal</title>
     <link rel="icon" type="image/jpeg" href="logo.jpg">
@@ -2216,7 +2216,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     <button class="pdf-tool-btn" onclick="pdfNav(-1)" id="pdfPrevBtn"><i class="fa-solid fa-chevron-right"></i> السابق</button>
                     <button class="pdf-tool-btn" onclick="pdfNav(1)" id="pdfNextBtn">التالي <i class="fa-solid fa-chevron-left"></i></button>
                 </div>
-                <div class="pdf-title-bar" id="pdfTitle">PDF Viewer</div><button class="pdf-tool-btn" type="button" onclick="downloadMedixFile(pdfCurrentFile?.url,pdfCurrentFile?.name)" title="تنزيل"><i class="fa-solid fa-download"></i> تنزيل</button>
+                <div class="pdf-title-bar" id="pdfTitle">PDF Viewer</div><button id="mxLaunchEditor" type="button" onclick="mxOpenPdfEditor(pdfCurrentFile)" title="تحرير وتعليق PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 12-12-3-3L5 16zM14 7l3 3M4 22h16"/></svg> تحرير PDF</button><button class="pdf-tool-btn" type="button" onclick="downloadMedixFile(pdfCurrentFile?.url,pdfCurrentFile?.name)" title="تنزيل"><i class="fa-solid fa-download"></i> تنزيل</button>
                 <div class="pdf-toolbar-group">
                     <button class="pdf-tool-btn" onclick="pdfZoom(-0.1)" title="تصغير"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
                     <span id="pdfZoomLevel" style="font-family:var(--font-ui);font-size:0.75rem;color:var(--beige-light);min-width:42px;text-align:center;">100%</span>
@@ -5096,5 +5096,692 @@ function downloadStudentQR(){
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 document.addEventListener('DOMContentLoaded',loadStudentCard);
 </script>
+<!-- MEDIX PDF annotation editor. This fragment is embedded in index.html. -->
+<style id="mxPdfEditorStyles">
+#mxPdfEditor,#mxTextEditor{--mx-bg:#10151d;--mx-panel:#19222e;--mx-line:#304052;--mx-text:#e9eff8;--mx-muted:#a7b5c8;--mx-accent:#f0c66b;color:var(--mx-text);background:var(--mx-bg);font-family:Cairo,Inter,Arial,sans-serif;border:1px solid var(--mx-line);border-radius:20px;box-shadow:0 24px 80px #0009;direction:rtl}
+#mxPdfEditor::backdrop,#mxTextEditor::backdrop{background:#05080dcc;backdrop-filter:blur(5px)}
+#mxPdfEditor{width:min(1460px,98vw);height:min(94dvh,1100px);max-width:none;max-height:none;padding:0;overflow:hidden}
+#mxPdfEditor[open]{display:flex;flex-direction:column}
+#mxPdfEditor * ,#mxTextEditor *{box-sizing:border-box}
+#mxPdfEditor button,#mxTextEditor button,#mxPdfEditor input,#mxPdfEditor select,#mxTextEditor textarea,#mxTextEditor input{font:inherit}
+#mxPdfEditor button,#mxTextEditor button{cursor:pointer;color:inherit}
+#mxPdfEditor button:focus-visible,#mxTextEditor button:focus-visible{outline:2px solid var(--mx-accent);outline-offset:2px}
+#mxPdfEditor button:disabled,#mxTextEditor button:disabled{opacity:.4;cursor:not-allowed}
+#mxPdfEditor .mx-head{display:flex;align-items:center;gap:12px;padding:14px 18px;background:linear-gradient(115deg,#222d3c,#151c26);border-bottom:1px solid var(--mx-line);flex-wrap:wrap}
+#mxPdfEditor .mx-brand{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;color:#17130b;background:linear-gradient(145deg,#ffe5a3,#c99531);box-shadow:0 0 24px #e6b34d28;flex:none}
+#mxPdfEditor .mx-titlebox{min-width:110px;flex:1;overflow:hidden}
+#mxPdfEditor .mx-titlebox strong,#mxPdfEditor .mx-titlebox small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mxPdfEditor .mx-titlebox strong{font-size:1.03rem}
+#mxPdfEditor .mx-titlebox small,#mxPdfEditor .mx-status{color:var(--mx-muted);font-size:.76rem}
+#mxPdfEditor .mx-head-actions,#mxPdfEditor .mx-group,#mxPdfEditor .mx-tools,#mxPdfEditor .mx-options,#mxPdfEditor .mx-nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#mxPdfEditor .mx-btn,#mxTextEditor .mx-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--mx-line);background:#202b39;border-radius:10px;padding:8px 12px;min-height:38px;line-height:1.3;font-size:.84rem;transition:background .15s,border-color .15s}
+#mxPdfEditor .mx-btn:hover:not(:disabled),#mxTextEditor .mx-btn:hover:not(:disabled){background:#2a394b;border-color:#60748c}
+#mxPdfEditor .mx-primary,#mxTextEditor .mx-primary{background:linear-gradient(135deg,#f5d58a,#cb9938);color:#1c160c;border-color:#e8bb61;font-weight:700}
+#mxPdfEditor .mx-primary:hover:not(:disabled),#mxTextEditor .mx-primary:hover:not(:disabled){background:#f6d58d;border-color:#ffe4a6}
+#mxPdfEditor .mx-icon,#mxTextEditor .mx-icon{display:inline-flex;width:21px;height:21px;flex:none;align-items:center;justify-content:center}
+#mxPdfEditor .mx-icon svg,#mxTextEditor .mx-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#mxPdfEditor .mx-brand .mx-icon{width:27px;height:27px}
+#mxPdfEditor .mx-toolbar{padding:10px 16px;background:var(--mx-panel);border-bottom:1px solid var(--mx-line);display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+#mxPdfEditor .mx-tool{min-width:62px;flex-direction:column;gap:4px;padding:8px 9px;font-size:.76rem;background:#141c27;min-height:59px}
+#mxPdfEditor .mx-tool[aria-pressed="true"]{border-color:var(--mx-accent);background:#49391e;color:#ffe5a3;box-shadow:inset 0 0 0 1px #d6a74755}
+#mxPdfEditor .mx-tool .mx-icon{width:26px;height:26px;padding:3px;border-radius:8px;background:#ffffff0a;color:var(--tool-color,#b9c8da)}
+#mxPdfEditor [data-tool="pen"]{--tool-color:#75a9ff}
+#mxPdfEditor [data-tool="highlight"]{--tool-color:#f5cd67}
+#mxPdfEditor [data-tool="eraser"]{--tool-color:#f59eaa}
+#mxPdfEditor [data-tool="text"]{--tool-color:#c5a5ff}
+#mxPdfEditor [data-tool="line"],#mxPdfEditor [data-tool="arrow"]{--tool-color:#70d4db}
+#mxPdfEditor [data-tool="rect"],#mxPdfEditor [data-tool="cover"]{--tool-color:#86d6ad}
+#mxPdfEditor .mx-tool[aria-pressed="true"] .mx-icon{background:#f0c66b22;color:#ffe5a3}
+#mxPdfEditor .mx-divider{width:1px;height:36px;background:var(--mx-line)}
+#mxPdfEditor .mx-options{padding:8px 16px;background:#151e29;border-bottom:1px solid var(--mx-line);gap:10px 14px}
+#mxPdfEditor .mx-options label,#mxPdfEditor .mx-nav label{font-size:.78rem;color:var(--mx-muted);display:inline-flex;align-items:center;gap:7px}
+#mxPdfEditor .mx-swatch{width:25px;height:25px;border-radius:50%;background:var(--swatch);border:2px solid #ffffff55;padding:0}
+#mxPdfEditor .mx-swatch[aria-pressed="true"]{outline:2px solid #fff;outline-offset:2px}
+#mxPdfEditor input[type="color"]{width:29px;height:29px;background:transparent;border:1px solid var(--mx-line);padding:2px;border-radius:7px;cursor:pointer}
+#mxPdfEditor input[type="range"]{width:90px;accent-color:var(--mx-accent)}
+#mxPdfEditor select,#mxPdfEditor input[type="number"],#mxTextEditor textarea,#mxTextEditor input{background:#111923;color:var(--mx-text);border:1px solid var(--mx-line);border-radius:8px;padding:6px 8px}
+#mxPdfEditor .mx-workspace{flex:1;min-height:0;overflow:auto;background-color:#0c1119;background-image:radial-gradient(#314052 1px,transparent 1px);background-size:18px 18px;padding:20px;overscroll-behavior:contain;position:relative}
+#mxPdfEditor .mx-stage{position:relative;margin:0 auto;box-shadow:0 6px 25px #0008;background:white;display:none;direction:ltr}
+#mxPdfEditor .mx-stage canvas{display:block}
+#mxPdfEditor #mxInk{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#mxPdfEditor #mxInk.mx-pan{touch-action:pan-x pan-y;cursor:grab}
+#mxPdfEditor #mxInk.mx-select{cursor:default}
+#mxPdfEditor #mxInk.mx-text{cursor:text}
+#mxPdfEditor #mxInk.mx-eraser{cursor:cell}
+#mxPdfEditor .mx-message{margin:35px auto;text-align:center;color:var(--mx-muted);max-width:520px;line-height:1.8}
+#mxPdfEditor .mx-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 16px;border-top:1px solid var(--mx-line);background:var(--mx-panel);flex-wrap:wrap}
+#mxPdfEditor .mx-foot{margin:0;overflow:visible}
+#mxLaunchEditor{display:inline-flex;align-items:center;gap:6px;border:1px solid #e4ba61;background:linear-gradient(135deg,#f5d58a,#cb9938);color:#1c160c;border-radius:10px;padding:8px 12px;font-weight:700}
+#mxLaunchEditor svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#mxPdfEditor #mxPageInput{width:55px;text-align:center;direction:ltr}
+#mxPdfEditor #mxZoomLabel{min-width:45px;text-align:center;direction:ltr;font-size:.8rem}
+#mxPdfEditor .mx-hint{font-size:.73rem;color:var(--mx-muted)}
+#mxTextEditor{width:min(420px,92vw);padding:20px}
+#mxTextEditor form{display:grid;gap:12px}
+#mxTextEditor textarea{width:100%;min-height:100px;resize:vertical;line-height:1.6}
+#mxTextEditor .mx-text-actions{display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:700px){
+ #mxPdfEditor{width:100vw;height:100dvh;border-radius:0;border:0}
+ #mxPdfEditor .mx-head{padding:9px 10px;gap:7px}
+ #mxPdfEditor .mx-brand{width:32px;height:32px;border-radius:9px}
+ #mxPdfEditor .mx-head-actions .mx-btn{padding:7px 8px;font-size:.74rem}
+ #mxPdfEditor .mx-toolbar,#mxPdfEditor .mx-options,#mxPdfEditor .mx-foot{padding:7px 9px;gap:6px}
+ #mxPdfEditor .mx-tools{gap:4px;flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+ #mxPdfEditor .mx-tool{min-width:44px;padding:5px;min-height:45px;font-size:.63rem}
+ #mxPdfEditor .mx-workspace{padding:8px}
+ #mxPdfEditor .mx-hint,#mxPdfEditor .mx-divider{display:none}
+}
+</style>
+<dialog id="mxPdfEditor" aria-labelledby="mxEditorTitle">
+ <header class="mx-head">
+  <span class="mx-brand" data-mx-icon="studio"></span>
+  <div class="mx-titlebox"><strong id="mxEditorTitle">محرر PDF</strong><small id="mxFileTitle"></small></div>
+  <span class="mx-status" id="mxSaveStatus" role="status" aria-live="polite">جارٍ التحميل</span>
+  <div class="mx-head-actions">
+   <button class="mx-btn mx-primary" id="mxSave" type="button"><span class="mx-icon" data-mx-icon="save"></span> حفظ</button>
+   <button class="mx-btn" id="mxExport" type="button"><span class="mx-icon" data-mx-icon="export"></span> تصدير PDF</button>
+   <button class="mx-btn" id="mxClose" type="button" aria-label="إغلاق المحرر"><span class="mx-icon" data-mx-icon="close"></span></button>
+  </div>
+ </header>
+ <section class="mx-toolbar" aria-label="أدوات التعليق">
+  <div class="mx-tools" id="mxTools">
+   <button class="mx-btn mx-tool" type="button" data-tool="select" aria-pressed="false"><span class="mx-icon" data-mx-icon="select"></span>تحديد</button>
+   <button class="mx-btn mx-tool" type="button" data-tool="pen" aria-pressed="true"><span class="mx-icon" data-mx-icon="pen"></span>قلم</button>
+   <button class="mx-btn mx-tool" type="button" data-tool="highlight" aria-pressed="false"><span class="mx-icon" data-mx-icon="highlight"></span>هايلايتر</button>
+   <button class="mx-btn mx-tool" type="button" data-tool="eraser" aria-pressed="false"><span class="mx-icon" data-mx-icon="eraser"></span>ممحاة</button>
+   <button class="mx-btn mx-tool" type="button" data-tool="text" aria-pressed="false"><span class="mx-icon" data-mx-icon="text"></span>نص</button>
+   <button class="mx-btn mx-tool" type="button" data-tool="line" aria-pressed="false"><span class="mx-icon" data-mx-icon="line"></span>خط</button>
+   <button class="mx-btn mx-tool" type="button" data-tool="rect" aria-pressed="false"><span class="mx-icon" data-mx-icon="rect"></span>مستطيل</button>
+   <button class="mx-btn mx-tool" type="button" data-tool="cover" aria-pressed="false" title="تغطية مرئية"><span class="mx-icon" data-mx-icon="cover"></span>تغطية</button>
+   <button class="mx-btn mx-tool" type="button" data-tool="arrow" aria-pressed="false"><span class="mx-icon" data-mx-icon="arrow"></span>سهم</button>
+   <button class="mx-btn mx-tool" type="button" data-tool="pan" aria-pressed="false"><span class="mx-icon" data-mx-icon="pan"></span>تحريك</button>
+  </div>
+  <span class="mx-divider"></span>
+  <div class="mx-group">
+   <button class="mx-btn" id="mxUndo" type="button" title="تراجع" aria-label="تراجع"><span class="mx-icon" data-mx-icon="undo"></span></button>
+   <button class="mx-btn" id="mxRedo" type="button" title="إعادة" aria-label="إعادة"><span class="mx-icon" data-mx-icon="redo"></span></button>
+   <button class="mx-btn" id="mxEditText" type="button" title="تعديل النص المحدد"><span class="mx-icon" data-mx-icon="edit"></span> تعديل</button>
+   <button class="mx-btn" id="mxDelete" type="button" title="حذف العنصر المحدد" aria-label="حذف العنصر المحدد"><span class="mx-icon" data-mx-icon="trash"></span></button>
+  </div>
+ </section>
+ <section class="mx-options" aria-label="إعدادات الأداة">
+  <label>اللون</label>
+  <div class="mx-group" id="mxColors" aria-label="ألوان القلم"></div>
+  <label title="لون مخصص"><input id="mxColor" type="color" value="#2563eb" aria-label="لون مخصص"></label>
+  <label>السُمك <input id="mxWidth" type="range" min="1" max="32" step="1" value="3"><output id="mxWidthValue">3</output></label>
+  <label>حجم النص <select id="mxFontSize" aria-label="حجم النص"><option>12</option><option selected>18</option><option>24</option><option>32</option><option>44</option><option>56</option></select></label>
+ </section>
+ <main class="mx-workspace" id="mxWorkspace">
+  <div class="mx-message" id="mxLoadMessage" role="status">جارٍ تجهيز الملف…</div>
+  <div class="mx-stage" id="mxStage"><canvas id="mxPdfCanvas"></canvas><canvas id="mxInk" aria-label="سطح التعليق على الصفحة"></canvas></div>
+ </main>
+ <footer class="mx-foot">
+  <div class="mx-nav">
+   <button class="mx-btn" id="mxPrev" type="button" aria-label="الصفحة السابقة"><span class="mx-icon" data-mx-icon="right"></span></button>
+   <label>صفحة <input type="number" id="mxPageInput" min="1" value="1" aria-label="رقم الصفحة"> <span id="mxPageTotal">/ 1</span></label>
+   <button class="mx-btn" id="mxNext" type="button" aria-label="الصفحة التالية"><span class="mx-icon" data-mx-icon="left"></span></button>
+  </div>
+  <span class="mx-hint" id="mxHint">ارسم بالقلم أو المس الصفحة لإضافة تعليق</span>
+  <div class="mx-nav">
+   <button class="mx-btn" id="mxZoomOut" type="button" aria-label="تصغير"><span class="mx-icon" data-mx-icon="minus"></span></button>
+   <span id="mxZoomLabel">100%</span>
+   <button class="mx-btn" id="mxZoomIn" type="button" aria-label="تكبير"><span class="mx-icon" data-mx-icon="plus"></span></button>
+  </div>
+ </footer>
+</dialog>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+ 'use strict';
+ const $ = id => document.getElementById(id);
+ const dialog = $('mxPdfEditor'), ink = $('mxInk'), pdfCanvas = $('mxPdfCanvas');
+ const workspace = $('mxWorkspace'), stage = $('mxStage');
+ const icons = {
+  studio:'<path d="M4 19l4-1 11-11-3-3L5 15z"/><path d="M13 7l3 3M4 21h16"/>',
+  select:'<path d="M5 3l13 11-6 1-3 6z"/><path d="M13 15l3 5"/>',
+  pen:'<path d="M4 20l4-1 12-12-3-3L5 16z"/><path d="M14 7l3 3M5 16l3 3"/>',
+  highlight:'<path d="M6 14l8-9 5 5-8 9z"/><path d="M6 14l5 5-3 2-5-5zM3 22h15"/>',
+  eraser:'<path d="M3 14l9-10a2 2 0 013 0l6 6a2 2 0 010 3l-7 7H8z"/><path d="M8 10l9 9M14 20h8"/>',
+  text:'<path d="M4 7V4h16v3M12 4v16M8 20h8"/>',
+  line:'<path d="M5 19L19 5"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="5" r="1.5"/>',
+  rect:'<rect x="4" y="5" width="16" height="14" rx="2"/>',
+  cover:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M7 15l8-8m-5 10l8-8m-4 8l4-4"/>',
+  arrow:'<path d="M4 19L20 5M12 5h8v8"/>',
+  pan:'<path d="M8 12V6a2 2 0 014 0v5-7a2 2 0 014 0v7-5a2 2 0 014 0v9c0 4-3 7-7 7h-2c-3 0-5-2-7-5l-2-4a2 2 0 013-2l3 3"/>',
+  undo:'<path d="M8 5L3 10l5 5M4 10h10a6 6 0 016 6"/>',
+  redo:'<path d="M16 5l5 5-5 5M20 10H10a6 6 0 00-6 6"/>',
+  edit:'<path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7"/>',
+  save:'<path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-7h8v7"/>',
+  export:'<path d="M12 3v12m-5-5l5 5 5-5M4 16v4h16v-4"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  right:'<path d="M9 5l7 7-7 7"/>',left:'<path d="M15 5l-7 7 7 7"/>',
+  minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14M12 5v14"/>'
+ };
+ document.querySelectorAll('#mxPdfEditor [data-mx-icon]').forEach(el => {
+  const path = icons[el.dataset.mxIcon];
+  if (path) el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + path + '</svg>';
+ });
+ const palette = ['#2563eb','#dc2626','#16a34a','#9333ea','#f59e0b','#facc15','#111827','#ffffff'];
+ const state = {
+  token:0, renderToken:0, doc:null, bytes:null, task:null, page:1, viewport:null,
+  marks:{}, undo:[], redo:[], selected:null, gesture:null, tool:'pen', color:'#2563eb',
+  width:3, font:18, key:'', revision:0, dirty:false, timer:0, queue:Promise.resolve(),
+  pdfjs:null, rendering:false, exporting:false, pendingText:null
+ };
+ let pdfjsPromise, pdfLibPromise, dbPromise, resizeTimer, idCounter = 0;
+ const clone = value => JSON.parse(JSON.stringify(value));
+ const uid = () => globalThis.crypto?.randomUUID?.() || Date.now() + '-' + (++idCounter) + '-' + Math.random().toString(36).slice(2);
+ const pageMarks = () => state.marks[state.page] || (state.marks[state.page] = []);
+ const status = message => { $('mxSaveStatus').textContent = message; };
+ const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+ const arabic = text => /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/.test(text);
+
+ function loadPdfJs() {
+  if (!pdfjsPromise) pdfjsPromise = import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.mjs').then(lib => {
+   lib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.mjs';
+   return lib;
+  }).catch(error => { pdfjsPromise = null; throw error; });
+  return pdfjsPromise;
+ }
+ function loadPdfLib() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  if (!pdfLibPromise) pdfLibPromise = new Promise((resolve, reject) => {
+   const script = document.createElement('script');
+   script.src = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+   script.onload = () => window.PDFLib ? resolve(window.PDFLib) : reject(new Error('PDF library unavailable'));
+   script.onerror = () => reject(new Error('PDF library unavailable'));
+   document.head.append(script);
+  }).catch(error => { pdfLibPromise = null; throw error; });
+  return pdfLibPromise;
+ }
+ function openDb() {
+  if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
+   if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+   const request = indexedDB.open('medix-pdf-annotations', 1);
+   request.onupgradeneeded = () => request.result.createObjectStore('documents', {keyPath:'id'});
+   request.onsuccess = () => resolve(request.result);
+   request.onerror = () => reject(request.error);
+   request.onblocked = () => reject(new Error('Storage blocked'));
+  }).catch(error => { dbPromise = null; throw error; });
+  return dbPromise;
+ }
+ async function dbRead(id) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+   const tx = db.transaction('documents', 'readonly'), request = tx.objectStore('documents').get(id);
+   request.onsuccess = () => resolve(request.result);
+   request.onerror = () => reject(request.error);
+  });
+ }
+ async function dbWrite(record) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+   const tx = db.transaction('documents', 'readwrite');
+   tx.objectStore('documents').put(record);
+   tx.oncomplete = () => resolve();
+   tx.onerror = () => reject(tx.error || new Error('Storage failed'));
+   tx.onabort = () => reject(tx.error || new Error('Storage aborted'));
+  });
+ }
+ async function documentHash(bytes) {
+  if (globalThis.crypto?.subtle) {
+   const digest = await crypto.subtle.digest('SHA-256', bytes);
+   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
+  }
+  let hash = 2166136261;
+  for (const b of new Uint8Array(bytes)) hash = Math.imul(hash ^ b, 16777619);
+  return bytes.byteLength + '-' + (hash >>> 0).toString(16);
+ }
+ async function getPdfBytes(url) {
+  let target = url;
+  const source = typeof medixDownloadSources !== 'undefined' ? medixDownloadSources.get(url) : '';
+  if (source && typeof supabaseClient !== 'undefined') {
+   if (source.startsWith('r2:')) {
+    const {data,error} = await supabaseClient.functions.invoke('nova-r2-files', {body:{action:'download-ticket',objectKey:source.slice(3)}});
+    if (error || !data?.url) throw new Error('تعذر تجهيز رابط الملف');
+    target = data.url;
+   } else if (source.startsWith('url:')) target = source.slice(4);
+   else {
+    const {data,error} = await supabaseClient.storage.from('nova-academic-files').createSignedUrl(source, 300);
+    if (error || !data?.signedUrl) throw new Error('تعذر الوصول إلى الملف');
+    target = data.signedUrl;
+   }
+  }
+  const parsed = new URL(target, document.baseURI);
+  if (!/^https?:$/.test(parsed.protocol)) throw new Error('رابط الملف غير صالح');
+  const response = await fetch(parsed.href, {credentials:parsed.origin === location.origin ? 'same-origin' : 'omit'});
+  if (!response.ok) throw new Error('تعذر تحميل الملف (' + response.status + ')');
+  const bytes = await response.arrayBuffer();
+  const header = new TextDecoder('latin1').decode(bytes.slice(0,1024));
+  if (!header.includes('%PDF-')) throw new Error('الملف المطلوب ليس PDF قابلًا للقراءة');
+  return bytes;
+ }
+ function bounds(mark, ctx = ink.getContext('2d')) {
+  if (mark.type === 'text') {
+   ctx.save(); ctx.font = '600 ' + mark.size + 'px Cairo, Arial, sans-serif';
+   const lines = String(mark.text).split('\n');
+   const width = Math.max(8, ...lines.map(line => ctx.measureText(line).width));
+   ctx.restore();
+   return {x:mark.x,y:mark.y,w:width,h:Math.max(1,lines.length)*mark.size*1.4};
+  }
+  const points = mark.points || [];
+  if (!points.length) return {x:0,y:0,w:0,h:0};
+  const xs = points.map(p => p.x), ys = points.map(p => p.y);
+  return {x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
+ }
+ function drawMark(ctx, mark) {
+  ctx.save();
+  ctx.strokeStyle = mark.color || '#2563eb'; ctx.fillStyle = mark.color || '#2563eb';
+  ctx.lineWidth = mark.width || 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (mark.type === 'text') {
+   const b = bounds(mark,ctx), lines = String(mark.text).split('\n');
+   ctx.font = '600 ' + mark.size + 'px Cairo, Arial, sans-serif';
+   ctx.textBaseline = 'top';
+   lines.forEach((line,i) => {
+    const rtl = arabic(line); ctx.direction = rtl ? 'rtl' : 'ltr'; ctx.textAlign = rtl ? 'right' : 'left';
+    ctx.fillText(line,rtl ? mark.x+b.w : mark.x,mark.y+i*mark.size*1.4);
+   });
+  } else {
+   const p = mark.points || [];
+   if (!p.length) { ctx.restore(); return; }
+   if (mark.type === 'highlight') { ctx.globalAlpha = .32; ctx.lineCap = 'square'; }
+   if ((mark.type === 'rect'||mark.type === 'cover') && p.length > 1) {
+    if(mark.type==='cover')ctx.fillRect(p[0].x,p[0].y,p[1].x-p[0].x,p[1].y-p[0].y);
+    else ctx.strokeRect(p[0].x,p[0].y,p[1].x-p[0].x,p[1].y-p[0].y);
+   } else if ((mark.type === 'line' || mark.type === 'arrow') && p.length > 1) {
+    const a=p[0], b=p[1]; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    if (mark.type === 'arrow') {
+     const angle=Math.atan2(b.y-a.y,b.x-a.x), len=Math.max(10,ctx.lineWidth*3);
+     ctx.beginPath(); ctx.moveTo(b.x-len*Math.cos(angle-.5),b.y-len*Math.sin(angle-.5));
+     ctx.lineTo(b.x,b.y); ctx.lineTo(b.x-len*Math.cos(angle+.5),b.y-len*Math.sin(angle+.5)); ctx.stroke();
+    }
+   } else {
+    ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y);
+    if (p.length === 1) { ctx.lineTo(p[0].x+.01,p[0].y+.01); }
+    for (let i=1;i<p.length-1;i++) ctx.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
+    if (p.length>1) ctx.lineTo(p[p.length-1].x,p[p.length-1].y);
+    ctx.stroke();
+   }
+  }
+  ctx.restore();
+ }
+ function repaint() {
+  if (!state.viewport || !ink.width) return;
+  const ctx=ink.getContext('2d'), v=state.viewport;
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,ink.width,ink.height);
+  ctx.setTransform(ink.width/v.width,0,0,ink.height/v.height,0,0);
+  pageMarks().forEach(mark => drawMark(ctx,mark));
+  if (state.gesture?.draft) drawMark(ctx,state.gesture.draft);
+  const selected=pageMarks().find(m => m.id === state.selected);
+  if (selected && state.tool === 'select') {
+   const b=bounds(selected,ctx); ctx.save(); ctx.strokeStyle='#2563eb'; ctx.lineWidth=1.5;
+   ctx.setLineDash([5,3]); ctx.strokeRect(b.x-5,b.y-5,b.w+10,b.h+10); ctx.restore();
+  }
+ }
+ function segmentDistance(p,a,b) {
+  const dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy;
+  const t=den ? clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/den,0,1) : 0;
+  return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);
+ }
+ function hit(mark,p) {
+  const tolerance=Math.max(6,(mark.width||3)/2+4);
+  if (mark.type === 'text') {
+   const b=bounds(mark); return p.x>=b.x-tolerance && p.x<=b.x+b.w+tolerance && p.y>=b.y-tolerance && p.y<=b.y+b.h+tolerance;
+  }
+  const pts=mark.points||[];
+  if (mark.type === 'cover' && pts.length>1) {
+   const b=bounds(mark);return p.x>=b.x-tolerance&&p.x<=b.x+b.w+tolerance&&p.y>=b.y-tolerance&&p.y<=b.y+b.h+tolerance;
+  }
+  if (mark.type === 'rect' && pts.length>1) {
+   const a=pts[0],b=pts[1], corners=[a,{x:b.x,y:a.y},b,{x:a.x,y:b.y},a];
+   return corners.slice(1).some((q,i)=>segmentDistance(p,corners[i],q)<=tolerance);
+  }
+  if (pts.length===1) return Math.hypot(p.x-pts[0].x,p.y-pts[0].y)<=tolerance;
+  return pts.slice(1).some((q,i)=>segmentDistance(p,pts[i],q)<=tolerance);
+ }
+ function findHit(p) { return [...pageMarks()].reverse().find(mark=>hit(mark,p)); }
+ function updateControls() {
+  $('mxUndo').disabled=!state.undo.length; $('mxRedo').disabled=!state.redo.length;
+  const selected=pageMarks().find(m=>m.id===state.selected);
+  $('mxDelete').disabled=!selected; $('mxEditText').disabled=selected?.type!=='text';
+  $('mxSave').disabled=!state.doc; $('mxExport').disabled=!state.doc||state.exporting;
+  $('mxPrev').disabled=!state.doc||state.page<=1; $('mxNext').disabled=!state.doc||state.page>=state.doc.numPages;
+  $('mxPageInput').value=state.page; $('mxPageInput').max=state.doc?.numPages||1;
+  $('mxPageTotal').textContent='/ '+(state.doc?.numPages||1);
+ }
+ function changed(before) {
+  state.undo.push(before); if(state.undo.length>60) state.undo.shift();
+  state.redo=[]; state.revision++; state.dirty=true; status('تغييرات بانتظار الحفظ');
+  clearTimeout(state.timer); state.timer=setTimeout(()=>saveLocal(),1000);
+  updateControls(); repaint();
+ }
+ function undo() {
+  if(!state.undo.length) return;
+  state.redo.push(clone(state.marks)); state.marks=state.undo.pop(); state.selected=null;
+  markDirty();
+ }
+ function redo() {
+  if(!state.redo.length) return;
+  state.undo.push(clone(state.marks)); state.marks=state.redo.pop(); state.selected=null;
+  markDirty();
+ }
+ function markDirty() {
+  state.revision++; state.dirty=true; status('تغييرات بانتظار الحفظ');
+  clearTimeout(state.timer); state.timer=setTimeout(()=>saveLocal(),1000);
+  updateControls(); repaint();
+ }
+ async function saveLocal() {
+  clearTimeout(state.timer);
+  if(!state.key || !state.doc) return false;
+  const token=state.token, revision=state.revision, key=state.key;
+  const record={id:key,version:1,marks:clone(state.marks),updatedAt:Date.now()};
+  status('جارٍ الحفظ على الجهاز…');
+  const operation=state.queue.catch(()=>{}).then(()=>dbWrite(record));
+  state.queue=operation;
+  try {
+   await operation;
+   if(token===state.token && revision===state.revision) {state.dirty=false;status('تم الحفظ على هذا الجهاز');}
+   return true;
+  } catch(error) {
+   console.warn('MEDIX annotation save failed',error);
+   if(token===state.token) status('تعذر الحفظ المحلي، استخدم تصدير PDF');
+   return false;
+  }
+ }
+ function selectTool(tool) {
+  state.tool=tool; if(tool!=='select') state.selected=null;
+  if(tool==='cover') {state.color='#ffffff';}
+  else if(tool==='highlight') {state.width=18;state.color='#facc15';}
+  else if(tool==='pen'||tool==='line'||tool==='rect'||tool==='arrow') {state.width=3;state.color='#2563eb';}
+  $('mxWidth').value=state.width; $('mxWidthValue').textContent=state.width; $('mxColor').value=state.color;
+  ink.className='mx-'+tool; ink.style.pointerEvents=tool==='pan'?'none':'auto';
+  document.querySelectorAll('#mxTools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===tool)));
+  updateSwatches(); updateControls(); repaint();
+  const hints={select:'حدد عنصرًا لتحريكه، وانقر مرتين على النص لتعديله',pen:'ارسم بالقلم على الصفحة',
+   highlight:'مرر الهايلايتر فوق النص',eraser:'المس التعليق لحذفه بالكامل',text:'المس الصفحة لإضافة نص',
+   line:'اسحب لرسم خط',rect:'اسحب لرسم مستطيل',cover:'تغطية مرئية فقط، لا تحذف المحتوى الأصلي',arrow:'اسحب لرسم سهم',pan:'مرر الصفحة للتحرك داخلها'};
+  $('mxHint').textContent=hints[tool]||'';
+ }
+ function updateSwatches() {
+  $('mxColors').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color.toLowerCase()===state.color.toLowerCase())));
+ }
+ function applyStyle(field,value) {
+  const mark=pageMarks().find(m=>m.id===state.selected);
+  if(state.tool==='select'&&mark) {
+   if(field==='width'&&mark.type==='text' || field==='size'&&mark.type!=='text') return;
+   if(mark[field]!==value) {const before=clone(state.marks);mark[field]=value;changed(before);}
+  }
+ }
+ palette.forEach(color=>{
+  const b=document.createElement('button');b.type='button';b.className='mx-swatch';b.dataset.color=color;
+  b.style.setProperty('--swatch',color);b.setAttribute('aria-label','لون '+color);
+  b.onclick=()=>{state.color=color;$('mxColor').value=color;updateSwatches();applyStyle('color',color);};
+  $('mxColors').append(b);
+ });
+ $('mxColor').oninput=e=>{state.color=e.target.value;updateSwatches();};
+ $('mxColor').onchange=e=>applyStyle('color',e.target.value);
+ $('mxWidth').oninput=e=>{state.width=Number(e.target.value);$('mxWidthValue').textContent=state.width;};
+ $('mxWidth').onchange=e=>applyStyle('width',Number(e.target.value));
+ $('mxFontSize').onchange=e=>{state.font=Number(e.target.value);applyStyle('size',state.font);};
+ $('mxTools').querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>selectTool(b.dataset.tool));
+ $('mxUndo').onclick=undo; $('mxRedo').onclick=redo;
+ function deleteSelected() {
+  const list=pageMarks(),i=list.findIndex(m=>m.id===state.selected);
+  if(i<0)return;const before=clone(state.marks);list.splice(i,1);state.selected=null;changed(before);
+ }
+ $('mxDelete').onclick=deleteSelected;
+ function point(event) {
+  const r=ink.getBoundingClientRect(),v=state.viewport;
+  return {x:clamp((event.clientX-r.left)/r.width*v.width,0,v.width),
+          y:clamp((event.clientY-r.top)/r.height*v.height,0,v.height)};
+ }
+ function moveMark(mark,original,dx,dy) {
+  const b=bounds(original),v=state.viewport;
+  dx=clamp(dx,-b.x,Math.max(-b.x,v.width-b.x-b.w));
+  dy=clamp(dy,-b.y,Math.max(-b.y,v.height-b.y-b.h));
+  if(mark.type==='text') {mark.x=original.x+dx;mark.y=original.y+dy;}
+  else mark.points=original.points.map(p=>({x:p.x+dx,y:p.y+dy}));
+ }
+ function eraseAt(p) {
+  const list=pageMarks(),index=list.findLastIndex(m=>hit(m,p));
+  if(index>=0) {list.splice(index,1);state.gesture.changed=true;return true;}
+  return false;
+ }
+ ink.addEventListener('pointerdown',event=>{
+  if(!state.viewport||state.rendering||state.tool==='pan'||state.gesture||event.button!==0)return;
+  event.preventDefault();const p=point(event);
+  if(state.tool==='text') {openText({point:p});return;}
+  const before=clone(state.marks);
+  state.gesture={pointer:event.pointerId,start:p,before,changed:false};
+  ink.setPointerCapture(event.pointerId);
+  if(state.tool==='select') {
+   const mark=findHit(p);state.selected=mark?.id||null;
+   if(mark) {
+    state.gesture.original=clone(mark);
+    state.color=mark.color||state.color;state.width=mark.width||state.width;
+    if(mark.type==='text')state.font=mark.size;
+    $('mxColor').value=state.color;$('mxWidth').value=state.width;$('mxWidthValue').textContent=state.width;
+    $('mxFontSize').value=String(state.font);updateSwatches();
+   }
+  } else if(state.tool==='eraser') {eraseAt(p);}
+  else state.gesture.draft={id:uid(),type:state.tool,color:state.color,width:state.width,points:[p]};
+  updateControls();repaint();
+ });
+ ink.addEventListener('pointermove',event=>{
+  const g=state.gesture;if(!g||g.pointer!==event.pointerId||!state.viewport)return;
+  const p=point(event);
+  if(state.tool==='select'&&g.original) {
+   const mark=pageMarks().find(m=>m.id===state.selected);
+   if(mark) {moveMark(mark,g.original,p.x-g.start.x,p.y-g.start.y);g.changed=Math.hypot(p.x-g.start.x,p.y-g.start.y)>.5;}
+  } else if(state.tool==='eraser') eraseAt(p);
+  else if(g.draft) {
+   if(['line','rect','cover','arrow'].includes(g.draft.type)) g.draft.points=[g.start,p];
+   else {
+    const last=g.draft.points[g.draft.points.length-1];
+    if(Math.hypot(p.x-last.x,p.y-last.y)>.6 && g.draft.points.length<12000) g.draft.points.push(p);
+   }
+  }
+  repaint();
+ });
+ function finishPointer(event,cancel=false) {
+  const g=state.gesture;if(!g||g.pointer!==event.pointerId)return;
+  state.gesture=null;
+  if(cancel) {state.marks=g.before;state.selected=null;repaint();updateControls();return;}
+  if(g.draft) {pageMarks().push(g.draft);g.changed=true;}
+  if(g.changed) changed(g.before); else {repaint();updateControls();}
+ }
+ ink.addEventListener('pointerup',e=>finishPointer(e));
+ ink.addEventListener('pointercancel',e=>finishPointer(e,true));
+ ink.addEventListener('lostpointercapture',e=>finishPointer(e,true));
+ ink.addEventListener('dblclick',event=>{
+  if(state.tool!=='select'||!state.viewport)return;
+  const mark=findHit(point(event));if(mark?.type==='text'){state.selected=mark.id;openText({id:mark.id});}
+ });
+ function openText(options) {
+  const mark=options.id?pageMarks().find(m=>m.id===options.id):null;
+  state.pendingText=options;
+  $('mxTextTitle').textContent=mark?'تعديل النص':'إضافة نص';
+  $('mxTextValue').value=mark?.text||'';$('mxTextSize').value=mark?.size||state.font;
+  $('mxTextEditor').showModal();$('mxTextValue').focus();
+ }
+ $('mxTextCancel').onclick=()=>$('mxTextEditor').close();
+ $('mxTextEditor').addEventListener('close',()=>{state.pendingText=null;});
+ $('mxTextForm').onsubmit=event=>{
+  event.preventDefault();const pending=state.pendingText,text=$('mxTextValue').value.trim();
+  if(!pending||!text)return;
+  const size=clamp(Number($('mxTextSize').value)||18,8,96),before=clone(state.marks);
+  if(pending.id) {const mark=pageMarks().find(m=>m.id===pending.id);if(mark){mark.text=text;mark.size=size;}}
+  else {
+   const p=pending.point,mark={id:uid(),type:'text',text,size,color:state.color,x:p.x,y:p.y};
+   const b=bounds(mark),v=state.viewport;
+   mark.x=Math.max(0,Math.min(mark.x,v.width-b.w));mark.y=Math.max(0,Math.min(mark.y,v.height-b.h));
+   pageMarks().push(mark);
+  }
+  $('mxTextEditor').close();changed(before);
+ };
+ $('mxEditText').onclick=()=>{if(state.selected)openText({id:state.selected});};
+ async function renderPage() {
+  if(!state.doc)return;
+  const token=++state.renderToken;
+  state.viewport=null;state.rendering=true;state.selected=null;state.gesture=null;
+  if(state.task){try{state.task.cancel();}catch(_){}state.task=null;}
+  stage.style.display='none';$('mxLoadMessage').style.display='block';$('mxLoadMessage').textContent='جارٍ عرض الصفحة…';
+  updateControls();
+  try {
+   const page=await state.doc.getPage(state.page);
+   if(token!==state.renderToken||!dialog.open)return;
+   const base=page.getViewport({scale:1});
+   const padding=window.innerWidth<=700?16:40;
+   const fit=clamp((workspace.clientWidth-padding)/base.width,.25,2);
+   const viewport=page.getViewport({scale:fit*state.zoom});
+   const dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(18000000/(viewport.width*viewport.height)),16000/Math.max(viewport.width,viewport.height));
+   const off=document.createElement('canvas');
+   off.width=Math.max(1,Math.floor(viewport.width*dpr));off.height=Math.max(1,Math.floor(viewport.height*dpr));
+   const task=page.render({canvasContext:off.getContext('2d'),viewport,transform:[off.width/viewport.width,0,0,off.height/viewport.height,0,0]});
+   state.task=task;await task.promise;
+   if(token!==state.renderToken||!dialog.open)return;
+   state.task=null;state.viewport=base;state.rendering=false;
+   pdfCanvas.width=ink.width=off.width;pdfCanvas.height=ink.height=off.height;
+   pdfCanvas.style.width='100%';pdfCanvas.style.height='100%';
+   pdfCanvas.getContext('2d').drawImage(off,0,0);
+   stage.style.width=viewport.width+'px';stage.style.height=viewport.height+'px';stage.style.display='block';
+   $('mxLoadMessage').style.display='none';$('mxZoomLabel').textContent=Math.round(state.zoom*100)+'%';
+   repaint();updateControls();
+  } catch(error) {
+   if(token!==state.renderToken)return;
+   state.rendering=false;state.task=null;
+   $('mxLoadMessage').textContent='تعذر عرض الصفحة. جرّب الانتقال إلى صفحة أخرى.';
+   console.warn('MEDIX PDF rendering failed',error);
+  }
+ }
+ function goPage(page) {
+  if(!state.doc)return;
+  const next=clamp(Math.round(Number(page)||1),1,state.doc.numPages);
+  if(next===state.page){updateControls();return;}
+  state.page=next;workspace.scrollTop=0;workspace.scrollLeft=0;renderPage();
+ }
+ function zoom(delta) {state.zoom=clamp(Math.round((state.zoom+delta)*100)/100,.5,3);renderPage();}
+ $('mxPrev').onclick=()=>goPage(state.page-1);$('mxNext').onclick=()=>goPage(state.page+1);
+ $('mxPageInput').onchange=e=>goPage(e.target.value);
+ $('mxPageInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();goPage(e.target.value);}};
+ $('mxZoomOut').onclick=()=>zoom(-.2);$('mxZoomIn').onclick=()=>zoom(.2);
+ window.addEventListener('resize',()=>{
+  if(!dialog.open||!state.doc)return;
+  clearTimeout(resizeTimer);resizeTimer=setTimeout(renderPage,180);
+ });
+ async function exportPdf() {
+  if(!state.doc||!state.bytes||state.exporting)return;
+  const marks=clone(state.marks),bytes=state.bytes.slice(0),doc=state.doc,token=state.token;
+  state.exporting=true;updateControls();status('جارٍ تجهيز PDF…');
+  try {
+   const lib=await loadPdfLib();
+   if(document.fonts?.ready)await document.fonts.ready;
+   const output=await lib.PDFDocument.load(bytes),pages=output.getPages();
+   for(const [number,list] of Object.entries(marks)) {
+    const n=Number(number);if(!list?.length||n<1||n>pages.length)continue;
+    const page=await doc.getPage(n),v=page.getViewport({scale:1});
+    const scale=Math.min(2.5,Math.sqrt(14000000/(v.width*v.height)),16000/Math.max(v.width,v.height));
+    const overlay=document.createElement('canvas');
+    overlay.width=Math.max(1,Math.round(v.width*scale));overlay.height=Math.max(1,Math.round(v.height*scale));
+    const ctx=overlay.getContext('2d');ctx.setTransform(overlay.width/v.width,0,0,overlay.height/v.height,0,0);
+    list.forEach(mark=>drawMark(ctx,mark));
+    const blob=await new Promise((resolve,reject)=>overlay.toBlob(b=>b?resolve(b):reject(new Error('PNG failed')),'image/png'));
+    const image=await output.embedPng(await blob.arrayBuffer());
+    const bl=v.convertToPdfPoint(0,v.height),br=v.convertToPdfPoint(v.width,v.height),tl=v.convertToPdfPoint(0,0);
+    const width=Math.hypot(br[0]-bl[0],br[1]-bl[1]),height=Math.hypot(tl[0]-bl[0],tl[1]-bl[1]);
+    const angle=Math.atan2(br[1]-bl[1],br[0]-bl[0])*180/Math.PI;
+    pages[n-1].drawImage(image,{x:bl[0],y:bl[1],width,height,rotate:lib.degrees(angle)});
+    overlay.width=overlay.height=1;
+   }
+   const result=await output.save();
+   if(token!==state.token||!dialog.open)return;
+   const blob=new Blob([result],{type:'application/pdf'}),url=URL.createObjectURL(blob);
+   const link=document.createElement('a');link.href=url;
+   link.download=($('mxFileTitle').textContent||'MEDIX').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/\.pdf$/i,'')+'-annotated.pdf';
+   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   status(state.dirty?'تغييرات بانتظار الحفظ':'تم تصدير PDF');
+  } catch(error) {
+   console.warn('MEDIX PDF export failed',error);
+   if(token===state.token)status('تعذر التصدير. قد يكون PDF محميًا بكلمة مرور.');
+  } finally {if(token===state.token){state.exporting=false;updateControls();}}
+ }
+ $('mxSave').onclick=()=>saveLocal();$('mxExport').onclick=exportPdf;
+ async function requestClose(force=false) {
+  if(force&&$('mxTextEditor').open)$('mxTextEditor').close();
+  if(state.dirty) {
+   const saved=await saveLocal();
+   if(!saved&&!force&&!confirm('تعذر حفظ التعديلات على الجهاز. هل تريد إغلاق المحرر وفقدها؟'))return;
+  }
+  ++state.token;++state.renderToken;clearTimeout(state.timer);
+  if(state.task){try{state.task.cancel();}catch(_){}}
+  if(state.doc){try{await state.doc.destroy();}catch(_){}}
+  state.doc=null;state.bytes=null;state.viewport=null;state.task=null;state.key='';state.gesture=null;
+  dialog.close();
+ }
+ $('mxClose').onclick=()=>requestClose();
+ dialog.addEventListener('cancel',event=>{event.preventDefault();requestClose();});
+ if(typeof supabaseClient!=='undefined') supabaseClient.auth.onAuthStateChange(event=>{
+  if(event==='SIGNED_OUT'&&dialog.open)requestClose(true);
+ });
+ document.addEventListener('keydown',event=>{
+  if(!dialog.open)return;
+  if(event.key==='Escape'){event.stopPropagation();return;}
+  if($('mxTextEditor').open)return;
+  const input=/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();saveLocal();return;}
+  if(input)return;
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'){event.preventDefault();event.shiftKey?redo():undo();}
+  else if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='y'){event.preventDefault();redo();}
+  else if((event.key==='Delete'||event.key==='Backspace')&&state.selected){event.preventDefault();deleteSelected();}
+ },true);
+ window.mxOpenPdfEditor=async function(file) {
+  if(!file?.url||dialog.open)return;
+  const user=typeof getUserKey==='function'?getUserKey():'guest';
+  if(!user||user==='guest'){alert('سجّل الدخول أولًا لحفظ تعديلاتك.');return;}
+  const token=++state.token;
+  state.page=1;state.zoom=1;state.marks={};state.undo=[];state.redo=[];state.selected=null;
+  state.dirty=false;state.revision=0;state.key='';state.exporting=false;state.rendering=false;
+  $('mxFileTitle').textContent=file.name||'ملف PDF';status('جارٍ تجهيز المحرر…');
+  $('mxLoadMessage').textContent='جارٍ تحميل الملف وأدوات التحرير…';$('mxLoadMessage').style.display='block';stage.style.display='none';
+  dialog.showModal();selectTool('pen');updateControls();
+  try {
+   const [lib,bytes]=await Promise.all([loadPdfJs(),getPdfBytes(file.url)]);
+   if(token!==state.token)return;
+   const hash=await documentHash(bytes),key=String(user)+':'+hash;
+   const loading=lib.getDocument({data:new Uint8Array(bytes.slice(0)),isEvalSupported:false,
+    cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/',cMapPacked:true,
+    standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/'});
+   const doc=await loading.promise;
+   if(token!==state.token){await doc.destroy();return;}
+   state.doc=doc;state.bytes=bytes;state.pdfjs=lib;state.key=key;
+   try {
+    const saved=await dbRead(key);
+    if(token!==state.token)return;
+    if(saved?.version===1&&saved.marks)state.marks=saved.marks;
+    status(saved?'تم استعادة تعديلاتك':'جاهز للتحرير');
+   } catch(error) {status('الحفظ المحلي غير متاح حاليًا');console.warn('MEDIX annotation storage unavailable',error);}
+   await renderPage();
+  } catch(error) {
+   if(token!==state.token)return;
+   console.warn('MEDIX editor could not open PDF',error);
+   status('تعذر فتح المحرر');
+   $('mxLoadMessage').textContent='تعذر فتح PDF للتحرير. تأكد من اتصال الإنترنت وصلاحية الملف. بعض الروابط الخارجية تمنع قراءة الملف من الموقع.';
+   stage.style.display='none';$('mxLoadMessage').style.display='block';updateControls();
+  }
+ };
+});
+</script>
+<dialog id="mxTextEditor" aria-labelledby="mxTextTitle">
+ <form id="mxTextForm">
+  <strong id="mxTextTitle">إضافة نص</strong>
+  <textarea id="mxTextValue" placeholder="اكتب ملاحظتك هنا…" required maxlength="2000"></textarea>
+  <label>حجم النص <input id="mxTextSize" type="number" min="8" max="96" value="18" required></label>
+  <div class="mx-text-actions">
+   <button class="mx-btn" id="mxTextCancel" type="button">إلغاء</button>
+   <button class="mx-btn mx-primary" type="submit">تطبيق</button>
+  </div>
+ </form>
+</dialog>
+
 </body>
 </html>
