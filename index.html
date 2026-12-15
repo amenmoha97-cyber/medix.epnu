@@ -846,10 +846,6 @@
         [data-theme="light"] .block-card.file-section-exams    .file-section-title { color: #CA6F1E; }
         [data-theme="light"] .block-card.file-section-questionbank .file-section-title { color: #0E7490; }
         .close-btn { background: var(--error-red); color: white; border: none; padding: 0.5rem 1.5rem; border-radius: 40px; cursor: pointer; float: left; font-weight: 700; margin-bottom: 1rem; }
-        .stats-bar { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; margin: 1.5rem 0; padding: 1rem; background: var(--beige-card); border-radius: 16px; border: 1px solid var(--border-gold); }
-        .stat-item { display: flex; align-items: center; gap: 8px; color: var(--beige-light); font-size: 0.95rem; }
-        .stat-item i { color: var(--gold-primary); font-size: 1.3rem; }
-        .stat-item strong { color: var(--gold-primary); font-size: 1.2rem; }
         .loader { display: none; width: 40px; height: 40px; margin: 1rem auto; border: 4px solid var(--border-gold); border-top-color: var(--gold-primary); border-radius: 50%; animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
         footer { background: var(--card-black); border-top: 1px solid var(--border-gold); padding: 1.8rem; text-align: center; margin-top: 3rem; }
@@ -884,18 +880,6 @@
         .audio-status-btn:hover { border-color: var(--gold-primary); color: var(--gold-primary); }
         .audio-status-btn.memorized.active { background: rgba(46,204,113,0.15); border-color: #2ECC71; color: #2ECC71; }
         .audio-status-btn.reviewed.active  { background: rgba(52,152,219,0.15); border-color: #3498DB; color: #3498DB; }
-        .dash-hero { position: relative; border-radius: 26px; padding: 2.1rem 2.3rem; margin-bottom: 1.6rem; border: 1px solid var(--border-gold); background: linear-gradient(135deg, rgba(28,25,23,0.94), rgba(14,13,12,0.96)); overflow: hidden; box-shadow: 0 20px 55px rgba(0,0,0,0.5); }
-        [data-theme="light"] .dash-hero { background: linear-gradient(135deg, #FFFCF7, #F5F1E8); }
-        .dash-hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 88% 12%, rgba(212,175,55,0.15), transparent 52%), radial-gradient(circle at 4% 100%, rgba(212,175,55,0.07), transparent 45%); pointer-events: none; }
-        .dash-hero-art { position: absolute; left: -50px; top: 50%; transform: translateY(-50%); width: 300px; height: 300px; opacity: 0.075; pointer-events: none; }
-        .dash-hero-content { position: relative; z-index: 2; max-width: 720px; }
-        .dash-greet-en { font-family: var(--font-ui); font-size: 0.95rem; font-weight: 600; color: var(--gold-primary); margin-bottom: 0.35rem; }
-        .dash-greet-ar { font-size: 2.05rem; font-weight: 800; color: var(--beige-main); margin-bottom: 0.55rem; }
-        [data-theme="light"] .dash-greet-ar { color: #29251F; }
-        .dash-sub { font-size: 0.9rem; color: var(--beige-light); opacity: 0.85; font-family: var(--font-ui); margin-bottom: 1.1rem; }
-        .dash-hero-badges { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-        .hero-badge { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-ui); font-size: 0.76rem; font-weight: 600; color: var(--beige-light); padding: 0.42rem 0.95rem; border-radius: 40px; border: 1px solid var(--border-gold); background: rgba(255,255,255,0.035); }
-        .hero-badge i { color: var(--gold-primary); }
         .dash-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; margin-bottom: 2.1rem; }
         .dash-stat-card { position: relative; background: var(--beige-card); border: 1px solid var(--border-gold); border-radius: 20px; padding: 1.15rem 0.85rem 1rem; text-align: center; transition: 0.35s; }
         [data-theme="light"] .dash-stat-card { background: #FFFCF7; }
@@ -1106,8 +1090,6 @@
             .bd-stats-row { padding: 0.6rem 0.35rem; gap: 0.3rem; }
             .bd-stat-label { font-size: 0.52rem; }
             .dash-stats { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0.8rem; }
-            .dash-greet-ar { font-size: 1.4rem; }
-            .dash-hero { padding: 1.5rem 1.2rem; }
             #audioPlayerModal .modal-content { padding: 1.2rem; }
             .audio-cover { height: 110px; font-size: 2.5rem; }
             .pdf-viewer-toolbar { gap: 4px; padding: 0.4rem; }
@@ -1165,7 +1147,6 @@
             0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(212,175,55,0.6)); }
             50% { transform: scale(1.18); filter: drop-shadow(0 0 12px rgba(212,175,55,1)); }
         }
-        .stat-item strong.counting { animation: numFlash 0.4s ease; }
         @keyframes numFlash {
             0% { color: var(--gold-primary); text-shadow: 0 0 0 transparent; }
             50% { color: #FFF4C8; text-shadow: 0 0 14px rgba(212,175,55,0.9); }
@@ -1678,7 +1659,7 @@
 body{background:var(--bg-black)} .bg-animation{opacity:.15} header{padding:14px clamp(18px,4vw,56px);background:var(--card-black);box-shadow:none} header::after,footer::after{display:none!important}.brand-title{font-size:1.35rem;letter-spacing:5px}.site-logo{width:40px;height:40px;box-shadow:none}.container{max-width:1360px;margin:26px auto;padding:0 clamp(16px,4vw,44px)}
 .nav-tabs{gap:5px;padding:6px;border:1px solid var(--border-gold);border-radius:16px;background:var(--card-black);margin-bottom:28px;flex-wrap:nowrap;overflow:auto}.tab-btn{flex:1;background:transparent;border:0;border-radius:11px;box-shadow:none!important;transform:none!important;padding:12px 15px;font-size:.83rem;color:var(--beige-light)}.tab-btn.active,.tab-btn:hover{background:rgba(217,185,108,.12);color:var(--gold-primary)}
 .n2-hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(110deg,#171a20,#222119);border:1px solid #51452e;border-radius:24px;padding:clamp(25px,5vw,54px);min-height:250px;direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:20px;color:#f5f0e6}.n2-hero-copy{position:relative;z-index:1;max-width:650px}.n2-kicker{font:600 11px var(--font-ui);letter-spacing:3px;color:#d9b96c;text-transform:uppercase}.n2-hero h1{font:700 clamp(30px,4.5vw,55px)/1.13 var(--font-ui);letter-spacing:-1.5px;margin:15px 0}.n2-hero p{font:400 14px/1.7 var(--font-ui);color:#b7b3aa}.n2-art{width:34%;max-width:350px;position:absolute;right:3%;opacity:.75;z-index:-1}.n2-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.n2-btn{cursor:pointer;border:1px solid var(--border-gold);color:var(--beige-main);background:var(--beige-card);border-radius:10px;padding:10px 15px;font-weight:700;font-size:.85rem;transition:.2s}.n2-btn:hover{border-color:var(--gold-primary);transform:translateY(-1px)}.n2-primary{background:#d9b96c;color:#17140e;border-color:#d9b96c}.n2-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 30px;direction:ltr}.n2-card{background:var(--beige-card);border:1px solid var(--border-gold);border-radius:17px;padding:20px;min-width:0;box-shadow:none}.n2-card i{color:var(--gold-primary)}.n2-card h3{font:700 27px var(--font-ui);margin:16px 0 5px;color:var(--beige-main)}.n2-muted{color:var(--beige-light);font:400 12px/1.65 var(--font-ui)}.n2-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 14px;direction:ltr}.n2-heading h2{font:700 20px var(--font-ui)}.n2-block{cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:12px;color:var(--beige-main);transition:.2s}.n2-block:hover{border-color:var(--gold-primary);transform:translateY(-3px)}.n2-block b{font:600 15px/1.4 var(--font-ui)}.n2-block i{font-size:26px}.n2-track{height:5px;border-radius:6px;background:rgba(150,150,150,.18);overflow:hidden}.n2-track span{display:block;height:100%;background:var(--gold-primary)}.n2-work{display:grid;grid-template-columns:1fr 1fr;gap:16px}.n2-work textarea,.n2-work input,.n2-search input,.n2-note textarea{width:100%;background:var(--bg-black);color:var(--beige-main);border:1px solid var(--border-gold);border-radius:10px;padding:12px;outline:none;margin:8px 0;resize:vertical}.n2-list{display:grid;gap:8px;margin-top:12px}.n2-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border-gold);padding:10px 0;overflow-wrap:anywhere}.n2-search{position:fixed;inset:0;z-index:10000;background:#0009;display:none;align-items:flex-start;justify-content:center;padding:10vh 16px;backdrop-filter:blur(6px)}.n2-search.open{display:flex}.n2-search-panel{width:min(680px,100%);max-height:75vh;overflow:auto;background:var(--card-black);border:1px solid var(--border-gold);border-radius:20px;padding:22px}.n2-search-result{display:block;width:100%;text-align:start;background:transparent;border:0;border-bottom:1px solid var(--border-gold);color:var(--beige-main);padding:13px;cursor:pointer}.n2-search-result:hover{background:rgba(217,185,108,.1)}.n2-note{padding:12px;background:var(--card-black);display:none}.n2-note.open{display:block}.n2-note textarea{height:100px}.n2-focus .pdf-viewer-toolbar{opacity:.35}.n2-focus .pdf-viewer-toolbar:hover,.n2-focus .pdf-viewer-toolbar:focus-within{opacity:1}.n2-home-legacy{margin-top:30px}.n2-home-legacy summary{cursor:pointer;color:var(--beige-light);margin:12px 0}.n2-hero,.n2-card{animation:n2appear .35s ease-out both}@keyframes n2appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-.dash-hero,.dash-stat-card,.tasks-card,.block-dash-card,.subject-card{box-shadow:none!important;border-radius:17px!important}.dash-hero{background:var(--beige-card)!important}.section-title{border-right:0;padding-right:0}.user-badge::before,.user-avatar::before,.orbit-dot{animation:none!important}.n2-search-key{font:500 11px var(--font-ui);opacity:.65}.n2-blocks-filter{margin-bottom:15px}
+.dash-stat-card,.tasks-card,.block-dash-card,.subject-card{box-shadow:none!important;border-radius:17px!important}.section-title{border-right:0;padding-right:0}.user-badge::before,.user-avatar::before,.orbit-dot{animation:none!important}.n2-search-key{font:500 11px var(--font-ui);opacity:.65}.n2-blocks-filter{margin-bottom:15px}
 @media(max-width:850px){.n2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.n2-work{grid-template-columns:1fr}.n2-art{opacity:.28;width:55%}.n2-hero{min-height:230px}.nav-tabs{position:sticky;top:0;z-index:90}.n2-search-key{display:none}}@media(max-width:480px){.n2-card{padding:14px}.n2-hero h1{font-size:31px}.n2-grid{gap:9px}.n2-hero{padding:23px}.user-control{gap:5px}.n2-hero-actions{gap:7px}.n2-btn{padding:8px 11px}.n2-header-search span{display:none}}@media(prefers-reduced-motion:reduce){.n2-hero,.n2-card{animation:none}.n2-btn,.n2-block{transition:none}}
 
 
@@ -1929,7 +1910,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
     <div class="container">
         <div class="nav-tabs">
             <button class="tab-btn active" onclick="showSection('home', this)"><i class="fa-solid fa-house"></i> الرئيسية</button>
-            <button class="tab-btn" onclick="showSection('dashboard', this)"><i class="fa-solid fa-gauge-high"></i> لوحة التحكم</button>
             <button class="tab-btn" onclick="showSection('core', this)"><i class="fa-solid fa-book-open"></i> المواد الأساسية</button>
             <button class="tab-btn" onclick="showSection('extra', this)"><i class="fa-solid fa-plus-circle"></i> المواد الإضافية</button>
             <button class="tab-btn" onclick="showSection('portfolio', this)"><i class="fa-solid fa-folder-tree"></i> البورتفوليو</button>
@@ -1953,34 +1933,9 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 <button type="button" class="medix-slide-arrow medix-slide-next" aria-label="الصورة التالية">›</button>
             </div>
             <div class="home-credit"><strong>MEDIX</strong> — FOM-EPNU</div>
-            <div class="stats-bar">
-                <div class="stat-item"><i class="fa-solid fa-book"></i> المواد: <strong id="totalSubjects">0</strong></div>
-                <div class="stat-item"><i class="fa-solid fa-file-pdf"></i> الملفات: <strong id="totalFiles">0</strong></div>
-                <div class="stat-item"><i class="fa-solid fa-clock"></i> وقت الجلسة: <strong id="sessionTime">00:00</strong></div>
-            </div>
         </div>
-<div class="n2-heading"><h2>Academic blocks</h2><span class="n2-muted">B2 — B5</span></div><div class="n2-grid" id="n2Blocks"></div>
-        <div class="contact-btn-wrapper" style="display:flex;justify-content:center;margin:28px 0 8px;">
-            <a href="https://wa.me/201098919599" target="_blank" rel="noopener noreferrer" class="contact-btn" aria-label="تواصل معنا عبر واتساب"><i class="fa-brands fa-whatsapp"></i> تواصل معنا</a>
-        </div></div>
-        <div class="section-content" id="dashboardSection">
-            <div class="dash-hero">
-                <svg class="dash-hero-art" viewBox="0 0 360 360" fill="none" stroke="#D4AF37" stroke-width="1.1" aria-hidden="true">
-                    <circle cx="240" cy="180" r="140"/><circle cx="240" cy="180" r="104" stroke-dasharray="5 11"/><circle cx="240" cy="180" r="30"/>
-                    <path d="M110 180h36l10-28 15 56 13-40 10 22h46"/><path d="M240 92v176"/><path d="M156 180a84 84 0 0 1 84-84"/>
-                </svg>
-                <div class="dash-hero-content">
-                    <p class="dash-greet-en">Welcome, <span id="dashUserName">Amin</span> 👋</p>
-                    <h1 class="dash-greet-ar">أهلاً يا <span id="dashUserNameAr">أمين</span> 👋</h1>
-                    <p class="dash-sub">Here's your academic overview — إليك نظرة سريعة على يومك الأكاديمي</p>
-                    <div class="dash-hero-badges">
-                        <span class="hero-badge"><i class="fa-solid fa-graduation-cap"></i> FOM · EPNU</span>
-                        <span class="hero-badge"><i class="fa-solid fa-layer-group"></i> Block B2 — CVS</span>
-                        <span class="hero-badge"><i class="fa-solid fa-seedling"></i> بداية الرحلة</span>
-                    </div>
-                </div>
-            </div>
-
+        <div class="home-overview" aria-label="نظرة عامة على الدراسة">
+            <div class="n2-heading"><h2>نظرة عامة على الدراسة</h2></div>
             <div class="dash-stats">
                 <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-book-medical"></i></div><div class="dash-stat-value">B2 — CVS</div><div class="dash-stat-label">البلوك الحالي</div><div class="dash-stat-desc">Current Block</div></div>
                 <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-chart-line"></i></div><div class="dash-stat-value" id="dashStatProgress">0%</div><div class="dash-stat-label">التقدم الأكاديمي</div><div class="dash-stat-desc">Academic Progress</div></div>
@@ -2011,9 +1966,10 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     </div>
                 </div>
             </div>
-
         </div>
-
+        <div class="contact-btn-wrapper" style="display:flex;justify-content:center;margin:28px 0 8px;">
+            <a href="https://wa.me/201098919599" target="_blank" rel="noopener noreferrer" class="contact-btn" aria-label="تواصل معنا عبر واتساب"><i class="fa-brands fa-whatsapp"></i> تواصل معنا</a>
+        </div></div>
         <div class="section-content" id="coreSection">
             <h2 class="section-title">
                 <span>المواد الأساسية (Core Subjects)</span>
@@ -3972,6 +3928,7 @@ document.addEventListener('click', event => {
                 stats.minutes += Math.round(timerTotal / 60);
                 saveTimerStats(stats);
                 if (typeof medixLogActivity === 'function') medixLogActivity('focus', {minutes:Math.round(timerTotal / 60)});
+                renderHomeOverview();
                 if (stats.sessions % LONG_BREAK_EVERY === 0) nextMode = 'long';
                 else nextMode = 'short';
             } else if (wasFocus) { nextMode = 'short'; }
@@ -4031,8 +3988,6 @@ document.addEventListener('click', event => {
 
             initCardTilt();
 
-            const ts = document.getElementById('totalSubjects'); if (ts) ts.innerText = filtered.length;
-            const tf = document.getElementById('totalFiles');    if (tf) tf.innerText = computeOverallStats().totalFiles;
         }
 
         function initCardTilt(){
@@ -4245,7 +4200,7 @@ document.addEventListener('click', event => {
             requestAnimationFrame(() => {
                 document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
                 const sectionMap = {
-                    'dashboard': 'dashboardSection', 'home': 'homeSection', 'core': 'coreSection',
+                    'home': 'homeSection', 'core': 'coreSection',
                     'extra': 'extraSection', 'portfolio': 'portfolioSection', 'saved': 'savedSection', 'studentCard': 'studentCardSection', 'other': 'otherSection'
                 };
                 const targetId = sectionMap[section] || 'homeSection';
@@ -4255,12 +4210,10 @@ document.addEventListener('click', event => {
                     document.getElementById('subjectDetailSection').classList.remove('active');
                     renderCoreSubjects();
                 }
-                if (section === 'dashboard') renderDashboard();
                 if (section === 'home') n2Home();
                 if (section === 'saved') renderSavedSection();
                 if (section === 'other') renderTimer();
                 if (section === 'other' && typeof renderMedixResourceLibrary === 'function') { renderMedixResourceLibrary(); renderMedixCalendar(); renderMedixRecent(); }
-                if (section === 'dashboard' && typeof renderMedixWeeklyReport === 'function') renderMedixWeeklyReport();
                 if (section === 'studentCard') loadStudentCard();
                 document.querySelector('.user-badge')?.setAttribute('aria-current', section === 'studentCard' ? 'page' : 'false');
                 document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -4270,7 +4223,6 @@ document.addEventListener('click', event => {
                     if (tab) tab.classList.add('active');
                 }
                 if (loader) loader.style.display = 'none';
-                updateStats();
             });
         }
 
@@ -4654,22 +4606,15 @@ document.addEventListener('click', event => {
             }
         }
 
-        function firstNameOf(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
-        function renderDashboard() {
-            const u = (() => { try { return JSON.parse(localStorage.getItem('nova_active_user') || 'null'); } catch (e) { return null; } })();
-            let nameEn = 'Student', nameAr = 'طالب';
-            if (u && u.name) {
-                nameEn = firstNameOf(u.name);
-                nameAr = nameEn;
-            }
-            const elEn = document.getElementById('dashUserName'); if (elEn) elEn.innerText = nameEn;
-            const elAr = document.getElementById('dashUserNameAr'); if (elAr) elAr.innerText = nameAr;
-            document.getElementById("n2DashStreak").textContent=n2Streak();document.getElementById("n2DashFocus").textContent=loadTimerStats().minutes;
-            renderDashTasks();
-            renderAppointments();
-            startAppointmentsCountdown();
+        function renderHomeOverview() {
             updateDashboardStats();
             updateDashExamCard();
+            const streak = document.getElementById('n2DashStreak');
+            const focus = document.getElementById('n2DashFocus');
+            if (streak) streak.textContent = n2Streak();
+            if (focus) focus.textContent = loadTimerStats().minutes;
+            renderDashTasks();
+            if (typeof renderMedixWeeklyReport === 'function') renderMedixWeeklyReport();
         }
         function novaEnterApprovedApp(userName) {
             loadPdfCompleted();
@@ -4684,8 +4629,6 @@ document.addEventListener('click', event => {
             }, 520);
             showSection("home", document.querySelector('.tab-btn[onclick*="home"]'));
             startAppointmentsCountdown();
-            startSessionTimer();
-            updateStats();
         }
         async function logout() {
             try {
@@ -4710,26 +4653,7 @@ document.addEventListener('click', event => {
             document.getElementById("loginAlert").style.display = "none";
             document.getElementById("signupAlert").style.display = "none";
             showSection("home", document.querySelector('.tab-btn[onclick*="home"]'));
-            clearInterval(window.sessionInterval);
             setTimeout(() => playEntrance(), 60);
-        }
-        let sessionSeconds = 0;
-        function startSessionTimer() {
-            clearInterval(window.sessionInterval);
-            sessionSeconds = 0;
-            const started=Date.now();
-            window.sessionInterval = setInterval(() => {
-                if(document.hidden)return;
-                sessionSeconds=Math.floor((Date.now()-started)/1000);
-                const mins = String(Math.floor(sessionSeconds/60)).padStart(2,"0");
-                const secs = String(sessionSeconds%60).padStart(2,"0");
-                const el = document.getElementById("sessionTime");
-                if (el) el.innerText = `${mins}:${secs}`;
-            }, 1000);
-        }
-        function updateStats() {
-            const ts = document.getElementById("totalSubjects"); if (ts) ts.innerText = coreSubjects.length;
-            const tf = document.getElementById("totalFiles"); if (tf) tf.innerText = computeOverallStats().totalFiles;
         }
         function toggleTheme() {
             const html = document.documentElement;
@@ -4851,37 +4775,11 @@ document.addEventListener('click', event => {
         })();
         /* MX_END_PARTICLES */
 
-        function animateCounter(el, target, duration = 1400) {
-            if (!el) return;
-            const start = 0;
-            const startTime = performance.now();
-            el.classList.add('counting');
-            function step(now) {
-                const progress = Math.min((now - startTime) / duration, 1);
-                const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-                const current = Math.floor(start + (target - start) * eased);
-                el.innerText = current;
-                if (progress < 1) { requestAnimationFrame(step); }
-                else {
-                    el.innerText = target;
-                    setTimeout(() => el.classList.remove('counting'), 400);
-                }
-            }
-            requestAnimationFrame(step);
-        }
         function playHomeEntrance() {
             const home = document.getElementById('homeSection');
             if (!home) return;
-            const animated = home.querySelectorAll('.carousel-container, .home-credit, .stats-bar, .stat-item, .contact-btn-wrapper, .contact-btn');
+            const animated = home.querySelectorAll('.carousel-container, .home-credit, .contact-btn-wrapper, .contact-btn');
             animated.forEach(el => { el.style.animation = 'none'; void el.offsetHeight; el.style.animation = ''; });
-            requestAnimationFrame(() => {
-                setTimeout(() => {
-                    const ts = document.getElementById('totalSubjects');
-                    const tf = document.getElementById('totalFiles');
-                    if (ts) animateCounter(ts, coreSubjects.length, 1200);
-                    if (tf) animateCounter(tf, coreSubjects.length * 6, 1400);
-                }, 750);
-            });
         }
         (function patchShowSectionForHome() {
             const originalShow = window.showSection;
@@ -5059,10 +4957,10 @@ function n2MarkDay(){const days=n2Get('days',[]),day=n2Day();if(!days.includes(d
 function n2Streak(){const days=new Set(n2Get('days',[]));let d=new Date(),n=0;if(!days.has(n2Day(d)))d.setDate(d.getDate()-1);while(days.has(n2Day(d))){n++;d.setDate(d.getDate()-1)}return n}
 function n2Files(){const out=[];for(const [subject,blocks] of Object.entries(subjectFiles))for(const [block,groups] of Object.entries(blocks)){if(!/^B[2-5]$/.test(block)||!mxBlockCanOpen(block))continue;for(const [type,items] of Object.entries(groups)){if(type==='Data'){for(const [subType,arr] of Object.entries(items||{}))if(Array.isArray(arr))for(const f of arr)out.push({...f,subject,block,type,subType})}else if(Array.isArray(items))for(const f of items)out.push({...f,subject,block,type,subType:''})}}return out.filter(f=>f.url&&f.name)}
 function n2Open(f){n2CloseSearch();if(!mxBlockCanOpen(f.block))return;if(f.subType==='Records'||f.fileType==='record')openNOVARecord(f.url,f.name,f.subject,f.block,f.type,f.subType);else if(isAudioUrl(f.url))openAudioPlayer(f.url,f.name,f.subject,f.block,f.type,f.subType);else openPDFViewer(f.url,f.name,f.subject,f.block,f.type,f.subType)}
-function n2Home(){document.getElementById('n2Welcome').textContent='Welcome, '+(document.getElementById('userInfoDisplay').textContent||'Student')+'. Your knowledge. Your future.';const icons=['fa-heart-pulse','fa-dna','fa-lungs','fa-brain'];document.getElementById('n2Blocks').innerHTML=[2,3,4,5].filter(b=>mxBlockIsVisible('B'+b)).map(b=>{const i=b-2;let n=0,t=0;for(const sub of Object.keys(subjectFiles)){let a=computeBlockStats(sub,b);n+=a.memorized+a.reviewed;t+=2*a.total}const pct=t?Math.round(100*n/t):0;return `<button class="n2-card n2-block" ${mxBlockCanOpen('B'+b)?'':'disabled'} onclick="n2Search('B${b}')"><i class="fa-solid ${icons[i]}"></i><span class="n2-kicker">BLOCK 0${b}</span><b>${escapeHtml(bSubtitles[b])}</b><div class="n2-track"><span style="width:${pct}%"></span></div><span class="n2-muted">${mxBlockCanOpen('B'+b)?pct+'% complete · Browse resources →':'🔒 مقفول'}</span></button>`}).join('')}
+function n2Home(){renderHomeOverview();document.getElementById('n2Welcome').textContent='Welcome, '+(document.getElementById('userInfoDisplay').textContent||'Student')+'. Your knowledge. Your future.';}
 function n2Search(q=''){if(document.getElementById('authOverlay').style.display!=='none')return;const d=document.getElementById('n2SearchDialog');d.classList.add('open');const i=document.getElementById('n2SearchInput');i.value=q;n2Results(q);i.focus()}
 function n2CloseSearch(){document.getElementById('n2SearchDialog').classList.remove('open')}
-function n2Results(q){const wrap=document.getElementById('n2SearchResults');wrap.replaceChildren();let files=n2Files().filter(f=>[f.name,f.subject,f.block,f.type,bSubtitles[Number(f.block.slice(1))]].join(' ').toLowerCase().includes(q.trim().toLowerCase())).slice(0,60);if(!q.trim()){for(const [name,section] of [['Home','home'],['Academic','core'],['Saved resources','saved'],['Dashboard','dashboard']]){const b=document.createElement('button');b.className='n2-search-result';b.textContent=name;b.onclick=()=>{n2CloseSearch();showSection(section)};wrap.append(b)}return}for(const f of files){const b=document.createElement('button');b.className='n2-search-result';b.textContent=f.name+' — '+f.subject+' / '+f.block;b.onclick=()=>n2Open(f);wrap.append(b)}if(!files.length)wrap.textContent='لا توجد نتائج.'}
+function n2Results(q){const wrap=document.getElementById('n2SearchResults');wrap.replaceChildren();let files=n2Files().filter(f=>[f.name,f.subject,f.block,f.type,bSubtitles[Number(f.block.slice(1))]].join(' ').toLowerCase().includes(q.trim().toLowerCase())).slice(0,60);if(!q.trim()){for(const [name,section] of [['Home','home'],['Academic','core'],['Saved resources','saved']]){const b=document.createElement('button');b.className='n2-search-result';b.textContent=name;b.onclick=()=>{n2CloseSearch();showSection(section)};wrap.append(b)}return}for(const f of files){const b=document.createElement('button');b.className='n2-search-result';b.textContent=f.name+' — '+f.subject+' / '+f.block;b.onclick=()=>n2Open(f);wrap.append(b)}if(!files.length)wrap.textContent='لا توجد نتائج.'}
 function n2NoteToggle(){const p=document.getElementById('n2NotePanel');p.classList.toggle('open');if(pdfCurrentFile){const notes=n2Get('notes',{});document.getElementById('n2LectureNote').value=(notes[medixResourceKey(pdfCurrentFile.url)]||notes[pdfCurrentFile.url]||medixFindLegacyNote(notes,pdfCurrentFile))?.text||''}}
 function n2SaveNote(){if(!pdfCurrentFile)return;const notes=n2Get('notes',{}),url=pdfCurrentFile.url,key=medixResourceKey(url),old=medixFindLegacyNote(notes,pdfCurrentFile);if(old)Object.keys(notes).forEach(k=>{if(k!==key&&notes[k]===old)delete notes[k];});notes[key]={...pdfCurrentFile,storagePath:medixDownloadSources.get(url)||'',text:document.getElementById('n2LectureNote').value};if(key!==url)delete notes[url];n2Set('notes',notes);n2MarkDay();if(window.novaToast)window.novaToast('تم حفظ الملاحظات','success',1800)}
 const n2OriginalLast=setLastOpened;setLastOpened=function(f){n2MarkDay();n2OriginalLast(f);const p=document.getElementById('n2NotePanel');if(p){p.classList.remove('open');document.getElementById('n2LectureNote').value=''}n2Home()};
@@ -5306,7 +5204,6 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 const activeId=document.querySelector('.section-content.active')?.id;
                 if(activeId==='coreSection')renderCoreSubjects();
                 if(activeId==='subjectDetailSection'&&currentSubject)openSubject(currentSubject);
-                if(activeId==='dashboardSection')renderDashboard();
                 if(activeId==='homeSection')n2Home();
                 if(activeId==='savedSection')renderSavedSection();
                 if(activeId==='otherSection'&&typeof renderMedixResourceLibrary==='function')renderMedixResourceLibrary();
@@ -5315,7 +5212,6 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 if(extra?.style.display==='flex')openExtraContent(document.getElementById('extraTitle')?.textContent||'');
                 const portfolio=document.getElementById('portfolioModal');
                 if(portfolio?.style.display==='flex'&&currentPortfolioBlock)renderPortfolioContent(currentPortfolioBlock,document.getElementById('portfolioContent'));
-                updateStats();
             }finally{
                 mxRefreshBusy=false;
                 if(mxRefreshAgain){mxRefreshAgain=false;novaRefreshVisibleContent();}
@@ -5543,16 +5439,17 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
 #nwLightbox{position:fixed;inset:0;z-index:3100;background:#000f;display:none;align-items:center;justify-content:center;padding:12px}
 #nwLightbox img{max-width:96vw;max-height:92vh;object-fit:contain}
 </style>
-<button id="novaWeeklyOpen" type="button">الجدول الأسبوعي</button>
+<button id="novaWeeklyOpen" type="button">الجداول</button>
 <div id="novaWeeklyModal"><div id="novaWeeklyPanel">
- <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">الجداول الأسبوعية</h2><button id="nwClose" style="margin-inline-start:auto;padding:8px 14px">إغلاق</button></div>
+ <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">الجداول</h2><button id="nwClose" style="margin-inline-start:auto;padding:8px 14px">إغلاق</button></div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
   <select id="nwBlock" class="nw-select"><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select>
-  <select id="nwWeek" class="nw-select"><option value="">كل الأسابيع</option></select>
+  <select id="nwType" class="nw-select" aria-label="نوع الجدول"><option value="weekly">الجداول الأسبوعية</option><option value="exam">جداول الامتحانات</option></select>
+  <select id="nwWeek" class="nw-select" aria-label="الأسبوع"><option value="">كل الأسابيع</option></select>
  </div>
  <div id="nwGallery" class="nw-grid">جارٍ تحميل الجداول...</div>
 </div></div>
-<div id="nwLightbox"><button id="nwLightClose" style="position:absolute;top:15px;right:15px;padding:10px">إغلاق</button><span id="nwDownload" style="position:absolute;top:15px;left:15px;z-index:1;background:#161616;padding:10px;border-radius:8px"></span><img id="nwLargeImage" alt="الجدول الأسبوعي"></div>
+<div id="nwLightbox"><button id="nwLightClose" style="position:absolute;top:15px;right:15px;padding:10px">إغلاق</button><span id="nwDownload" style="position:absolute;top:15px;left:15px;z-index:1;background:#161616;padding:10px;border-radius:8px"></span><img id="nwLargeImage" alt="صورة الجدول"></div>
 
 <script>
 (async function(){
@@ -5574,12 +5471,13 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
  document.getElementById('nwClose').onclick=()=>modal.style.display='none';
  document.getElementById('nwBlock').onchange=renderWeekly;
  document.getElementById('nwWeek').onchange=renderWeekly;
+ document.getElementById('nwType').onchange=()=>{document.getElementById('nwWeek').value='';renderWeekly();};
  document.getElementById('nwLightClose').onclick=()=>document.getElementById('nwLightbox').style.display='none';
  async function loadWeekly(silent=false){
   const request=++weeklyRequest;
   if(!silent)gallery.textContent='جارٍ تحميل الجداول...';
   try{
-   const {data,error}=await supabaseClient.from('nova_weekly_schedules').select('id,block_code,week_number,week_title,image_path').eq('is_published',true).order('week_number').order('sort_order');
+   const {data,error}=await supabaseClient.from('nova_weekly_schedules').select('*').eq('is_published',true).order('week_number').order('sort_order');
    if(error)throw error;if(request!==weeklyRequest)return;
    const next=JSON.stringify(data||[]);if(silent&&next===weeklySignature)return;weeklySignature=next;rows=data||[];
    const block=document.getElementById('nwBlock').value;
@@ -5588,7 +5486,9 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
  }
  function fillWeeks(block){
   const sel=document.getElementById('nwWeek'),prev=sel.value;
-  const weeks=[...new Set(rows.filter(x=>x.block_code===block).map(x=>x.week_number))].sort((a,b)=>a-b);
+  const exam=document.getElementById('nwType').value==='exam';
+  sel.hidden=exam;
+  const weeks=[...new Set(rows.filter(x=>x.block_code===block&&(x.schedule_type||'weekly')==='weekly').map(x=>x.week_number))].sort((a,b)=>a-b);
   sel.innerHTML='<option value="">كل الأسابيع</option>'+weeks.map(w=>`<option value="${w}">Week ${w}</option>`).join('');
   if(weeks.includes(Number(prev)))sel.value=prev;
  }
@@ -5596,9 +5496,10 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
   const renderToken=++weeklyRender;
   const block=document.getElementById('nwBlock').value;if(!mxBlockCanOpen(block)){gallery.replaceChildren();return;}fillWeeks(block);
   const week=document.getElementById('nwWeek').value;
-  const chosen=rows.filter(x=>x.block_code===block&&(!week||x.week_number===Number(week)));
+  const type=document.getElementById('nwType').value;
+  const chosen=rows.filter(x=>x.block_code===block&&(x.schedule_type||'weekly')===type&&(type==='exam'||!week||x.week_number===Number(week)));
   gallery.replaceChildren();
-  if(!chosen.length){gallery.textContent='لا توجد جداول منشورة لهذا البلوك أو الأسبوع.';return;}
+  if(!chosen.length){gallery.textContent='لا توجد جداول منشورة لهذا الاختيار حتى الآن.';return;}
   const {data:links,error}=await supabaseClient.storage.from(bucket).createSignedUrls(chosen.map(row=>row.image_path),900);
   if(renderToken!==weeklyRender||modal.style.display!=='flex')return;
   if(error){gallery.textContent='تعذر تحميل صور الجداول.';return;}
@@ -5606,8 +5507,8 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
   for(const row of chosen){
    const url=byPath.get(row.image_path);if(!url)continue;
    const card=document.createElement('div');card.className='nw-card';card.dataset.block=row.block_code;
-   const img=document.createElement('img');img.src=url;img.loading='lazy';img.decoding='async';img.alt=block+' Week '+row.week_number;
-   const title=document.createElement('strong');title.textContent=row.week_title||'Week '+row.week_number;
+   const img=document.createElement('img');img.src=url;img.loading='lazy';img.decoding='async';img.alt=row.week_title||(type==='exam'?block+' امتحانات '+row.week_number:block+' Week '+row.week_number);
+   const title=document.createElement('strong');title.textContent=row.week_title||(type==='exam'?'جدول امتحانات '+row.week_number:'Week '+row.week_number);
    const filename=row.week_title||block+' Week '+row.week_number;
    rememberMedixDownload(url,'bucket:'+bucket+':'+row.image_path);
    card.append(img,title);card.insertAdjacentHTML('beforeend',medixDownloadLink(url,filename));
