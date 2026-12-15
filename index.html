@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-<meta name="nova-build" content="20261215-04">
+<meta name="nova-build" content="20261215-05">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MEDIX - Academic Portal</title>
     <link rel="icon" type="image/jpeg" href="logo.jpg">
@@ -1932,14 +1932,15 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             <span class="brand-title">MEDIX</span>
         </div>
         <div class="user-control"><button id="novaAdminButton" class="theme-toggle" hidden onclick="novaAdminOpen()"><i class="fa-solid fa-shield-halved"></i> Admin</button><button id="novaOwnerConsoleButton" class="theme-toggle" hidden onclick="novaOwnerConsoleOpen()"><i class="fa-solid fa-crown"></i> لوحة تحكم المالك</button>
-    <div class="user-badge">
-        <div class="user-avatar">
+    <button type="button" class="user-badge" onclick="showSection('studentCard')" title="حسابي وبطاقتي والنسخة الاحتياطية">
+        <span class="user-avatar">
             <span class="avatar-glow"></span>
             <span class="orbit-dot"></span>
             <i class="fa-solid fa-user-graduate"></i>
-        </div>
+        </span>
         <span class="user-info" id="userInfoDisplay">أهلاً بك</span>
-    </div>
+        <span class="medix-account-label">حسابي</span>
+    </button>
 
     <button class="theme-toggle n2-header-search" onclick="n2Search()" title="بحث شامل"><i class="fa-solid fa-magnifying-glass"></i> <span class="n2-search-key">Ctrl K</span></button>
     <button class="theme-toggle" onclick="toggleTheme()" title="تبديل السمة"><i class="fa-solid fa-moon"></i></button>
@@ -1960,7 +1961,6 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             <button class="tab-btn" onclick="showSection('extra', this)"><i class="fa-solid fa-plus-circle"></i> المواد الإضافية</button>
             <button class="tab-btn" onclick="showSection('portfolio', this)"><i class="fa-solid fa-folder-tree"></i> البورتفوليو</button>
             <button class="tab-btn" onclick="showSection('saved', this)"><i class="fa-solid fa-star"></i> المحفوظات</button>
-            <button class="tab-btn" onclick="showSection('studentCard', this)"><i class="fa-solid fa-qrcode"></i> بطاقتي QR</button>
             <button class="tab-btn" onclick="showSection('other', this)"><i class="fa-solid fa-toolbox"></i> أخرى</button>
         </div>
 
@@ -1976,6 +1976,8 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     <div class="carousel-slide" data-index="3"><img src="banner4.jpg" alt="MEDIX banner 4"></div>
                 </div>
                 <div class="carousel-indicators" id="carouselIndicators"></div>
+                <button type="button" class="medix-slide-arrow medix-slide-prev" aria-label="الصورة السابقة">‹</button>
+                <button type="button" class="medix-slide-arrow medix-slide-next" aria-label="الصورة التالية">›</button>
             </div>
             <div class="home-credit"><strong>MEDIX</strong> — FOM-EPNU</div>
             <div class="stats-bar">
@@ -1984,7 +1986,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                 <div class="stat-item"><i class="fa-solid fa-clock"></i> وقت الجلسة: <strong id="sessionTime">00:00</strong></div>
             </div>
         </div>
-<div class="n2-grid" id="n2Metrics"></div><div class="n2-heading"><h2>Continue your journey</h2><button class="n2-btn" onclick="showSection('dashboard')">My dashboard</button></div><div class="n2-card n2-resume" id="n2Resume"></div><div class="n2-heading"><h2>Academic blocks</h2><span class="n2-muted">B2 — B5</span></div><div class="n2-grid" id="n2Blocks"></div>
+<div class="n2-heading"><h2>Continue your journey</h2><button class="n2-btn" onclick="showSection('dashboard')">My dashboard</button></div><div class="n2-card n2-resume" id="n2Resume"></div><div class="n2-heading"><h2>Academic blocks</h2><span class="n2-muted">B2 — B5</span></div><div class="n2-grid" id="n2Blocks"></div>
         <div class="contact-btn-wrapper" style="display:flex;justify-content:center;margin:28px 0 8px;">
             <a href="https://wa.me/201098919599" target="_blank" rel="noopener noreferrer" class="contact-btn" aria-label="تواصل معنا عبر واتساب"><i class="fa-brands fa-whatsapp"></i> تواصل معنا</a>
         </div></div>
@@ -2096,8 +2098,9 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         </div>
 
         <section class="section-content" id="studentCardSection">
-            <h2 class="section-title"><i class="fa-solid fa-qrcode"></i> بطاقتي الجامعية</h2>
+            <h2 class="section-title"><i class="fa-solid fa-user-graduate"></i> حسابي</h2>
             <div class="student-card-shell">
+                <h3><i class="fa-solid fa-qrcode"></i> بطاقتي الجامعية</h3>
                 <div class="student-card-intro"><span class="student-card-emblem"><i class="fa-solid fa-id-card"></i></span><div><span class="student-card-kicker">MEDIX · STUDENT ID</span><p>اكتب بياناتك، وهنجهز لك بطاقة QR بهوية MEDIX. لما تتعمل Scan هيظهر الاسم والكود اللي كتبتهم.</p></div></div>
                 <div class="student-card-fields">
                     <label class="student-card-field"><span><i class="fa-solid fa-user"></i> الاسم الكامل</span><input id="studentCardName" maxlength="100" autocomplete="name" placeholder="اكتب اسمك الكامل"></label>
@@ -2110,6 +2113,16 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                     <div class="student-card-actions"><button class="student-card-secondary" type="button" onclick="downloadStudentQR()"><i class="fa-solid fa-download"></i> تنزيل البطاقة</button><button class="student-card-secondary" type="button" onclick="window.print()"><i class="fa-solid fa-print"></i> طباعة</button></div>
                     <p class="student-card-hint"><i class="fa-solid fa-circle-info"></i> جرّب مسح الرمز بكاميرا موبايل للتأكد من ظهور بياناتك.</p>
                 </div>
+            </div>
+            <div class="student-card-shell" style="margin-top:20px">
+                <h3><i class="fa-solid fa-file-shield"></i> النسخة الاحتياطية</h3>
+                <p>نزّل بياناتك المحلية أو استرجع نسخة سابقة لنفس الحساب.</p>
+                <div class="student-card-actions">
+                    <button type="button" class="student-card-secondary" onclick="exportMedixBackup()"><i class="fa-solid fa-download"></i> تنزيل نسخة</button>
+                    <button type="button" class="student-card-secondary" onclick="document.getElementById('medixBackupFile').click()"><i class="fa-solid fa-upload"></i> استرجاع نسخة</button>
+                    <input type="file" id="medixBackupFile" accept=".json,application/json" hidden onchange="importMedixBackup(this)">
+                </div>
+                <p id="medixBackupStatus" role="status" aria-live="polite"></p>
             </div>
         </section>
 
@@ -2143,10 +2156,24 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
                                 <select id="apptPeriod" aria-label="صباحاً أو مساءً" required><option value="am">صباحاً</option><option value="pm">مساءً</option></select>
                             </div>
                         </div>
+                        <label class="appt-field"><span>تكرار الموعد</span><select id="apptRepeat"><option value="none">مرة واحدة</option><option value="daily">يومياً</option><option value="weekly">أسبوعياً</option></select></label>
                         <button type="submit"><i class="fa-solid fa-plus"></i> إضافة موعد</button>
+                        <button type="button" id="apptCancelEdit" hidden onclick="cancelAppointmentEdit()">إلغاء التعديل</button>
                     </form>
                     <p id="apptFormStatus" role="status" aria-live="polite"></p>
                     <ul class="appt-list" id="apptList"></ul>
+                    <details class="medix-alarm-settings">
+                        <summary><i class="fa-solid fa-volume-high"></i> صوت المنبه</summary>
+                        <div class="medix-alarm-controls">
+                            <label>الصوت <select id="apptSound" onchange="saveAlarmPreferences()"><option value="pulse">Pulse 💓</option><option value="chime">Soft Chime</option><option value="beep">Digital Beep</option><option value="marimba">Marimba</option></select></label>
+                            <label>مستوى الصوت <input id="apptVolume" type="range" min="0" max="100" value="65" oninput="saveAlarmPreferences()"></label>
+                            <button type="button" id="apptPreview" onclick="previewAppointmentSound()">▶ سماع الصوت</button>
+                        </div>
+                    </details>
+                    <details class="medix-alarm-settings">
+                        <summary><i class="fa-solid fa-clock-rotate-left"></i> سجل التنبيهات</summary>
+                        <ul id="apptHistory" class="appt-list"></ul>
+                    </details>
                 </div>
 
                 <div class="study-timer-section">
@@ -2555,6 +2582,22 @@ document.addEventListener('click', event => {
             } catch (e) {}
             return 'guest';
         }
+        function readMedixScopedLegacy(base) {
+            const user = getUserKey();
+            if (user === 'guest') return null;
+            const key = base + ':' + user;
+            const scoped = localStorage.getItem(key);
+            if (scoped !== null) return scoped;
+            const legacy = localStorage.getItem(base);
+            const owner = localStorage.getItem('medix_legacy_storage_owner');
+            if (legacy !== null && (!owner || owner === user)) {
+                localStorage.setItem('medix_legacy_storage_owner', user);
+                localStorage.setItem(key, legacy);
+                localStorage.removeItem(base);
+                return legacy;
+            }
+            return null;
+        }
 
         function getFileStatusMap() {
             try {
@@ -2804,6 +2847,76 @@ document.addEventListener('click', event => {
                 date.getHours() !== hour || date.getMinutes() !== minute) return NaN;
             return date.getTime();
         }
+        let editingAppointmentId = null;
+        function appointmentId() { return 'appt_' + Date.now() + '_' + Math.random().toString(36).slice(2,9); }
+        function setAppointmentFields(date) {
+            const field = id => document.getElementById('appt' + id);
+            const year = String(date.getFullYear());
+            if (![...field('Year').options].some(o => o.value === year)) field('Year').add(new Option(year, year));
+            field('Year').value = year;
+            field('Month').value = String(date.getMonth() + 1);
+            field('Month').dispatchEvent(new Event('change'));
+            field('Day').value = String(date.getDate());
+            field('Hour').value = String(date.getHours() % 12 || 12);
+            field('Minute').value = String(date.getMinutes());
+            field('Period').value = date.getHours() < 12 ? 'am' : 'pm';
+        }
+        function cancelAppointmentEdit() {
+            editingAppointmentId = null;
+            document.getElementById('apptTitle').value = '';
+            document.getElementById('apptRepeat').value = 'none';
+            document.getElementById('apptCancelEdit').hidden = true;
+            document.querySelector('#apptForm button[type="submit"]').innerHTML = '<i class="fa-solid fa-plus"></i> إضافة موعد';
+            document.getElementById('apptFormStatus').textContent = '';
+        }
+        function editAppointment(id) {
+            const item = getAppointments().find(a => a.id === id);
+            if (!item) return;
+            editingAppointmentId = id;
+            document.getElementById('apptTitle').value = item.title;
+            document.getElementById('apptRepeat').value = item.repeat || 'none';
+            setAppointmentFields(new Date(item.dateTime));
+            document.getElementById('apptCancelEdit').hidden = false;
+            document.querySelector('#apptForm button[type="submit"]').textContent = 'حفظ التعديل';
+            document.getElementById('apptFormStatus').textContent = 'عدّل بيانات الموعد ثم احفظ.';
+            document.getElementById('apptTitle').focus();
+        }
+        function nextAppointmentOccurrence(item, now) {
+            if (!['daily','weekly'].includes(item.repeat)) return null;
+            const next = new Date(item.dateTime);
+            const days = item.repeat === 'daily' ? 1 : 7;
+            // Calendar dates preserve the chosen local hour through daylight-saving changes.
+            let count = 0;
+            while (next.getTime() <= now && count++ < 100000) next.setDate(next.getDate() + days);
+            if (!Number.isFinite(next.getTime()) || next.getTime() <= now) return null;
+            return { ...item, dateTime: next.getTime() };
+        }
+        function alarmHistoryKey() { return 'medix_alarm_history:' + getUserKey(); }
+        function getAlarmHistory() {
+            try { const rows = JSON.parse(localStorage.getItem(alarmHistoryKey()) || '[]'); return Array.isArray(rows) ? rows : []; }
+            catch (e) { return []; }
+        }
+        function recordAlarmHistory(item, state) {
+            const rows = getAlarmHistory();
+            const index = rows.findIndex(r => r.id === item.id);
+            const row = { id: item.id, title: item.title, dateTime: item.dateTime || Date.now(), state };
+            if (index < 0) rows.unshift(row); else rows[index] = { ...rows[index], state };
+            try { localStorage.setItem(alarmHistoryKey(), JSON.stringify(rows.slice(0,200))); } catch (e) {}
+            renderAlarmHistory();
+        }
+        function renderAlarmHistory() {
+            const list = document.getElementById('apptHistory');
+            if (!list) return;
+            const labels = { ringing: 'يرن الآن', stopped: 'تم الإيقاف', snoozed: 'تم التأجيل' };
+            const rows = getAlarmHistory();
+            list.replaceChildren();
+            if (!rows.length) { const li = document.createElement('li'); li.textContent = 'لا توجد تنبيهات سابقة.'; list.append(li); return; }
+            rows.forEach(row => {
+                const li = document.createElement('li'); li.className = 'appt-item';
+                li.textContent = (row.title || 'موعد') + ' · ' + new Date(row.dateTime).toLocaleString('ar-EG') + ' · ' + (labels[row.state] || '');
+                list.append(li);
+            });
+        }
         initAppointmentFields();
         function addAppointment() {
             const title = document.getElementById('apptTitle').value.trim();
@@ -2813,16 +2926,21 @@ document.addEventListener('click', event => {
             if (!Number.isFinite(dt)) { status.textContent = 'اختار تاريخ ووقت صحيحين.'; return; }
             if (dt <= Date.now()) { status.textContent = 'اختار موعداً في المستقبل.'; return; }
             const list = getAppointments();
-            list.push({ id: 'appt_' + Date.now() + '_' + Math.random().toString(36).slice(2,7), title, dateTime: dt });
+            const repeat = document.getElementById('apptRepeat').value;
+            const item = { id: editingAppointmentId || appointmentId(), title, dateTime: dt, repeat };
+            const wasEditing = !!editingAppointmentId;
+            const index = list.findIndex(a => a.id === editingAppointmentId);
+            if (index >= 0) list[index] = item; else list.push(item);
             list.sort((a,b) => a.dateTime - b.dateTime);
             saveAppointments(list);
-            document.getElementById('apptTitle').value = '';
-            status.textContent = 'تمت إضافة الموعد بنجاح.';
+            cancelAppointmentEdit();
+            status.textContent = wasEditing ? 'تم حفظ تعديل الموعد.' : 'تمت إضافة الموعد بنجاح.';
             renderAppointments();
             startAppointmentsCountdown();
             updateDashExamCard();
         }
         function removeAppointment(id) {
+            if (editingAppointmentId === id) cancelAppointmentEdit();
             const list = getAppointments().filter(a => a.id !== id);
             saveAppointments(list);
             renderAppointments();
@@ -2854,14 +2972,23 @@ document.addEventListener('click', event => {
                         <div class="appt-item-title">${escapeHtml(a.title)}${suffix}</div>
                         <div class="appt-item-time">${dateStr} — ${timeStr}</div>
                     </div>
-                    <button class="appt-item-remove" onclick="removeAppointment('${a.id}')" title="حذف"><i class="fa-solid fa-trash"></i></button>
+                    <span class="appt-item-time">${a.repeat === 'daily' ? 'يومياً' : a.repeat === 'weekly' ? 'أسبوعياً' : ''}</span>
+                    <button class="appt-item-remove" data-action="edit" data-id="${escapeHtml(a.id)}" title="تعديل" aria-label="تعديل الموعد"><i class="fa-solid fa-pen"></i></button>
+                    <button class="appt-item-remove" data-action="remove" data-id="${escapeHtml(a.id)}" title="حذف" aria-label="حذف الموعد"><i class="fa-solid fa-trash"></i></button>
                 </li>`;
             }).join('');
+            ul.onclick = event => {
+                const button = event.target.closest('button[data-action]');
+                if (!button || !ul.contains(button)) return;
+                if (button.dataset.action === 'edit') editAppointment(button.dataset.id);
+                else removeAppointment(button.dataset.id);
+            };
         }
 
         function startAppointmentsCountdown() {
             if (window._apptInterval) clearInterval(window._apptInterval);
-            if (!window._apptNotified) window._apptNotified = new Set();
+            loadAlarmPreferences();
+            renderAlarmHistory();
 
             function tick() {
                 const now = Date.now();
@@ -2869,18 +2996,19 @@ document.addEventListener('click', event => {
 
                 const due = list.filter(a => a.dateTime <= now);
                 if (due.length > 0) {
-                    const newlyDue = due.filter(a => !window._apptNotified.has(a.id));
-                    if (newlyDue.length > 0) {
-                        ringAppointmentPulse(newlyDue);
-                        newlyDue.forEach(a => {
-                            window._apptNotified.add(a.id);
-                            if (window.novaToast) {
-                                window.novaToast('⏰ حان موعد: ' + a.title, 'warn', 9000);
-                            }
-                        });
-                    }
+                    const occurrences = due.map(a => ({ id: a.id + '@' + a.dateTime, title: a.title, dateTime: a.dateTime }));
                     list = list.filter(a => a.dateTime > now);
+                    due.forEach(a => {
+                        const next = nextAppointmentOccurrence(a, now);
+                        if (next) list.push(next);
+                    });
+                    list.sort((a,b) => a.dateTime - b.dateTime);
                     saveAppointments(list);
+                    occurrences.forEach(a => {
+                        recordAlarmHistory(a, 'ringing');
+                        if (window.novaToast) window.novaToast('⏰ حان موعد: ' + a.title, 'warn', 9000);
+                    });
+                    ringAppointmentPulse(occurrences);
                     renderAppointments();
                     updateDashExamCard();
                 }
@@ -3055,9 +3183,9 @@ document.addEventListener('click', event => {
         }
 
         function getSavedResources() {
-            try { const r = localStorage.getItem('nova_saved_resources'); const list=(r ? JSON.parse(r) : []).filter(item => !/^B(?:1|6)$/i.test(item.block || '')); list.forEach(item=>{if(item.storagePath)rememberMedixDownload(item.url,item.storagePath);}); return list; } catch (e) { return []; }
+            try { const r = readMedixScopedLegacy('nova_saved_resources'); const list=(r ? JSON.parse(r) : []).filter(item => !/^B(?:1|6)$/i.test(item.block || '')); list.forEach(item=>{if(item.storagePath)rememberMedixDownload(item.url,item.storagePath);}); return list; } catch (e) { return []; }
         }
-        function saveResourcesList(arr) { localStorage.setItem('nova_saved_resources', JSON.stringify(arr)); }
+        function saveResourcesList(arr) { localStorage.setItem('nova_saved_resources:' + getUserKey(), JSON.stringify(arr)); }
         function sameMedixResource(a,b){const p=medixDownloadSources.get(a),q=medixDownloadSources.get(b);return a===b||!!(p&&q&&p===q);}
         function isSaved(url) { return getSavedResources().some(r => sameMedixResource(r.url,url)); }
         function toggleSave(url, name, subject, block, type, subType, event, areaType) {
@@ -3197,9 +3325,9 @@ document.addEventListener('click', event => {
         let pdfZoomLevel = 1;
         let pdfCompleted = new Set();
         function loadPdfCompleted() {
-            try { const r = localStorage.getItem('nova_completed_resources'); if (r) pdfCompleted = new Set(JSON.parse(r)); } catch (e) {}
+            try { const r = readMedixScopedLegacy('nova_completed_resources'); pdfCompleted = new Set(r ? JSON.parse(r) : []); } catch (e) { pdfCompleted = new Set(); }
         }
-        function savePdfCompleted() { localStorage.setItem('nova_completed_resources', JSON.stringify([...pdfCompleted])); }
+        function savePdfCompleted() { localStorage.setItem('nova_completed_resources:' + getUserKey(), JSON.stringify([...pdfCompleted])); }
         function getFilesForContext(subject, block, type, subType) {
             let files = [];
             try {
@@ -3304,9 +3432,6 @@ document.addEventListener('click', event => {
             if (!slides.length || !indicators || !container) return;
 
             let currentIndex = 0;
-            let interval = null;
-            let isPaused = false;
-            const SLIDE_DURATION = 5200;
 
             indicators.innerHTML = '';
             slides.forEach((_, i) => {
@@ -3317,7 +3442,6 @@ document.addEventListener('click', event => {
                 dot.addEventListener('click', (e) => {
                     e.stopPropagation();
                     goToSlide(i);
-                    startAutoPlay();
                 });
                 indicators.appendChild(dot);
             });
@@ -3335,19 +3459,8 @@ document.addEventListener('click', event => {
             function nextSlide() { goToSlide((currentIndex + 1) % slides.length); }
             function prevSlide() { goToSlide((currentIndex - 1 + slides.length) % slides.length); }
 
-            function startAutoPlay() {
-                if (interval) clearInterval(interval);
-                if (isPaused) return;
-                interval = setInterval(nextSlide, SLIDE_DURATION);
-            }
-
-            container.addEventListener('mouseenter', () => { isPaused = true; clearInterval(interval); });
-            container.addEventListener('mouseleave', () => { isPaused = false; startAutoPlay(); });
-
-            document.addEventListener('visibilitychange', () => {
-                if (document.hidden) clearInterval(interval);
-                else if (!isPaused) startAutoPlay();
-            });
+            container.querySelector('.medix-slide-prev')?.addEventListener('click', prevSlide);
+            container.querySelector('.medix-slide-next')?.addEventListener('click', nextSlide);
 
             let touchStartX = 0, touchStartY = 0, isSwiping = false;
             container.addEventListener('touchstart', (e) => {
@@ -3365,19 +3478,17 @@ document.addEventListener('click', event => {
                 const dy = t.screenY - touchStartY;
                 if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
                 if (dx > 0) nextSlide(); else prevSlide();
-                startAutoPlay();
             }, { passive: true });
 
             document.addEventListener('keydown', (e) => {
                 const tag = (document.activeElement && document.activeElement.tagName) || '';
                 if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
                 if (!document.getElementById('homeSection')?.classList.contains('active')) return;
-                if (e.key === 'ArrowRight') { prevSlide(); startAutoPlay(); }
-                else if (e.key === 'ArrowLeft')  { nextSlide(); startAutoPlay(); }
+                if (e.key === 'ArrowRight') prevSlide();
+                else if (e.key === 'ArrowLeft') nextSlide();
             });
 
             applyState(0);
-            startAutoPlay();
         }
 
 
@@ -3395,10 +3506,13 @@ document.addEventListener('click', event => {
 
         // Pulse is reserved for "فكرني". Other timer sounds remain unchanged.
         let appointmentPulseSource = null;
+        let appointmentPulseGain = null;
         let appointmentPulseOwner = null;
         let appointmentPulseItems = [];
         let appointmentPulseBuffer = null;
         let appointmentPulsePreviousFocus = null;
+        let appointmentPreviewSource = null;
+        let appointmentPreviewGain = null;
 
         function appointmentPulseKey() { return 'medix_ringing_appointments:' + getUserKey(); }
         function readAppointmentPulse() {
@@ -3410,11 +3524,53 @@ document.addEventListener('click', event => {
         function saveAppointmentPulse(items) {
             try { localStorage.setItem(appointmentPulseKey(), JSON.stringify(items)); } catch (e) {}
         }
-        function makeAppointmentPulseBuffer(ctx) {
+        function alarmPreferencesKey() { return 'medix_alarm_preferences:' + getUserKey(); }
+        function getAlarmPreferences() {
+            try {
+                const p = JSON.parse(localStorage.getItem(alarmPreferencesKey()) || '{}');
+                return { sound: ['pulse','chime','beep','marimba'].includes(p.sound) ? p.sound : 'pulse',
+                    volume: Number.isFinite(p.volume) ? Math.max(0,Math.min(100,p.volume)) : 65 };
+            } catch (e) { return { sound:'pulse', volume:65 }; }
+        }
+        function loadAlarmPreferences() {
+            const p = getAlarmPreferences();
+            document.getElementById('apptSound').value = p.sound;
+            document.getElementById('apptVolume').value = String(p.volume);
+        }
+        function saveAlarmPreferences() {
+            const previous = getAlarmPreferences();
+            const p = { sound: document.getElementById('apptSound').value, volume: Number(document.getElementById('apptVolume').value) };
+            try { localStorage.setItem(alarmPreferencesKey(), JSON.stringify(p)); } catch (e) {}
+            if (previous.sound !== p.sound) {
+                stopAppointmentPreview();
+                appointmentPulseBuffer = null;
+                if (appointmentPulseSource) { stopAppointmentPulseAudio(); startAppointmentPulseAudio(); }
+            }
+            if (appointmentPulseGain) appointmentPulseGain.gain.value = p.volume / 100;
+            if (appointmentPreviewGain) appointmentPreviewGain.gain.value = p.volume / 100;
+        }
+        function makeAppointmentPulseBuffer(ctx, sound = 'pulse') {
             const rate = ctx.sampleRate;
             const buffer = ctx.createBuffer(1, rate * 3, rate);
             const data = buffer.getChannelData(0);
             const tau = 2 * Math.PI;
+            if (sound !== 'pulse') {
+                const notes = sound === 'chime' ? [[0,659,.85],[.32,784,1],[1.45,659,.85],[1.77,784,1]]
+                    : sound === 'marimba' ? [523,659,784,1046,784,659].map((f,i) => [.07+i*.43,f,.52])
+                    : Array.from({length:6},(_,i) => [.1+i*.43,880,.19]);
+                notes.forEach(([at,f,duration]) => {
+                    const start = Math.floor(at*rate);
+                    for (let i=0; i<duration*rate && start+i<data.length; i++) {
+                        const t=i/rate, phase=tau*f*t;
+                        const fade=Math.max(0,Math.min(1,t/.008,(duration-t)/.035));
+                        const wave = sound === 'beep' ? .8*Math.sin(phase)+.12*Math.sin(3*phase)
+                            : sound === 'marimba' ? (.75*Math.sin(phase)+.3*Math.sin(3.01*phase)*Math.exp(-8*t))*Math.exp(-7*t)
+                            : (.65*Math.sin(phase)+.25*Math.sin(2.01*phase)*Math.exp(-3*t))*Math.exp(-4*t);
+                        data[start+i] += .65*fade*wave;
+                    }
+                });
+                return buffer;
+            }
             for (let n = 0; n < 10; n++) {
                 const start = Math.floor((0.07 + n * 0.285) * rate);
                 const count = Math.floor(0.14 * rate);
@@ -3434,17 +3590,47 @@ document.addEventListener('click', event => {
                 appointmentPulseSource.disconnect();
                 appointmentPulseSource = null;
             }
+            if (appointmentPulseGain) { appointmentPulseGain.disconnect(); appointmentPulseGain = null; }
+        }
+        function stopAppointmentPreview() {
+            if (appointmentPreviewSource) {
+                appointmentPreviewSource.onended = null;
+                try { appointmentPreviewSource.stop(); } catch (e) {}
+                appointmentPreviewSource.disconnect(); appointmentPreviewSource = null;
+            }
+            if (appointmentPreviewGain) { appointmentPreviewGain.disconnect(); appointmentPreviewGain = null; }
+            const button = document.getElementById('apptPreview');
+            if (button) button.textContent = '▶ سماع الصوت';
+        }
+        function previewAppointmentSound() {
+            if (appointmentPreviewSource) { stopAppointmentPreview(); return; }
+            if (appointmentPulseSource) return;
+            const ctx = getAlarmCtx();
+            if (!ctx) { document.getElementById('apptFormStatus').textContent = 'الصوت غير متاح في هذا المتصفح.'; return; }
+            const p = getAlarmPreferences(), source = ctx.createBufferSource(), gain = ctx.createGain();
+            source.buffer = makeAppointmentPulseBuffer(ctx,p.sound);
+            gain.gain.value = p.volume / 100;
+            source.connect(gain); gain.connect(ctx.destination);
+            appointmentPreviewSource = source; appointmentPreviewGain = gain;
+            source.onended = stopAppointmentPreview;
+            document.getElementById('apptPreview').textContent = '■ إيقاف المعاينة';
+            source.start();
         }
         function startAppointmentPulseAudio() {
             const ctx = getAlarmCtx();
             const unlock = document.getElementById('appointmentPulseUnlock');
             if (!ctx) { if (unlock) unlock.hidden = false; return; }
             if (!appointmentPulseSource) {
-                if (!appointmentPulseBuffer) appointmentPulseBuffer = makeAppointmentPulseBuffer(ctx);
+                stopAppointmentPreview();
+                const p = getAlarmPreferences();
+                if (!appointmentPulseBuffer) appointmentPulseBuffer = makeAppointmentPulseBuffer(ctx,p.sound);
                 const source = ctx.createBufferSource();
                 source.buffer = appointmentPulseBuffer;
                 source.loop = true;
-                source.connect(ctx.destination);
+                appointmentPulseGain = ctx.createGain();
+                appointmentPulseGain.gain.value = p.volume / 100;
+                source.connect(appointmentPulseGain);
+                appointmentPulseGain.connect(ctx.destination);
                 source.start();
                 appointmentPulseSource = source;
             }
@@ -3461,6 +3647,7 @@ document.addEventListener('click', event => {
             if (!overlay || !list) return;
             if (!appointmentPulseItems.length) {
                 const wasOpen = !overlay.hidden;
+                if (overlay.open) overlay.close();
                 overlay.hidden = true;
                 if (wasOpen && appointmentPulsePreviousFocus?.isConnected) appointmentPulsePreviousFocus.focus();
                 appointmentPulsePreviousFocus = null;
@@ -3478,16 +3665,28 @@ document.addEventListener('click', event => {
                 stop.type = 'button';
                 stop.textContent = 'إيقاف التنبيه';
                 stop.addEventListener('click', () => dismissAppointmentPulse(item.id));
-                row.append(title, stop);
+                const actions = document.createElement('div');
+                actions.className = 'pulse-actions';
+                const delay = document.createElement('select');
+                delay.setAttribute('aria-label', 'مدة الغفوة بالدقائق');
+                [5,10,30].forEach(n => delay.add(new Option(n + ' دقائق', String(n))));
+                const snooze = document.createElement('button');
+                snooze.type = 'button';
+                snooze.textContent = 'غفوة';
+                snooze.addEventListener('click', () => snoozeAppointmentPulse(item.id, Number(delay.value)));
+                actions.append(delay, snooze, stop);
+                row.append(title, actions);
                 list.appendChild(row);
             });
             overlay.hidden = false;
+            if (!overlay.open && typeof overlay.showModal === 'function') overlay.showModal();
             if (wasHidden) list.querySelector('button')?.focus();
         }
         function syncAppointmentPulse() {
             const owner = getUserKey();
             if (appointmentPulseOwner !== owner) {
                 stopAppointmentPulseAudio();
+                appointmentPulseBuffer = null;
                 appointmentPulseOwner = owner;
             }
             appointmentPulseItems = readAppointmentPulse();
@@ -3498,25 +3697,50 @@ document.addEventListener('click', event => {
         function ringAppointmentPulse(items) {
             const pending = readAppointmentPulse();
             items.forEach(item => {
-                if (!pending.some(p => p.id === item.id)) pending.push({ id: item.id, title: item.title });
+                if (!pending.some(p => p.id === item.id)) pending.push({ id: item.id, title: item.title, dateTime: item.dateTime });
             });
             saveAppointmentPulse(pending);
             syncAppointmentPulse();
         }
         function dismissAppointmentPulse(id) {
-            const pending = readAppointmentPulse().filter(item => item.id !== id);
+            const current = readAppointmentPulse();
+            const item = current.find(p => p.id === id);
+            if (item) recordAlarmHistory(item, 'stopped');
+            const pending = current.filter(item => item.id !== id);
             saveAppointmentPulse(pending);
             syncAppointmentPulse();
             if (pending.length) document.querySelector('#appointmentPulseList button')?.focus();
         }
+        function snoozeAppointmentPulse(id, minutes) {
+            if (![5,10,30].includes(minutes)) return;
+            const item = readAppointmentPulse().find(p => p.id === id);
+            if (!item) return;
+            const list = getAppointments();
+            list.push({ id: appointmentId(), title: item.title, dateTime: Date.now() + minutes * 60000, repeat:'none' });
+            list.sort((a,b) => a.dateTime-b.dateTime);
+            saveAppointments(list);
+            recordAlarmHistory(item, 'snoozed');
+            saveAppointmentPulse(readAppointmentPulse().filter(p => p.id !== id));
+            syncAppointmentPulse();
+            renderAppointments();
+            startAppointmentsCountdown();
+            updateDashExamCard();
+        }
         function pauseAppointmentPulseForLogout() {
             stopAppointmentPulseAudio();
+            stopAppointmentPreview();
+            appointmentPulseBuffer = null;
             appointmentPulseOwner = null;
             appointmentPulseItems = [];
             renderAppointmentPulse();
         }
         window.addEventListener('storage', event => {
             if (appointmentPulseOwner && event.key === appointmentPulseKey()) syncAppointmentPulse();
+            if (appointmentPulseOwner && event.key === alarmPreferencesKey()) {
+                appointmentPulseBuffer = null;
+                loadAlarmPreferences();
+                if (appointmentPulseSource) { stopAppointmentPulseAudio(); startAppointmentPulseAudio(); }
+            }
         });
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden && appointmentPulseOwner === getUserKey() && appointmentPulseItems.length) {
@@ -3963,6 +4187,8 @@ document.addEventListener('click', event => {
                 if (section === 'home') n2Home();
                 if (section === 'saved') renderSavedSection();
                 if (section === 'other') renderTimer();
+                if (section === 'studentCard') loadStudentCard();
+                document.querySelector('.user-badge')?.setAttribute('aria-current', section === 'studentCard' ? 'page' : 'false');
                 document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
                 if (btnElement) btnElement.classList.add('active');
                 else {
@@ -4395,6 +4621,7 @@ document.addEventListener('click', event => {
         }
 
         function novaEnterApprovedApp(userName) {
+            loadPdfCompleted();
             document.getElementById("userInfoDisplay").textContent = userName;
             const overlay = document.getElementById("authOverlay");
             overlay.classList.add("hiding");
@@ -4777,7 +5004,7 @@ function n2MarkDay(){const days=n2Get('days',[]),day=n2Day();if(!days.includes(d
 function n2Streak(){const days=new Set(n2Get('days',[]));let d=new Date(),n=0;if(!days.has(n2Day(d)))d.setDate(d.getDate()-1);while(days.has(n2Day(d))){n++;d.setDate(d.getDate()-1)}return n}
 function n2Files(){const out=[];for(const [subject,blocks] of Object.entries(subjectFiles))for(const [block,groups] of Object.entries(blocks)){if(!/^B[2-5]$/.test(block)||!mxBlockCanOpen(block))continue;for(const [type,items] of Object.entries(groups)){if(type==='Data'){for(const [subType,arr] of Object.entries(items||{}))if(Array.isArray(arr))for(const f of arr)out.push({...f,subject,block,type,subType})}else if(Array.isArray(items))for(const f of items)out.push({...f,subject,block,type,subType:''})}}return out.filter(f=>f.url&&f.name)}
 function n2Open(f){n2CloseSearch();if(!mxBlockCanOpen(f.block))return;if(f.subType==='Records'||f.fileType==='record')openNOVARecord(f.url,f.name,f.subject,f.block,f.type,f.subType);else if(isAudioUrl(f.url))openAudioPlayer(f.url,f.name,f.subject,f.block,f.type,f.subType);else openPDFViewer(f.url,f.name,f.subject,f.block,f.type,f.subType)}
-function n2Home(){const metrics=document.getElementById('n2Metrics');if(!metrics)return;const st=computeOverallStats(),time=loadTimerStats(),last=getLastOpened();document.getElementById('n2Welcome').textContent='Welcome, '+(document.getElementById('userInfoDisplay').textContent||'Student')+'. Your knowledge. Your future.';metrics.innerHTML=[['fa-chart-line',st.progress+'%','Academic progress'],['fa-book-open',st.memorized+'/'+st.totalFiles,'Studied resources'],['fa-clock',time.minutes+' min','Focus time'],['fa-fire',n2Streak()+' days','Study streak']].map(([i,v,l])=>`<div class="n2-card"><i class="fa-solid ${i}"></i><h3>${escapeHtml(v)}</h3><span class="n2-muted">${l}</span></div>`).join('');document.getElementById('n2Resume').innerHTML=last?`<div><span class="n2-kicker">${escapeHtml(last.block||'')} · ${escapeHtml(last.subject||'')}</span><h3>${escapeHtml(last.name)}</h3><span class="n2-muted">${formatTimeAgo(last.timestamp)}</span></div><button class="n2-btn n2-primary" onclick="resumeLastOpened()">▶ Continue learning</button>`:`<div><h3>Start your next lecture</h3><span class="n2-muted">Your last opened resource will appear here.</span></div><button class="n2-btn n2-primary" onclick="showSection('core')">Explore subjects</button>`;const icons=['fa-heart-pulse','fa-dna','fa-lungs','fa-brain'];document.getElementById('n2Blocks').innerHTML=[2,3,4,5].filter(b=>mxBlockIsVisible('B'+b)).map(b=>{const i=b-2;let n=0,t=0;for(const sub of Object.keys(subjectFiles)){let a=computeBlockStats(sub,b);n+=a.memorized+a.reviewed;t+=2*a.total}const pct=t?Math.round(100*n/t):0;return `<button class="n2-card n2-block" ${mxBlockCanOpen('B'+b)?'':'disabled'} onclick="n2Search('B${b}')"><i class="fa-solid ${icons[i]}"></i><span class="n2-kicker">BLOCK 0${b}</span><b>${escapeHtml(bSubtitles[b])}</b><div class="n2-track"><span style="width:${pct}%"></span></div><span class="n2-muted">${mxBlockCanOpen('B'+b)?pct+'% complete · Browse resources →':'🔒 مقفول'}</span></button>`}).join('')}
+function n2Home(){const last=getLastOpened();document.getElementById('n2Welcome').textContent='Welcome, '+(document.getElementById('userInfoDisplay').textContent||'Student')+'. Your knowledge. Your future.';document.getElementById('n2Resume').innerHTML=last?`<div><span class="n2-kicker">${escapeHtml(last.block||'')} · ${escapeHtml(last.subject||'')}</span><h3>${escapeHtml(last.name)}</h3><span class="n2-muted">${formatTimeAgo(last.timestamp)}</span></div><button class="n2-btn n2-primary" onclick="resumeLastOpened()">▶ Continue learning</button>`:`<div><h3>Start your next lecture</h3><span class="n2-muted">Your last opened resource will appear here.</span></div><button class="n2-btn n2-primary" onclick="showSection('core')">Explore subjects</button>`;const icons=['fa-heart-pulse','fa-dna','fa-lungs','fa-brain'];document.getElementById('n2Blocks').innerHTML=[2,3,4,5].filter(b=>mxBlockIsVisible('B'+b)).map(b=>{const i=b-2;let n=0,t=0;for(const sub of Object.keys(subjectFiles)){let a=computeBlockStats(sub,b);n+=a.memorized+a.reviewed;t+=2*a.total}const pct=t?Math.round(100*n/t):0;return `<button class="n2-card n2-block" ${mxBlockCanOpen('B'+b)?'':'disabled'} onclick="n2Search('B${b}')"><i class="fa-solid ${icons[i]}"></i><span class="n2-kicker">BLOCK 0${b}</span><b>${escapeHtml(bSubtitles[b])}</b><div class="n2-track"><span style="width:${pct}%"></span></div><span class="n2-muted">${mxBlockCanOpen('B'+b)?pct+'% complete · Browse resources →':'🔒 مقفول'}</span></button>`}).join('')}
 function n2Search(q=''){if(document.getElementById('authOverlay').style.display!=='none')return;const d=document.getElementById('n2SearchDialog');d.classList.add('open');const i=document.getElementById('n2SearchInput');i.value=q;n2Results(q);i.focus()}
 function n2CloseSearch(){document.getElementById('n2SearchDialog').classList.remove('open')}
 function n2Results(q){const wrap=document.getElementById('n2SearchResults');wrap.replaceChildren();let files=n2Files().filter(f=>[f.name,f.subject,f.block,f.type,bSubtitles[Number(f.block.slice(1))]].join(' ').toLowerCase().includes(q.trim().toLowerCase())).slice(0,60);if(!q.trim()){for(const [name,section] of [['Home','home'],['Academic','core'],['Saved resources','saved'],['Dashboard','dashboard']]){const b=document.createElement('button');b.className='n2-search-result';b.textContent=name;b.onclick=()=>{n2CloseSearch();showSection(section)};wrap.append(b)}return}for(const f of files){const b=document.createElement('button');b.className='n2-search-result';b.textContent=f.name+' — '+f.subject+' / '+f.block;b.onclick=()=>n2Open(f);wrap.append(b)}if(!files.length)wrap.textContent='لا توجد نتائج.'}
@@ -5343,7 +5570,17 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
 
 <script>
 function studentCardStorageKey(){return 'nova_student_card:'+getUserKey()}
-function loadStudentCard(){try{const v=JSON.parse(localStorage.getItem(studentCardStorageKey())||'{}');document.getElementById('studentCardName').value=v.name||'';document.getElementById('studentCardCode').value=v.code||'';}catch(_){}}
+let studentCardLoadedFor=null;
+function loadStudentCard(force=false){
+ const user=getUserKey();if(!force&&studentCardLoadedFor===user)return;
+ let v={};try{v=JSON.parse(localStorage.getItem(studentCardStorageKey())||'{}')||{};}catch(_){}
+ document.getElementById('studentCardName').value=v.name||'';
+ document.getElementById('studentCardCode').value=v.code||'';
+ document.getElementById('studentQrResult').hidden=true;
+ document.getElementById('studentQrCode').replaceChildren();
+ document.getElementById('studentQrStatus').textContent='';
+ studentCardLoadedFor=user;
+}
 let studentQrLibraryPromise;
 function ensureStudentQrLibrary(){if(window.MedixQR?.toCanvas)return Promise.resolve(true);if(studentQrLibraryPromise)return studentQrLibraryPromise;studentQrLibraryPromise=(async()=>{const moduleUrls=['https://esm.sh/qrcode@1.5.4?bundle','https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm'];for(const url of moduleUrls){try{const mod=await import(url),api=mod.default||mod;if(typeof api.toCanvas==='function'){window.MedixQR=api;return true;}}catch(error){console.warn('MEDIX QR module source unavailable:',url,error);}}return false;})();return studentQrLibraryPromise;}
 function generateStudentQR(){
@@ -6404,9 +6641,166 @@ document.addEventListener('DOMContentLoaded', () => {
  </form>
 </dialog>
 
+<script>
+// Account-scoped backup. Authentication tokens and other accounts are never included.
+function medixBackupKeys(user) {
+ const maps=['nova_file_status','nova_appointments','nova_dash_tasks_v2','nova_pomodoro_stats'];
+ const entries={
+  lastOpened:'nova_last_opened:'+user, studentCard:'nova_student_card:'+user,
+  saved:'nova_saved_resources:'+user, completed:'nova_completed_resources:'+user,
+  alarmHistory:'medix_alarm_history:'+user, alarmPreferences:'medix_alarm_preferences:'+user,
+  notes:'nova2:'+user+':notes', days:'nova2:'+user+':days'
+ };
+ return {maps,entries};
+}
+function medixBackupDb() {
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(Error('IndexedDB unavailable'));return;}
+  const req=indexedDB.open('medix-pdf-annotations',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('documents',{keyPath:'id'});
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  req.onblocked=()=>reject(Error('Storage blocked'));
+ });
+}
+async function medixBackupAnnotations(user, records) {
+ const db=await medixBackupDb();
+ try {
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('documents',records?'readwrite':'readonly'), store=tx.objectStore('documents');
+   let result=[];
+   if(records) records.forEach(r=>store.put(r));
+   else {
+    const range=IDBKeyRange.bound(user+':',user+':\uffff');
+    const req=store.openCursor(range);
+    req.onsuccess=()=>{const cursor=req.result;if(cursor){result.push(cursor.value);cursor.continue();}};
+   }
+   tx.oncomplete=()=>resolve(result);
+   tx.onerror=tx.onabort=()=>reject(tx.error||Error('Storage failed'));
+  });
+ } finally {db.close();}
+}
+function medixReadJson(key,fallback) {
+ try {const v=localStorage.getItem(key);return v===null?fallback:JSON.parse(v);}catch(e){return fallback;}
+}
+function medixBackupStatus(message) {
+ const el=document.getElementById('medixBackupStatus');if(el)el.textContent=message;
+}
+async function exportMedixBackup() {
+ const user=getUserKey();if(user==='guest'){medixBackupStatus('سجّل الدخول أولاً.');return;}
+ try {
+  // Migrate the two older local keys before exporting.
+  readMedixScopedLegacy('nova_saved_resources');readMedixScopedLegacy('nova_completed_resources');
+  const keys=medixBackupKeys(user),maps={},entries={};
+  keys.maps.forEach(k=>{const all=medixReadJson(k,{});if(all[user]!==undefined)maps[k]=all[user];});
+  Object.entries(keys.entries).forEach(([name,key])=>{const value=medixReadJson(key,null);if(value!==null)entries[name]=value;});
+  const annotations=await medixBackupAnnotations(user);
+  if(getUserKey()!==user)throw Error('Account changed');
+  const blob=new Blob([JSON.stringify({format:'medix-backup',version:1,user,createdAt:new Date().toISOString(),maps,entries,annotations},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='MEDIX-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  medixBackupStatus('تم تجهيز النسخة الاحتياطية.');
+ } catch(e){console.warn('Backup export failed',e);medixBackupStatus('تعذر تنزيل النسخة. تحقق من مساحة التخزين وحاول مجددًا.');}
+}
+function medixPlainObject(v) {return !!v&&typeof v==='object'&&!Array.isArray(v);}
+function medixMergeBackupValue(current,incoming) {
+ if(Array.isArray(current)||Array.isArray(incoming)){
+  const out=Array.isArray(current)?current.slice():[], index=new Map();
+  const key=x=>medixPlainObject(x)?(x.id||x.url||JSON.stringify(x)):JSON.stringify(x);
+  out.forEach((x,i)=>index.set(key(x),i));
+  (Array.isArray(incoming)?incoming:[]).forEach(x=>{
+   const k=key(x);if(index.has(k))out[index.get(k)]=x;else {index.set(k,out.length);out.push(x);}
+  });
+  return out;
+ }
+ if(medixPlainObject(incoming)){
+  const out=medixPlainObject(current)?{...current}:{};
+  Object.entries(incoming).forEach(([k,v])=>{if(!['__proto__','constructor','prototype'].includes(k))out[k]=v;});
+  return out;
+ }
+ return incoming;
+}
+async function importMedixBackup(input) {
+ const file=input.files?.[0];input.value='';if(!file)return;
+ const user=getUserKey();if(user==='guest'){medixBackupStatus('سجّل الدخول أولاً.');return;}
+ if(file.size>20*1024*1024){medixBackupStatus('حجم النسخة أكبر من ٢٠ ميجابايت.');return;}
+ try {
+  const data=JSON.parse(await file.text());
+  if(data.format!=='medix-backup'||data.version!==1||data.user!==user||!medixPlainObject(data.maps)||!medixPlainObject(data.entries)||!Array.isArray(data.annotations))throw Error('Invalid backup');
+  const keys=medixBackupKeys(user);
+  for(const k of keys.maps){
+   if(data.maps[k]===undefined)continue;
+   const v=data.maps[k];
+   if((k==='nova_appointments'||k==='nova_dash_tasks_v2')?!Array.isArray(v):!medixPlainObject(v))throw Error('Invalid data');
+  }
+  const arrayEntries=['saved','completed','alarmHistory','days'];
+  for(const name of Object.keys(keys.entries)){
+   if(data.entries[name]===undefined)continue;
+   if(arrayEntries.includes(name)?!Array.isArray(data.entries[name]):!medixPlainObject(data.entries[name]))throw Error('Invalid data');
+  }
+  if(data.annotations.some(r=>!medixPlainObject(r)||typeof r.id!=='string'||!r.id.startsWith(user+':')||!/^[a-f0-9]+$/i.test(r.id.slice(user.length+1))||r.version!==1||!medixPlainObject(r.marks)))throw Error('Invalid annotations');
+  if(!confirm('استرجاع النسخة لنفس الحساب؟ سيتم دمج البيانات المحلية، وستحل بيانات النسخة محل العناصر المتطابقة.'))return;
+  if(getUserKey()!==user)throw Error('Account changed');
+  if(data.annotations.length)await medixBackupAnnotations(user,data.annotations);
+  if(getUserKey()!==user)throw Error('Account changed');
+  keys.maps.forEach(k=>{
+   if(data.maps[k]===undefined)return;
+   const all=medixReadJson(k,{});
+   let incoming=data.maps[k];
+   if(k==='nova_appointments'){
+    incoming=incoming.filter(a=>medixPlainObject(a)&&typeof a.id==='string'&&typeof a.title==='string'&&Number.isFinite(a.dateTime))
+     .map(a=>a.dateTime>Date.now()?a:nextAppointmentOccurrence(a,Date.now())).filter(Boolean);
+   }
+   all[user]=medixMergeBackupValue(all[user],incoming);
+   if(k==='nova_appointments')all[user].sort((a,b)=>a.dateTime-b.dateTime);
+   localStorage.setItem(k,JSON.stringify(all));
+  });
+  Object.entries(keys.entries).forEach(([name,key])=>{
+   if(data.entries[name]!==undefined)localStorage.setItem(key,JSON.stringify(medixMergeBackupValue(medixReadJson(key,null),data.entries[name])));
+  });
+  appointmentPulseBuffer=null;
+  loadPdfCompleted();loadStudentCard(true);loadAlarmPreferences();renderAppointments();renderAlarmHistory();renderDashTasks();n2Home();updateDashboardStats();startAppointmentsCountdown();
+  medixBackupStatus('تم استرجاع البيانات المحلية.');
+  // Keep restored progress in sync with the existing cloud progress store.
+  if(data.maps.nova_file_status){
+   try {
+    const {data:session,error}=await supabaseClient.auth.getSession();
+    if(error||session?.session?.user?.id!==user)throw Error('Session unavailable');
+    const rows=Object.entries(data.maps.nova_file_status).filter(([url,v])=>typeof url==='string'&&medixPlainObject(v)).map(([url,v])=>{
+     const meta=getProgressMetadata(url);
+     return {user_id:user,resource_url:url,subject_name:meta.subject_name,block_code:meta.block_code,resource_title:meta.resource_title,memorized:!!v.memorized,reviewed:!!v.reviewed,updated_at:new Date().toISOString()};
+    });
+    for(let i=0;i<rows.length;i+=100){
+     const {error}=await supabaseClient.from('nova_student_progress').upsert(rows.slice(i,i+100),{onConflict:'user_id,resource_url'});
+     if(error)throw error;
+    }
+   } catch(e){medixBackupStatus('تم الاسترجاع محليًا. تعذرت مزامنة التقدم مع السحابة.');}
+  }
+ } catch(e){console.warn('Backup import failed',e);medixBackupStatus('تعذر الاسترجاع. تأكد أن الملف نسخة MEDIX لنفس الحساب وأن مساحة التخزين كافية.');}
+}
+</script>
 <style>
+.medix-account-label{font-size:.7rem;color:var(--gold-primary);border-right:1px solid var(--border-gold);padding-right:8px}
+.user-badge[aria-current="page"]{border-color:var(--gold-primary)}
+.medix-slide-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:11;width:38px;height:38px;border:1px solid #d9b96c88;border-radius:50%;background:#18140dc9;color:#ffe5a5;font:26px/1 Arial,sans-serif;cursor:pointer}
+.medix-slide-prev{right:12px}.medix-slide-next{left:12px}
+.medix-slide-arrow:focus-visible,.medix-alarm-settings button:focus-visible{outline:2px solid var(--gold-primary);outline-offset:3px}
+.appt-field>select,.medix-alarm-controls select,#appointmentPulseOverlay select{min-width:0;padding:9px;border:1px solid var(--border-gold);border-radius:9px;background:var(--card-black);color:var(--beige-main)}
+.medix-alarm-settings{border:1px solid var(--border-gold);border-radius:12px;padding:10px 13px}
+.medix-alarm-settings summary{cursor:pointer;color:var(--gold-primary);font-weight:700}
+.medix-alarm-controls{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-top:12px}
+.medix-alarm-controls label{display:grid;gap:5px;font-size:.85rem;color:var(--beige-light)}
+.medix-alarm-controls input{accent-color:var(--gold-primary);padding:8px 0}
+.medix-alarm-controls button{background:var(--gold-primary);color:#19140b;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:700}
+.appt-input-group #apptCancelEdit[hidden]{display:none!important}
+#appointmentPulseOverlay .appointment-pulse-item{flex-wrap:wrap}
+#appointmentPulseOverlay .pulse-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#appointmentPulseOverlay select{background:#292318;color:#f5ead4;border-color:#8f773e;font-size:12px}
+@media(min-width:1025px){.appt-input-group{grid-template-columns:minmax(125px,1.2fr) minmax(220px,1.7fr) minmax(155px,1.2fr) minmax(105px,.8fr) auto}}
+@media(max-width:480px){.medix-slide-arrow{width:30px;height:30px;font-size:21px}.medix-slide-prev{right:6px}.medix-slide-next{left:6px}.medix-account-label{padding-right:4px}}
 #appointmentPulseOverlay[hidden],#appointmentPulseUnlock[hidden]{display:none!important}
-#appointmentPulseOverlay{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;background:rgba(0,0,0,.78);padding:18px;direction:rtl}
+#appointmentPulseOverlay{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;background:rgba(0,0,0,.78);padding:18px;direction:rtl;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0}
+#appointmentPulseOverlay::backdrop{background:rgba(0,0,0,.55)}
 #appointmentPulseOverlay .pulse-card{width:min(440px,100%);max-height:85vh;overflow:auto;background:#1d1b16;border:1px solid #b99a47;border-radius:22px;color:#f5ead4;padding:24px;box-shadow:0 18px 60px #0008;text-align:center}
 #appointmentPulseOverlay .pulse-icon{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#3c311a;color:#edc66b;font-size:24px}
 #appointmentPulseOverlay h2{margin:12px 0 5px;color:#edc66b}
@@ -6415,7 +6809,7 @@ document.addEventListener('DOMContentLoaded', () => {
 #appointmentPulseOverlay button{border:1px solid #d1aa50;border-radius:10px;background:#d1aa50;color:#19140b;padding:9px 13px;font-weight:700;cursor:pointer;flex:none}
 #appointmentPulseOverlay button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style>
-<div id="appointmentPulseOverlay" role="alertdialog" aria-modal="true" aria-labelledby="appointmentPulseTitle" aria-describedby="appointmentPulseDescription" hidden>
+<dialog id="appointmentPulseOverlay" role="alertdialog" aria-modal="true" aria-labelledby="appointmentPulseTitle" aria-describedby="appointmentPulseDescription" oncancel="event.preventDefault()" hidden>
  <div class="pulse-card">
   <span class="pulse-icon" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
   <h2 id="appointmentPulseTitle">حان وقت الموعد</h2>
@@ -6423,6 +6817,6 @@ document.addEventListener('DOMContentLoaded', () => {
   <button id="appointmentPulseUnlock" type="button" hidden onclick="startAppointmentPulseAudio()">تفعيل الصوت</button>
   <div id="appointmentPulseList"></div>
  </div>
-</div>
+</dialog>
 </body>
 </html>
