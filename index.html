@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-<meta name="nova-build" content="20261215-03">
+<meta name="nova-build" content="20261215-04">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MEDIX - Academic Portal</title>
     <link rel="icon" type="image/jpeg" href="logo.jpg">
@@ -1793,6 +1793,14 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MEDIX">
+<style>
+.mx-block-locked{opacity:.72;border-color:#9b8054!important}
+.mx-lock-badge{display:inline-flex;align-items:center;gap:7px;border:1px solid #a68b59;border-radius:999px;padding:6px 12px;color:#e8c781;background:#3a3021;font-weight:700;font-size:.85rem}
+[data-theme="light"] .mx-lock-badge{color:#674b1c;background:#fff0d4}
+.subject-card.mx-block-locked{cursor:not-allowed}
+.subject-card .mx-lock-badge{margin-top:8px}
+.subject-card[hidden]{display:none!important}
+</style>
 </head>
 <body class="nova-locked">
 
@@ -2060,10 +2068,10 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         <div class="section-content" id="portfolioSection">
             <h2 class="section-title">قسم البورتفوليو (Portfolio)</h2>
             <div class="grid-container">
-                <div class="subject-card" onclick="openPortfolioBlock('B2')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B2 — CVS</h3></div>
-                <div class="subject-card" onclick="openPortfolioBlock('B3')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B3 — Endocrine &amp; Reproductive</h3></div>
-                <div class="subject-card" onclick="openPortfolioBlock('B4')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B4 — Respiratory</h3></div>
-                <div class="subject-card" onclick="openPortfolioBlock('B5')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B5 — Psychology &amp; Behavior Sciences</h3></div>
+                <div class="subject-card" data-mx-block="B2" onclick="openPortfolioBlock('B2')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B2 — CVS</h3></div>
+                <div class="subject-card" data-mx-block="B3" onclick="openPortfolioBlock('B3')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B3 — Endocrine &amp; Reproductive</h3></div>
+                <div class="subject-card" data-mx-block="B4" onclick="openPortfolioBlock('B4')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B4 — Respiratory</h3></div>
+                <div class="subject-card" data-mx-block="B5" onclick="openPortfolioBlock('B5')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B5 — Psychology &amp; Behavior Sciences</h3></div>
             </div>
         </div>
 
@@ -2330,6 +2338,7 @@ function showMedixDownloadFallback(url, filename) {
 }
 
 async function downloadMedixFile(url, name) {
+    if(!mxResourceCanOpen(url))return;
     const original = safeMedixFileUrl(url);
     if (!original || isTelegramPostUrl(original)) return;
     let source = medixDownloadSources.get(url) || medixDownloadSources.get(original) || '';
@@ -2396,8 +2405,8 @@ document.addEventListener('click', event => {
         function isAudioUrl(url) { const value=String(url||'');return /\.(mp3|m4a|wav|ogg|aac)(?:[?#]|$)/i.test(value)||window.novaRecordAudioUrls.has(value); }
         function telegramPostId(url){try{const u=new URL(url),host=u.hostname.toLowerCase();if(!['t.me','www.t.me','telegram.me','www.telegram.me'].includes(host))return'';let p=u.pathname.split('/').filter(Boolean);if(p[0]==='s')p.shift();if(!p.length||p[0]==='c'||p[0]==='joinchat')return'';const ids=p.slice(1).filter(x=>/^\d+$/.test(x));return ids.length?p[0]+'/'+ids[ids.length-1]:'';}catch(_){return'';}}
         function isTelegramPostUrl(url){return !!telegramPostId(url);}
-        function openTelegramRecord(url,title,subject,block,type,subType){const post=telegramPostId(url);if(!post){window.open(url,'_blank','noopener,noreferrer');return;}document.getElementById('telegramRecordTitle').textContent=title||'تسجيل تيليجرام';const host=document.getElementById('telegramRecordEmbed');host.replaceChildren();const script=document.createElement('script');script.async=true;script.src='https://telegram.org/js/telegram-widget.js?22';script.setAttribute('data-telegram-post',post);script.setAttribute('data-width','100%');host.appendChild(script);document.getElementById('telegramRecordModal').style.display='flex';setLastOpened({url,name:title,subject,block,type,subType,fileType:'record'});}
-        function openNOVARecord(url,title,subject,block,type,subType){if(isTelegramPostUrl(url)){openTelegramRecord(url,title,subject,block,type,subType);return;}if(isAudioUrl(url)){openAudioPlayer(url,title,subject,block,type,subType);return;}window.open(url,'_blank','noopener,noreferrer');setLastOpened({url,name:title,subject,block,type,subType,fileType:'record'});}
+        function openTelegramRecord(url,title,subject,block,type,subType){if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;window.mxTelegramBlock=block;const post=telegramPostId(url);if(!post){window.open(url,'_blank','noopener,noreferrer');return;}document.getElementById('telegramRecordTitle').textContent=title||'تسجيل تيليجرام';const host=document.getElementById('telegramRecordEmbed');host.replaceChildren();const script=document.createElement('script');script.async=true;script.src='https://telegram.org/js/telegram-widget.js?22';script.setAttribute('data-telegram-post',post);script.setAttribute('data-width','100%');host.appendChild(script);document.getElementById('telegramRecordModal').style.display='flex';setLastOpened({url,name:title,subject,block,type,subType,fileType:'record'});}
+        function openNOVARecord(url,title,subject,block,type,subType){if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;if(isTelegramPostUrl(url)){openTelegramRecord(url,title,subject,block,type,subType);return;}if(isAudioUrl(url)){openAudioPlayer(url,title,subject,block,type,subType);return;}window.open(url,'_blank','noopener,noreferrer');setLastOpened({url,name:title,subject,block,type,subType,fileType:'record'});}
         function esc(str) { return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
         function enc(s) { return encodeURIComponent(String(s == null ? '' : s)); }
         function dec(s) { return decodeURIComponent(String(s == null ? '' : s)); }
@@ -2674,7 +2683,8 @@ document.addEventListener('click', event => {
             const cards = container.querySelectorAll('.block-dash-card');
             if (!cards.length) return;
             cards.forEach((card, idx) => {
-                const st = computeBlockStats(currentSubject, idx + 2);
+                if(card.classList.contains('mx-block-locked'))return;
+                const st = computeBlockStats(currentSubject, Number(card.dataset.blockCode?.slice(1))||idx+2);
                 const fill = card.querySelector('.bd-progress-fill');
                 if (fill) {
                     fill.dataset.target = st.progress;
@@ -2965,7 +2975,7 @@ document.addEventListener('click', event => {
         }
         function resumeLastOpened() {
             const last = getLastOpened();
-            if (!last) return;
+            if (!last||!mxBlockCanOpen(last.block)) return;
             if (last.fileType === 'record') {
                 openNOVARecord(last.url,last.name,last.subject,last.block,last.type,last.subType);
             } else if (last.fileType === 'audio') {
@@ -3000,7 +3010,7 @@ document.addEventListener('click', event => {
         function renderSavedSection() {
             const wrap=document.getElementById('savedContent'),countEl=document.getElementById('savedCount');
             if(!wrap)return;
-            const list=getSavedResources();
+            const list=getSavedResources().filter(item=>mxBlockCanOpen(item.block));
             if(countEl)countEl.innerText=list.length+' ملف';
             wrap.replaceChildren();
             if(!list.length){
@@ -3043,13 +3053,14 @@ document.addEventListener('click', event => {
 
         let audioEl = null, mxAudioRequest=0;
         async function openAudioPlayer(url, name, subject, block, type, subType, event) {
+            if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;
             if (event) { event.preventDefault(); event.stopPropagation(); }
             const modal = document.getElementById('audioPlayerModal');
             modal.style.display = 'flex';
             document.getElementById('audioTitle').innerText = name;
             document.getElementById('audioSubtitle').innerText = [subject, block, type, subType].filter(Boolean).join(' · ');
             audioEl = document.getElementById('novaAudioPlayer');
-            medixCurrentAudioDownload = {url,name};
+            medixCurrentAudioDownload = {url,name};window.mxAudioBlock=block;
             const request=++mxAudioRequest;
             let target;try{target=await window.mxFreshFileUrl(url);}catch(error){console.warn(error);return;}
             if(request!==mxAudioRequest||modal.style.display!=="flex")return;
@@ -3142,6 +3153,7 @@ document.addEventListener('click', event => {
             openPDFViewerWithList(url, name, subject, block, type, subType, list);
         }
         function openPDFViewerWithList(url, name, subject, block, type, subType, list) {
+            if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;
             pdfCurrentList = list && list.length ? list : [{ name, url }];
             pdfCurrentIndex = pdfCurrentList.findIndex(f => f.url === url);
             if (pdfCurrentIndex < 0) { pdfCurrentList = [{ name, url }]; pdfCurrentIndex = 0; }
@@ -3566,10 +3578,14 @@ document.addEventListener('click', event => {
             const container = document.getElementById('subjectBlocksContainer');
             container.innerHTML = '';
             for (let i = 2; i <= 5; i++) {
+                if(!mxBlockIsVisible('B'+i))continue;
+                const blockStatus=mxBlockStatus('B'+i);
+                if(blockStatus!=='open'){container.appendChild(mxLockedBlockCard(i,blockStatus));continue;}
                 const stats = computeBlockStats(subjectName, i);
                 const statusInfo = blockStatusLabels[stats.status];
                 const card = document.createElement('div');
                 card.className = 'block-dash-card';
+                card.dataset.blockCode='B'+i;
                 const pClass = stats.status === 'completed' ? 'completed' : (stats.status === 'not-started' ? 'not-started' : '');
                 card.innerHTML = `
                     <div class="bd-header">
@@ -3654,6 +3670,7 @@ document.addEventListener('click', event => {
         }
 
         function handleIconClick(subject, b, type) {
+            if(!mxBlockCanOpen(b))return false;
             document.querySelectorAll('.modal').forEach(m => { if (m.id !== 'audioPlayerModal' && m.id !== 'pdfViewerModal') m.style.display = 'none'; });
             currentSubjectModal = { subject, b, type, subType: '' };
             const modal = document.createElement('div');
@@ -3894,6 +3911,7 @@ document.addEventListener('click', event => {
             content.innerHTML = html;
         }
         function openPortfolioBlock(blockName) {
+            if(!mxBlockCanOpen(blockName))return;
             currentPortfolioBlock = blockName;
             const modal = document.getElementById('portfolioModal');
             renderPortfolioContent(blockName, document.getElementById('portfolioContent'));
@@ -3913,6 +3931,7 @@ document.addEventListener('click', event => {
             return out;
         }
         function openPortfolioFile(blockName, url, event) {
+            if(!mxBlockCanOpen(blockName))return;
             if (event) { event.preventDefault(); event.stopPropagation(); }
             const list = collectPortfolioFiles(blockName);
             const file = list.find(f => f.url === url) || { name: String(url).split('/').pop(), url };
@@ -4556,9 +4575,9 @@ function n2Set(k,v){localStorage.setItem('nova2:'+getUserKey()+':'+k,JSON.string
 function n2Day(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function n2MarkDay(){const days=n2Get('days',[]),day=n2Day();if(!days.includes(day)){days.push(day);n2Set('days',days)}}
 function n2Streak(){const days=new Set(n2Get('days',[]));let d=new Date(),n=0;if(!days.has(n2Day(d)))d.setDate(d.getDate()-1);while(days.has(n2Day(d))){n++;d.setDate(d.getDate()-1)}return n}
-function n2Files(){const out=[];for(const [subject,blocks] of Object.entries(subjectFiles))for(const [block,groups] of Object.entries(blocks)){if(!/^B[2-5]$/.test(block))continue;for(const [type,items] of Object.entries(groups)){if(type==='Data'){for(const [subType,arr] of Object.entries(items||{}))if(Array.isArray(arr))for(const f of arr)out.push({...f,subject,block,type,subType})}else if(Array.isArray(items))for(const f of items)out.push({...f,subject,block,type,subType:''})}}return out.filter(f=>f.url&&f.name)}
-function n2Open(f){n2CloseSearch();if(f.subType==='Records'||f.fileType==='record')openNOVARecord(f.url,f.name,f.subject,f.block,f.type,f.subType);else if(isAudioUrl(f.url))openAudioPlayer(f.url,f.name,f.subject,f.block,f.type,f.subType);else openPDFViewer(f.url,f.name,f.subject,f.block,f.type,f.subType)}
-function n2Home(){const metrics=document.getElementById('n2Metrics');if(!metrics)return;const st=computeOverallStats(),time=loadTimerStats(),last=getLastOpened();document.getElementById('n2Welcome').textContent='Welcome, '+(document.getElementById('userInfoDisplay').textContent||'Student')+'. Your knowledge. Your future.';metrics.innerHTML=[['fa-chart-line',st.progress+'%','Academic progress'],['fa-book-open',st.memorized+'/'+st.totalFiles,'Studied resources'],['fa-clock',time.minutes+' min','Focus time'],['fa-fire',n2Streak()+' days','Study streak']].map(([i,v,l])=>`<div class="n2-card"><i class="fa-solid ${i}"></i><h3>${escapeHtml(v)}</h3><span class="n2-muted">${l}</span></div>`).join('');document.getElementById('n2Resume').innerHTML=last?`<div><span class="n2-kicker">${escapeHtml(last.block||'')} · ${escapeHtml(last.subject||'')}</span><h3>${escapeHtml(last.name)}</h3><span class="n2-muted">${formatTimeAgo(last.timestamp)}</span></div><button class="n2-btn n2-primary" onclick="resumeLastOpened()">▶ Continue learning</button>`:`<div><h3>Start your next lecture</h3><span class="n2-muted">Your last opened resource will appear here.</span></div><button class="n2-btn n2-primary" onclick="showSection('core')">Explore subjects</button>`;const icons=['fa-heart-pulse','fa-dna','fa-lungs','fa-brain'];document.getElementById('n2Blocks').innerHTML=[2,3,4,5].map((b,i)=>{let n=0,t=0;for(const sub of Object.keys(subjectFiles)){let a=computeBlockStats(sub,b);n+=a.memorized+a.reviewed;t+=2*a.total}const pct=t?Math.round(100*n/t):0;return `<button class="n2-card n2-block" onclick="n2Search('B${b}')"><i class="fa-solid ${icons[i]}"></i><span class="n2-kicker">BLOCK 0${b}</span><b>${escapeHtml(bSubtitles[b])}</b><div class="n2-track"><span style="width:${pct}%"></span></div><span class="n2-muted">${pct}% complete · Browse resources →</span></button>`}).join('')}
+function n2Files(){const out=[];for(const [subject,blocks] of Object.entries(subjectFiles))for(const [block,groups] of Object.entries(blocks)){if(!/^B[2-5]$/.test(block)||!mxBlockCanOpen(block))continue;for(const [type,items] of Object.entries(groups)){if(type==='Data'){for(const [subType,arr] of Object.entries(items||{}))if(Array.isArray(arr))for(const f of arr)out.push({...f,subject,block,type,subType})}else if(Array.isArray(items))for(const f of items)out.push({...f,subject,block,type,subType:''})}}return out.filter(f=>f.url&&f.name)}
+function n2Open(f){n2CloseSearch();if(!mxBlockCanOpen(f.block))return;if(f.subType==='Records'||f.fileType==='record')openNOVARecord(f.url,f.name,f.subject,f.block,f.type,f.subType);else if(isAudioUrl(f.url))openAudioPlayer(f.url,f.name,f.subject,f.block,f.type,f.subType);else openPDFViewer(f.url,f.name,f.subject,f.block,f.type,f.subType)}
+function n2Home(){const metrics=document.getElementById('n2Metrics');if(!metrics)return;const st=computeOverallStats(),time=loadTimerStats(),last=getLastOpened();document.getElementById('n2Welcome').textContent='Welcome, '+(document.getElementById('userInfoDisplay').textContent||'Student')+'. Your knowledge. Your future.';metrics.innerHTML=[['fa-chart-line',st.progress+'%','Academic progress'],['fa-book-open',st.memorized+'/'+st.totalFiles,'Studied resources'],['fa-clock',time.minutes+' min','Focus time'],['fa-fire',n2Streak()+' days','Study streak']].map(([i,v,l])=>`<div class="n2-card"><i class="fa-solid ${i}"></i><h3>${escapeHtml(v)}</h3><span class="n2-muted">${l}</span></div>`).join('');document.getElementById('n2Resume').innerHTML=last?`<div><span class="n2-kicker">${escapeHtml(last.block||'')} · ${escapeHtml(last.subject||'')}</span><h3>${escapeHtml(last.name)}</h3><span class="n2-muted">${formatTimeAgo(last.timestamp)}</span></div><button class="n2-btn n2-primary" onclick="resumeLastOpened()">▶ Continue learning</button>`:`<div><h3>Start your next lecture</h3><span class="n2-muted">Your last opened resource will appear here.</span></div><button class="n2-btn n2-primary" onclick="showSection('core')">Explore subjects</button>`;const icons=['fa-heart-pulse','fa-dna','fa-lungs','fa-brain'];document.getElementById('n2Blocks').innerHTML=[2,3,4,5].filter(b=>mxBlockIsVisible('B'+b)).map(b=>{const i=b-2;let n=0,t=0;for(const sub of Object.keys(subjectFiles)){let a=computeBlockStats(sub,b);n+=a.memorized+a.reviewed;t+=2*a.total}const pct=t?Math.round(100*n/t):0;return `<button class="n2-card n2-block" ${mxBlockCanOpen('B'+b)?'':'disabled'} onclick="n2Search('B${b}')"><i class="fa-solid ${icons[i]}"></i><span class="n2-kicker">BLOCK 0${b}</span><b>${escapeHtml(bSubtitles[b])}</b><div class="n2-track"><span style="width:${pct}%"></span></div><span class="n2-muted">${mxBlockCanOpen('B'+b)?pct+'% complete · Browse resources →':'🔒 مقفول'}</span></button>`}).join('')}
 function n2Search(q=''){if(document.getElementById('authOverlay').style.display!=='none')return;const d=document.getElementById('n2SearchDialog');d.classList.add('open');const i=document.getElementById('n2SearchInput');i.value=q;n2Results(q);i.focus()}
 function n2CloseSearch(){document.getElementById('n2SearchDialog').classList.remove('open')}
 function n2Results(q){const wrap=document.getElementById('n2SearchResults');wrap.replaceChildren();let files=n2Files().filter(f=>[f.name,f.subject,f.block,f.type,bSubtitles[Number(f.block.slice(1))]].join(' ').toLowerCase().includes(q.trim().toLowerCase())).slice(0,60);if(!q.trim()){for(const [name,section] of [['Home','home'],['Academic','core'],['Saved resources','saved'],['Dashboard','dashboard']]){const b=document.createElement('button');b.className='n2-search-result';b.textContent=name;b.onclick=()=>{n2CloseSearch();showSection(section)};wrap.append(b)}return}for(const f of files){const b=document.createElement('button');b.className='n2-search-result';b.textContent=f.name+' — '+f.subject+' / '+f.block;b.onclick=()=>n2Open(f);wrap.append(b)}if(!files.length)wrap.textContent='لا توجد نتائج.'}
@@ -4612,7 +4631,80 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
         const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
         window.novaSiteAssets = window.novaSiteAssets || [];
-        let mxContentSignature=null,mxAppliedSignature=null,mxContentFlight=null,mxContentAgain=false,mxNeedsRender=false,mxRefreshAgain=false;
+        window.medixBlockStates=null;
+        window.medixResourceBlocks=new Map();
+        function mxBlockStatus(block){
+            if(!/^B[2-5]$/.test(String(block||'')))return 'open';
+            if(!window.medixBlockStates)return 'loading';
+            const row=window.medixBlockStates.get(block);
+            return !row?'hidden':row.is_locked?'locked':'open';
+        }
+        function mxBlockCanOpen(block){return mxBlockStatus(block)==='open';}
+        function mxBlockIsVisible(block){return mxBlockStatus(block)!=='hidden';}
+        function mxRememberBlock(url,block){
+            if(!url||!block)return;
+            if(!window.medixResourceBlocks.has(url))window.medixResourceBlocks.set(url,new Set());
+            window.medixResourceBlocks.get(url).add(block);
+        }
+        function mxResourceCanOpen(url){
+            const blocks=window.medixResourceBlocks.get(url);
+            if(blocks?.size)return [...blocks].some(mxBlockCanOpen);
+            let block;
+            try{
+                const item=getSavedResources().find(x=>x.url===url)||getLastOpened();
+                if(item?.url===url)block=item.block;
+            }catch(_){}
+            return mxBlockCanOpen(block);
+        }
+        function mxPaintBlockCards(){
+            document.querySelectorAll('[data-mx-block]').forEach(card=>{
+                const status=mxBlockStatus(card.dataset.mxBlock);
+                if(card.dataset.mxStatus===status)return;
+                card.dataset.mxStatus=status;
+                card.hidden=status==='hidden';
+                card.classList.toggle('mx-block-locked',status!=='open');
+                card.setAttribute('aria-disabled',String(status!=='open'));
+                card.querySelector('.mx-lock-badge')?.remove();
+                if(status==='locked'||status==='loading'){
+                    const badge=document.createElement('span');badge.className='mx-lock-badge';
+                    badge.innerHTML='<i class="fa-solid fa-lock"></i> '+(status==='locked'?'مقفول':'جارٍ التحقق');
+                    card.append(badge);
+                }
+            });
+        }
+        document.addEventListener('DOMContentLoaded',mxPaintBlockCards);
+        function mxApplyBlockStates(rows){
+            const old=window.medixBlockStates;
+            window.medixBlockStates=new Map(rows.map(row=>[row.block_code,row]));
+            const changed=!old||['B2','B3','B4','B5'].some(code=>old.get(code)?.is_locked!==window.medixBlockStates.get(code)?.is_locked||old.has(code)!==window.medixBlockStates.has(code));
+            if(!changed)return;
+            mxNeedsRender=true;
+            mxPaintBlockCards();window.mxSyncWeeklyLocks?.();
+            const subjectModal=document.getElementById('dynamicSubjectModal');
+            if(subjectModal&&!mxBlockCanOpen(currentSubjectModal?.b))subjectModal.remove();
+            const pdfModal=document.getElementById('pdfViewerModal');
+            if(pdfModal?.style.display==='flex'&&!mxBlockCanOpen(pdfCurrentFile?.block)){
+                window.mxClosePdfEditorForLock?.();closePDFViewer();
+            }
+            const audioModal=document.getElementById('audioPlayerModal');
+            if(audioModal?.style.display==='flex'&&!mxBlockCanOpen(window.mxAudioBlock))closeAudioPlayer();
+            const telegram=document.getElementById('telegramRecordModal');
+            if(telegram?.style.display==='flex'&&!mxBlockCanOpen(window.mxTelegramBlock))telegram.style.display='none';
+            const lightbox=document.getElementById('nwLightbox');
+            if(lightbox?.style.display==='flex'&&!mxBlockCanOpen(window.mxWeeklyBlock))lightbox.style.display='none';
+            const portfolio=document.getElementById('portfolioModal');
+            if(portfolio?.style.display==='flex'&&!mxBlockCanOpen(currentPortfolioBlock))portfolio.style.display='none';
+        }
+        function mxLockedBlockCard(i,status){
+            const card=document.createElement('div');
+            card.className='block-dash-card mx-block-locked';
+            card.innerHTML='<div class="bd-header"><div class="bd-title-block"><div class="bd-block-name">B'+i+
+                '</div><div class="bd-block-subtitle">'+bSubtitles[i]+
+                '</div></div><span class="mx-lock-badge"><i class="fa-solid fa-lock"></i> '+(status==='loading'?'جارٍ التحقق':'مقفول')+'</span></div>';
+            return card;
+        }
+
+        let mxContentSignature=null,mxAppliedSignature=null,mxContentFlight=null,mxContentAgain=false,mxNeedsRender=false,mxRefreshAgain=false,mxLastAssetRows=[];
         const mxSignedPaths=new Map(),mxPathVersions=new Map();
         let mxAssetsAvailable=true,mxRevisionChannel=null,mxRevisionProbe=0,mxRevisionChecking=false;
         async function mxSignPaths(paths){
@@ -4650,17 +4742,20 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
         async function mxFetchContent(){
             const [files,blocks,assets]=await Promise.all([
                 supabaseClient.from('nova_content_files').select('id, block_code, subject_name, category, title, storage_path, is_visible, sort_order, created_at, updated_at').eq('is_visible',true).order('sort_order').order('created_at').order('id'),
-                supabaseClient.from('nova_content_blocks').select('block_code, is_visible').eq('is_visible',true).order('block_code'),
+                supabaseClient.from('nova_content_blocks').select('block_code, is_visible, is_locked').eq('is_visible',true).order('block_code'),
                 supabaseClient.from('nova_site_assets').select('id, area_type, item_name, block_code, category, title, storage_path, is_visible, sort_order, created_at, updated_at').eq('is_visible',true).order('sort_order').order('created_at').order('id')
             ]);
-            if(files.error||blocks.error)throw files.error||blocks.error;
+            if(blocks.error)throw blocks.error;
+            const visible=blocks.data||[];
+            mxApplyBlockStates(visible);
+            if(files.error)throw files.error;
             mxAssetsAvailable=!assets.error;
-            if(assets.error&&mxAppliedSignature!==null)throw assets.error;
             if(assets.error)console.warn('MEDIX additional files unavailable:',assets.error.message);
-            const rows=files.data||[],visible=blocks.data||[],extra=assets.data||[];
+            if(!assets.error)mxLastAssetRows=assets.data||[];
+            const rows=files.data||[],extra=mxLastAssetRows;
             const signature=JSON.stringify([rows,visible,extra]);
             if(signature===mxContentSignature)return false;
-            const allowed=new Set(visible.map(b=>b.block_code));
+            const allowed=new Set(visible.filter(b=>!b.is_locked).map(b=>b.block_code));
             const categories=['Lectures','Prelabs','Book','Records','From Doctor','Past Exams','Question Bank'];
             const valid=rows.filter(r=>/^B[2-5]$/.test(r.block_code)&&allowed.has(r.block_code)&&categories.includes(r.category)&&String(r.subject_name||'').trim()&&r.storage_path);
             const validExtra=extra.filter(r=>r.storage_path&&['extra_added','extra_unadded','portfolio'].includes(r.area_type)&&(r.area_type!=='portfolio'||allowed.has(r.block_code)));
@@ -4682,7 +4777,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
             for(const row of valid){
                 const url=urls.get(row.storage_path),subject=String(row.subject_name).trim();
                 if(!url)continue;
-                rememberMedixDownload(url,row.storage_path);
+                rememberMedixDownload(url,row.storage_path);mxRememberBlock(url,row.block_code);
                 if(row.category==='Records'&&!isTelegramPostUrl(url))window.novaRecordAudioUrls.add(url);
                 if(!subjectFiles[subject])subjectFiles[subject]={};
                 if(!subjectFiles[subject][row.block_code])subjectFiles[subject][row.block_code]={'Data':{'Lectures':[],'Prelabs':[],'Book':[],'Records':[]},'From Doctor':[],'Past Exams':[],'Question Bank':[]};
@@ -4694,7 +4789,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 }else{block[row.category]||=[];block[row.category].push(file);}
             }
             window.novaSiteAssets=validExtra.filter(row=>urls.has(row.storage_path)).map(row=>{
-                const url=urls.get(row.storage_path);rememberMedixDownload(url,row.storage_path);
+                const url=urls.get(row.storage_path);rememberMedixDownload(url,row.storage_path);mxRememberBlock(url,row.block_code);
                 return {...row,name:row.title,url,__novaAdminFile:true};
             });
             mxAppliedSignature=appliedSignature;
@@ -4979,6 +5074,17 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
  let rows=[],urls=[],weeklySignature=null,weeklyRequest=0,weeklyRender=0;
  document.getElementById('novaWeeklyOpen').addEventListener('click',async()=>{modal.style.display='flex';await loadWeekly();});
  window.mxReloadWeekly=()=>{if(modal.style.display==='flex')loadWeekly(true);};
+ window.mxSyncWeeklyLocks=()=>{
+  const select=document.getElementById('nwBlock');if(!select)return;
+  [...select.options].forEach(option=>{option.disabled=!mxBlockCanOpen(option.value);});
+  document.getElementById('novaWeeklyOpen').disabled=![...select.options].some(option=>!option.disabled);
+  if(select.selectedOptions[0]?.disabled){
+   const next=[...select.options].find(option=>!option.disabled);
+   if(next)select.value=next.value;
+   else{modal.style.display='none';return;}
+   if(modal.style.display==='flex')renderWeekly();
+  }
+ };
  document.getElementById('nwClose').onclick=()=>modal.style.display='none';
  document.getElementById('nwBlock').onchange=renderWeekly;
  document.getElementById('nwWeek').onchange=renderWeekly;
@@ -5002,7 +5108,7 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
  }
  async function renderWeekly(){
   const renderToken=++weeklyRender;
-  const block=document.getElementById('nwBlock').value;fillWeeks(block);
+  const block=document.getElementById('nwBlock').value;if(!mxBlockCanOpen(block)){gallery.replaceChildren();return;}fillWeeks(block);
   const week=document.getElementById('nwWeek').value;
   const chosen=rows.filter(x=>x.block_code===block&&(!week||x.week_number===Number(week)));
   gallery.replaceChildren();
@@ -5021,6 +5127,7 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
    card.append(img,title);card.insertAdjacentHTML('beforeend',medixDownloadLink(url,filename));
    card.onclick=event=>{
     if(event.target.closest('a'))return;
+    if(!mxBlockCanOpen(block))return;window.mxWeeklyBlock=block;
     document.getElementById('nwLargeImage').src=url;
     document.getElementById('nwDownload').innerHTML=medixDownloadLink(url,filename);
     document.getElementById('nwLightbox').style.display='flex';
@@ -6031,6 +6138,7 @@ document.addEventListener('DOMContentLoaded', () => {
   clearTimeout(zoomTimer);touches.clear();navigation=null;activePen=null;mousePan=null;zoomChanged=false;layerCache=new WeakMap();
   dialog.close();
  }
+ window.mxClosePdfEditorForLock=()=>{if(dialog.open)requestClose(true);};
  $('mxClose').onclick=()=>requestClose();
  dialog.addEventListener('cancel',event=>{event.preventDefault();requestClose();});
  if(typeof supabaseClient!=='undefined') supabaseClient.auth.onAuthStateChange(event=>{
