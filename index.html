@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-<meta name="nova-build" content="20261216-02">
+<meta name="nova-build" content="20261216-03">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MEDIX - Academic Portal</title>
     <link rel="icon" type="image/jpeg" href="logo.jpg">
@@ -1670,6 +1670,18 @@ body{background:var(--bg-black)} .bg-animation{opacity:.15} header{padding:14px 
 .n2-home-carousel .home-credit{text-align:center;margin:9px 0 14px;color:var(--beige-light);font-size:.82rem}
 .n2-home-carousel .stats-bar{margin-top:12px}
 .n2-home-carousel .carousel-indicators{display:flex;justify-content:center;gap:8px;margin-top:12px}
+
+/* Student announcement card */
+.medix-announcement{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start;gap:15px;max-width:1200px;margin:18px auto;padding:20px 22px;border:1px solid rgba(217,185,108,.38);border-radius:18px;background:radial-gradient(ellipse at 100% 0%,rgba(217,185,108,.13),transparent 42%),linear-gradient(120deg,#1a1c20,#171715);color:#f5f0e6;box-shadow:0 14px 36px #0003;direction:rtl}
+.medix-announcement[hidden]{display:none!important}
+.medix-announcement-icon{width:46px;height:46px;display:grid;place-items:center;border:1px solid rgba(217,185,108,.32);border-radius:15px;background:rgba(217,185,108,.12);color:#e3c36f;font-size:19px}
+.medix-announcement-copy{min-width:0}
+.medix-announcement-label{display:block;margin-bottom:4px;color:#d9b96c;font:700 11px/1.5 var(--font-ui);letter-spacing:.6px}
+.medix-announcement-copy strong{display:block;color:#fff4d7;font:700 17px/1.55 var(--font-ui)}
+.medix-announcement-copy p{margin:5px 0 0;color:#d0cec8;font:400 14px/1.85 var(--font-ui);white-space:pre-wrap;overflow-wrap:anywhere}
+.n2-greeting{margin:18px 0 2px!important;color:#eee8dc!important;font:600 18px/1.55 var(--font-ui)!important}
+.n2-tagline{margin:0!important}
+@media(max-width:520px){.medix-announcement{grid-template-columns:40px minmax(0,1fr);gap:11px;margin:12px 10px;padding:15px}.medix-announcement-icon{width:40px;height:40px;border-radius:13px}.medix-announcement-copy strong{font-size:16px}.medix-announcement-copy p{font-size:13px}.n2-greeting{font-size:17px!important}}
 </style>
 <script>
         function triggerFormEntrance(formEl) {
@@ -1907,9 +1919,13 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
       <button type="button" class="n2-btn" onclick="location.href='admin.html'">العودة إلى لوحة الأدمن</button>
     </aside>
 
-    <section id="novaAnnouncementBanner" hidden role="status" aria-live="polite" style="margin:14px auto;max-width:1200px;padding:14px 18px;border:1px solid #b89442;border-radius:14px;background:linear-gradient(120deg,#211b0e,#17140e);color:#f5ebdf;box-shadow:0 8px 24px #0003">
-      <strong id="novaAnnouncementTitle" style="display:block;color:#e2bd65;margin-bottom:5px"></strong>
-      <p id="novaAnnouncementMessage" style="margin:0;line-height:1.8;white-space:pre-wrap"></p>
+    <section id="novaAnnouncementBanner" class="medix-announcement" hidden role="status" aria-live="polite">
+      <div class="medix-announcement-icon" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></div>
+      <div class="medix-announcement-copy">
+        <span class="medix-announcement-label">إعلان من MEDIX</span>
+        <strong id="novaAnnouncementTitle"></strong>
+        <p id="novaAnnouncementMessage"></p>
+      </div>
     </section>
 
     <div class="container">
@@ -1924,7 +1940,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
 
         <div class="loader" id="globalLoader"></div>
 
-        <div class="section-content active" id="homeSection"><div class="n2-hero"><div class="n2-hero-copy"><div class="n2-kicker">MEDIX / Medical learning</div><h1>Excellence starts here.</h1><p id="n2Welcome">Your knowledge. Your progress. Your future.</p><div class="n2-hero-actions"><button class="n2-btn n2-primary" onclick="showSection('core')">Explore academics &nbsp; →</button></div></div><svg class="n2-art" viewBox="0 0 330 260" fill="none" stroke="#d9b96c" aria-hidden="true"><circle cx="180" cy="130" r="118" opacity=".2"/><circle cx="180" cy="130" r="96" stroke-dasharray="2 8" opacity=".6"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(-35 180 130)" opacity=".4"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(35 180 130)" opacity=".4"/><path d="M180 198 C145 171 104 144 104 105 C104 65 153 56 180 91 C207 56 256 65 256 105 C256 144 215 171 180 198Z" stroke-width="2"/><path d="M39 130H135L149 108 165 151 181 89 197 170 211 130H310" stroke-width="2"/></svg></div>
+        <div class="section-content active" id="homeSection"><div class="n2-hero"><div class="n2-hero-copy"><div class="n2-kicker">MEDIX / Medical learning</div><h1>Excellence starts here.</h1><p class="n2-greeting" id="n2Welcome">Welcome, Student.</p><p class="n2-tagline">Your knowledge. Your future.</p><div class="n2-hero-actions"><button class="n2-btn n2-primary" onclick="showSection('core')">Explore academics &nbsp; →</button></div></div><svg class="n2-art" viewBox="0 0 330 260" fill="none" stroke="#d9b96c" aria-hidden="true"><circle cx="180" cy="130" r="118" opacity=".2"/><circle cx="180" cy="130" r="96" stroke-dasharray="2 8" opacity=".6"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(-35 180 130)" opacity=".4"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(35 180 130)" opacity=".4"/><path d="M180 198 C145 171 104 144 104 105 C104 65 153 56 180 91 C207 56 256 65 256 105 C256 144 215 171 180 198Z" stroke-width="2"/><path d="M39 130H135L149 108 165 151 181 89 197 170 211 130H310" stroke-width="2"/></svg></div>
 <div class="n2-home-carousel" aria-label="MEDIX announcements">
             <div class="carousel-container" id="mainCarousel">
                 <div class="carousel-slides" id="carouselSlides">
@@ -4630,7 +4646,7 @@ document.addEventListener('click', event => {
             loadPdfCompleted();
             loadFocusSettings();
             if (typeof startMedixFeatures === 'function') startMedixFeatures();
-            document.getElementById("userInfoDisplay").textContent = userName;
+            document.getElementById("userInfoDisplay").textContent = naAdmin ? "MINO" : userName;
             const overlay = document.getElementById("authOverlay");
             overlay.classList.add("hiding");
             setTimeout(() => {
@@ -4922,9 +4938,10 @@ document.addEventListener('click', event => {
             const original = window.showMainApp;
             if (typeof original === 'function') {
                 window.showMainApp = function(userName) {
-                    original(userName);
+                    const visibleName = naAdmin ? 'MINO' : userName;
+                    original(visibleName);
                     setTimeout(() => {
-                        window.novaToast(`أهلاً بك يا ${userName} 👋 — نورت MEDIX`, 'success', 3600);
+                        window.novaToast(`أهلاً بك يا ${visibleName} 👋 — نورت MEDIX`, 'success', 3600);
                     }, 700);
                 };
             }
@@ -4967,7 +4984,7 @@ function n2MarkDay(){const days=n2Get('days',[]),day=n2Day();if(!days.includes(d
 function n2Streak(){const days=new Set(n2Get('days',[]));let d=new Date(),n=0;if(!days.has(n2Day(d)))d.setDate(d.getDate()-1);while(days.has(n2Day(d))){n++;d.setDate(d.getDate()-1)}return n}
 function n2Files(){const out=[];for(const [subject,blocks] of Object.entries(subjectFiles))for(const [block,groups] of Object.entries(blocks)){if(!/^B[2-5]$/.test(block)||!mxBlockCanOpen(block))continue;for(const [type,items] of Object.entries(groups)){if(type==='Data'){for(const [subType,arr] of Object.entries(items||{}))if(Array.isArray(arr))for(const f of arr)out.push({...f,subject,block,type,subType})}else if(Array.isArray(items))for(const f of items)out.push({...f,subject,block,type,subType:''})}}return out.filter(f=>f.url&&f.name)}
 function n2Open(f){n2CloseSearch();if(!mxBlockCanOpen(f.block))return;if(f.subType==='Records'||f.fileType==='record')openNOVARecord(f.url,f.name,f.subject,f.block,f.type,f.subType);else if(isAudioUrl(f.url))openAudioPlayer(f.url,f.name,f.subject,f.block,f.type,f.subType);else openPDFViewer(f.url,f.name,f.subject,f.block,f.type,f.subType)}
-function n2Home(){renderHomeOverview();document.getElementById('n2Welcome').textContent='Welcome, '+(document.getElementById('userInfoDisplay').textContent||'Student')+'. Your knowledge. Your future.';}
+function n2Home(){renderHomeOverview();const name=naAdmin?'MINO':(document.getElementById('userInfoDisplay').textContent||'Student').trim();document.getElementById('n2Welcome').textContent='Welcome, '+name+'.';}
 function n2Search(q=''){if(document.getElementById('authOverlay').style.display!=='none')return;const d=document.getElementById('n2SearchDialog');d.classList.add('open');const i=document.getElementById('n2SearchInput');i.value=q;n2Results(q);i.focus()}
 function n2CloseSearch(){document.getElementById('n2SearchDialog').classList.remove('open')}
 function n2Results(q){const wrap=document.getElementById('n2SearchResults');wrap.replaceChildren();let files=n2Files().filter(f=>[f.name,f.subject,f.block,f.type,bSubtitles[Number(f.block.slice(1))]].join(' ').toLowerCase().includes(q.trim().toLowerCase())).slice(0,60);if(!q.trim()){for(const [name,section] of [['Home','home'],['Academic','core'],['Saved resources','saved']]){const b=document.createElement('button');b.className='n2-search-result';b.textContent=name;b.onclick=()=>{n2CloseSearch();showSection(section)};wrap.append(b)}return}for(const f of files){const b=document.createElement('button');b.className='n2-search-result';b.textContent=f.name+' — '+f.subject+' / '+f.block;b.onclick=()=>n2Open(f);wrap.append(b)}if(!files.length)wrap.textContent='لا توجد نتائج.'}
@@ -5326,19 +5343,27 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
   </div>
   <iframe id="novaOwnerConsoleFrame" title="MEDIX Owner Console" src="about:blank" style="display:block;width:100%;height:100%;min-height:0;border:0;background:#090909"></iframe>
 </section>
-<div id="novaAnnouncementEditor" hidden style="position:fixed;inset:0;z-index:5000;background:#000c;display:none;align-items:center;justify-content:center;padding:18px">
- <div style="width:min(560px,100%);background:#15130f;border:1px solid #6d5726;border-radius:18px;padding:22px;color:#f5ebdf;box-shadow:0 20px 60px #0009;direction:rtl">
-  <h2 style="margin:0 0 16px;color:#e2bd65">تعديل الإعلان العام</h2>
-  <label for="novaAnnouncementTitleInput" style="display:block;margin:10px 0 6px">عنوان الإعلان</label>
-  <input id="novaAnnouncementTitleInput" maxlength="120" placeholder="اكتب عنوان الإعلان" style="box-sizing:border-box;width:100%;padding:12px;border-radius:10px;border:1px solid #66552b;background:#0b0b0b;color:#fff;font:inherit">
-  <label for="novaAnnouncementMessageInput" style="display:block;margin:14px 0 6px">نص الإعلان</label>
-  <textarea id="novaAnnouncementMessageInput" rows="5" maxlength="2000" placeholder="اكتب نص الإعلان الذي سيظهر للطلاب" style="box-sizing:border-box;width:100%;padding:12px;border-radius:10px;border:1px solid #66552b;background:#0b0b0b;color:#fff;font:inherit;resize:vertical"></textarea>
-  <p id="novaAnnouncementEditorStatus" style="min-height:20px;color:#e2bd65;font-size:13px"></p>
-  <div style="display:flex;gap:10px;justify-content:flex-start;flex-wrap:wrap">
-   <button type="button" onclick="novaAnnouncementSave()" id="novaAnnouncementSaveButton" style="background:linear-gradient(135deg,#e7c967,#b58b2d);color:#17130b;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer">حفظ الإعلان</button>
-   <button type="button" onclick="novaAnnouncementEditorClose()" style="background:#211d14;color:#f5ebdf;border:1px solid #66552b;border-radius:10px;padding:11px 18px;cursor:pointer">إلغاء</button>
-  </div>
- </div>
+<div id="novaAnnouncementEditor" class="announcement-overlay" hidden>
+ <section class="announcement-dialog" role="dialog" aria-modal="true" aria-labelledby="novaAnnouncementDialogTitle">
+  <header class="announcement-dialog-head">
+   <div class="announcement-dialog-mark" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></div>
+   <div class="announcement-dialog-title"><small>MEDIX · تواصل المنصة</small><h2 id="novaAnnouncementDialogTitle">إعلان للطلاب</h2><p>اكتب عنوانًا واضحًا ورسالة مختصرة، ثم راجع المعاينة قبل الحفظ والنشر.</p></div>
+   <button class="announcement-close" type="button" onclick="novaAnnouncementEditorClose()" aria-label="إغلاق">×</button>
+  </header>
+  <label class="announcement-field" for="novaAnnouncementTitleInput">عنوان الإعلان
+   <input class="announcement-input" id="novaAnnouncementTitleInput" maxlength="120" placeholder="مثال: تحديث مهم في جدول المحاضرات" autocomplete="off">
+   <span class="announcement-count" id="novaAnnouncementTitleCount">0 / 120</span>
+  </label>
+  <label class="announcement-field" for="novaAnnouncementMessageInput">رسالة الإعلان
+   <textarea class="announcement-textarea" id="novaAnnouncementMessageInput" rows="5" maxlength="2000" placeholder="اكتب التفاصيل التي يحتاج الطلاب إلى معرفتها..."></textarea>
+   <span class="announcement-count" id="novaAnnouncementMessageCount">0 / 2000</span>
+  </label>
+  <div class="announcement-preview" aria-live="polite"><span class="announcement-preview-label">معاينة الطالب · MEDIX</span><strong id="novaAnnouncementPreviewTitle">عنوان الإعلان سيظهر هنا</strong><p id="novaAnnouncementPreviewMessage">نص الإعلان سيظهر هنا بعد كتابته.</p></div>
+  <div class="announcement-dialog-footer"><p id="novaAnnouncementEditorStatus" class="announcement-dialog-status" role="status">اكتب الإعلان ثم راجع المعاينة.</p><div class="announcement-dialog-actions">
+   <button type="button" onclick="novaAnnouncementSave()" id="novaAnnouncementSaveButton" class="btn primary"><i class="fa-solid fa-floppy-disk"></i> حفظ الإعلان</button>
+   <button type="button" onclick="novaAnnouncementEditorClose()" class="btn">إلغاء</button>
+  </div></div>
+ </section>
 </div>
 <section id="novaAccessGate" class="na-overlay na-gate" hidden><div class="na-card"><i class="fa-solid fa-shield-halved" style="font-size:3rem;color:var(--gold-primary)"></i><h2 class="na-title">MEDIX ACCESS</h2><h3 id="naGateTitle"></h3><p class="na-muted" id="naGateText"></p><div class="na-actions" style="justify-content:center"><button class="na-primary" onclick="showMainApp()">إعادة التحقق</button><button onclick="logout()">تسجيل الخروج</button></div></div></section><section id="novaAdminPanel" class="na-overlay" hidden><div class="na-card"><div class="na-actions" style="justify-content:space-between;margin:0"><div><span class="na-muted">MEDIX / ADMINISTRATION</span><h2 class="na-title">Access Management</h2></div><button onclick="novaAdminClose()">العودة للمنصة ×</button></div><div class="na-stats" id="naStats"></div><div class="na-actions"><input id="naSearch" placeholder="بحث بالبريد أو الاسم" oninput="novaAdminRender()"><select id="naFilter" onchange="novaAdminRender()"><option value="all">جميع الحسابات</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="blocked">Blocked</option></select><button onclick="novaAdminOpen()">تحديث</button></div><p id="naMessage" class="na-muted" role="status"></p><div id="naUsers"></div></div></section><script>
 let naActive=false,naAdmin=false,naUsers=[],naBusy=false;
@@ -5398,11 +5423,21 @@ async function novaAnnouncementAdminLoad(){
  }catch(e){status.textContent='تعذر تحميل الإعلان: '+e.message;toggle.textContent='إعادة المحاولة';}
 }
 async function novaAnnouncementOwnerCheck(){const {data,error}=await supabaseClient.rpc('nova_is_super_admin');if(error||data!==true)throw(error||new Error('صلاحية المالك مطلوبة'));const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;if(!sessionData.session)throw new Error('يجب تسجيل الدخول أولاً');return sessionData.session;}
+function novaAnnouncementPreviewSync(){
+ const title=document.getElementById('novaAnnouncementTitleInput'),message=document.getElementById('novaAnnouncementMessageInput');
+ if(!title||!message)return;
+ document.getElementById('novaAnnouncementPreviewTitle').textContent=title.value.trim()||'عنوان الإعلان سيظهر هنا';
+ document.getElementById('novaAnnouncementPreviewMessage').textContent=message.value.trim()||'نص الإعلان سيظهر هنا بعد كتابته.';
+ document.getElementById('novaAnnouncementTitleCount').textContent=title.value.length+' / 120';
+ document.getElementById('novaAnnouncementMessageCount').textContent=message.value.length+' / 2000';
+}
 async function novaAnnouncementEdit(){
  try{await novaAnnouncementOwnerCheck();
  document.getElementById('novaAnnouncementTitleInput').value=novaAnnouncementCurrent.title||'';
  document.getElementById('novaAnnouncementMessageInput').value=novaAnnouncementCurrent.message||'';
- document.getElementById('novaAnnouncementEditorStatus').textContent='اكتب العنوان والنص ثم اضغط حفظ الإعلان.';
+ document.getElementById('novaAnnouncementEditorStatus').textContent='راجع معاينة الطالب، ثم احفظ الإعلان وانشره عند الجاهزية.';
+ for(const id of ['novaAnnouncementTitleInput','novaAnnouncementMessageInput']){const field=document.getElementById(id);if(!field.dataset.previewBound){field.addEventListener('input',novaAnnouncementPreviewSync);field.dataset.previewBound='true';}}
+ novaAnnouncementPreviewSync();
  const editor=document.getElementById('novaAnnouncementEditor');editor.hidden=false;editor.style.display='flex';
  }catch(e){alert('تعذر فتح تعديل الإعلان: '+e.message);}
 }
