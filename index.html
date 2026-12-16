@@ -4584,7 +4584,7 @@ document.addEventListener('click', event => {
                     return showErr("البريد الإلكتروني أو كلمة السر غير صحيحة.");
                 }
                 const { data: profile } = await supabaseClient.from("profiles").select("full_name,email").eq("id", authData.user.id).maybeSingle();
-                const displayName = (profile && profile.full_name) ? profile.full_name : email;
+                const displayName = (profile && profile.full_name) ? profile.full_name : (authData.user.user_metadata?.full_name || email);
                 localStorage.setItem("nova_active_user", JSON.stringify({name: displayName, email, supabaseId: authData.user.id}));
                 setBtnLoading(btn, false);
                 setBtnSuccess(btn);
@@ -4651,11 +4651,16 @@ document.addEventListener('click', event => {
             renderDashTasks();
             if (typeof renderMedixWeeklyReport === 'function') renderMedixWeeklyReport();
         }
+        function medixStudentFirstName(fullName) {
+            const name=String(fullName||'').trim();
+            if(!name||name.includes('@'))return 'Student';
+            return name.split(/\s+/)[0];
+        }
         function novaEnterApprovedApp(userName) {
             loadPdfCompleted();
             loadFocusSettings();
             if (typeof startMedixFeatures === 'function') startMedixFeatures();
-            document.getElementById("userInfoDisplay").textContent = naAdmin ? "MINO" : (naEditorProfile?.display_name||userName);document.getElementById("novaEditorButton").hidden=!naEditorProfile;
+            document.getElementById("userInfoDisplay").textContent = naAdmin ? "MINO" : (naEditorProfile?.display_name||medixStudentFirstName(userName));document.getElementById("novaEditorButton").hidden=!naEditorProfile;
             const overlay = document.getElementById("authOverlay");
             overlay.classList.add("hiding");
             setTimeout(() => {
