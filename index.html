@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-<meta name="nova-build" content="20261216-01">
+<meta name="nova-build" content="20261216-02">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MEDIX - Academic Portal</title>
     <link rel="icon" type="image/jpeg" href="logo.jpg">
@@ -1902,6 +1902,11 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
 </div>
     </header>
 
+    <aside id="medixStudentPreviewBanner" hidden role="status" style="max-width:1200px;margin:12px auto;padding:11px 16px;border:1px solid var(--border-gold);border-radius:12px;background:var(--beige-card);color:var(--beige-main);display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <span><i class="fa-solid fa-eye" style="color:var(--gold-primary)"></i> معاينة الطالب · طريقة العرض للطلاب</span>
+      <button type="button" class="n2-btn" onclick="location.href='admin.html'">العودة إلى لوحة الأدمن</button>
+    </aside>
+
     <section id="novaAnnouncementBanner" hidden role="status" aria-live="polite" style="margin:14px auto;max-width:1200px;padding:14px 18px;border:1px solid #b89442;border-radius:14px;background:linear-gradient(120deg,#211b0e,#17140e);color:#f5ebdf;box-shadow:0 8px 24px #0003">
       <strong id="novaAnnouncementTitle" style="display:block;color:#e2bd65;margin-bottom:5px"></strong>
       <p id="novaAnnouncementMessage" style="margin:0;line-height:1.8;white-space:pre-wrap"></p>
@@ -2379,6 +2384,11 @@ async function downloadMedixFile(url, name) {
     if(!mxResourceCanOpen(url))return;
     const original = safeMedixFileUrl(url);
     if (!original || isTelegramPostUrl(original)) return;
+    if(typeof medixTrackSiteEvent==='function'){
+        const active=[pdfCurrentFile,medixCurrentAudioDownload].find(file=>file?.url===url);
+        const meta=active||getProgressMetadata(url);
+        medixTrackSiteEvent('file_download',meta.block||meta.block_code,meta.subject||meta.subject_name,name||meta.name||meta.resource_title);
+    }
     let source = medixDownloadSources.get(url) || medixDownloadSources.get(original) || '';
     // Saved Supabase links may have expired. Recover the object path from the URL.
     if (!source) {
@@ -5342,11 +5352,19 @@ async function novaForceLogin(message){
  clearInterval(window.sessionInterval);
  try{await supabaseClient.auth.signOut({scope:'local'});}catch(e){console.warn('Session cleanup',e);}
 }
-async function showMainApp(name){if(naBusy)return;naBusy=true;try{const {data:s,error:e}=await supabaseClient.auth.getSession();if(e)throw e;if(!s.session){await novaForceLogin('سجّل الدخول مرة أخرى.');return;}const {data:verified,error:verifyError}=await supabaseClient.auth.getUser();if(verifyError){if([401,403,404].includes(verifyError.status)||['user_not_found','session_not_found','bad_jwt','refresh_token_not_found'].includes(verifyError.code)){await novaForceLogin('الحساب أو الجلسة لم تعد صالحة. سجّل حسابًا جديدًا لطلب الموافقة.');return;}throw verifyError;}if(!verified?.user||verified.user.id!==s.session.user.id){await novaForceLogin('الجلسة غير صالحة.');return;}const {data:a,error}=await supabaseClient.rpc('nova_my_access');if(error)throw error;if(!a){await novaForceLogin('الحساب غير موجود في نظام الصلاحيات.');return;}if(a.status!=='approved'){const st=a?.status||'pending';novaGate(st==='blocked'?'الحساب موقوف':st==='rejected'?'تم رفض الطلب':'في انتظار الموافقة', 'يجب اعتماد حسابك من إدارة MEDIX قبل الدخول. يمكنك إعادة التحقق أو تسجيل الخروج.');return;}naAdmin=a.is_admin===true;document.getElementById('novaAdminButton').hidden=!naAdmin;document.getElementById('novaOwnerConsoleButton').hidden=true;supabaseClient.rpc('nova_is_super_admin').then(({data,error})=>{if(!error&&data===true)document.getElementById('novaOwnerConsoleButton').hidden=false;}).catch(error=>console.warn('Owner console check:',error));
+const MEDIX_STUDENT_PREVIEW=new URLSearchParams(location.search).get('student-preview')==='1';
+function medixTrackSiteEvent(eventType,blockCode='',subjectName='',resourceTitle=''){
+ if(!['page_view','file_open','file_download'].includes(eventType))return;
+ const sessionKey='medix-page-view:'+getUserKey();
+ if(MEDIX_STUDENT_PREVIEW)return;
+ if(eventType==='page_view'){try{if(sessionStorage.getItem(sessionKey))return;sessionStorage.setItem(sessionKey,'1');}catch(_){}}
+ supabaseClient.from('medix_site_events').insert({user_id:getUserKey(),event_type:eventType,block_code:/^B[2-5]$/.test(blockCode)?blockCode:null,subject_name:String(subjectName||'').slice(0,150),resource_title:String(resourceTitle||'').slice(0,200)}).then(({error})=>{if(error)console.debug('MEDIX site analytics unavailable:',error.message);}).catch(()=>{});
+}
+async function showMainApp(name){if(naBusy)return;naBusy=true;try{const {data:s,error:e}=await supabaseClient.auth.getSession();if(e)throw e;if(!s.session){await novaForceLogin('سجّل الدخول مرة أخرى.');return;}const {data:verified,error:verifyError}=await supabaseClient.auth.getUser();if(verifyError){if([401,403,404].includes(verifyError.status)||['user_not_found','session_not_found','bad_jwt','refresh_token_not_found'].includes(verifyError.code)){await novaForceLogin('الحساب أو الجلسة لم تعد صالحة. سجّل حسابًا جديدًا لطلب الموافقة.');return;}throw verifyError;}if(!verified?.user||verified.user.id!==s.session.user.id){await novaForceLogin('الجلسة غير صالحة.');return;}const {data:a,error}=await supabaseClient.rpc('nova_my_access');if(error)throw error;if(!a){const {data:editorProfile,error:editorError}=await supabaseClient.rpc('medix_my_editor_profile');if(!editorError&&editorProfile?.is_active){novaGate('حساب محرر','حسابك مخصص لإدارة محتوى MEDIX. افتح admin.html لتسجيل الدخول إلى مساحة المحررين.');return;}await novaForceLogin('الحساب غير موجود في نظام الصلاحيات.');return;}if(a.status!=='approved'){const st=a?.status||'pending';novaGate(st==='blocked'?'الحساب موقوف':st==='rejected'?'تم رفض الطلب':'في انتظار الموافقة', 'يجب اعتماد حسابك من إدارة MEDIX قبل الدخول. يمكنك إعادة التحقق أو تسجيل الخروج.');return;}naAdmin=a.is_admin===true&&!MEDIX_STUDENT_PREVIEW;document.getElementById('novaAdminButton').hidden=!naAdmin;document.getElementById('novaOwnerConsoleButton').hidden=true;document.getElementById('medixStudentPreviewBanner').hidden=!MEDIX_STUDENT_PREVIEW;document.getElementById('medixStudentPreviewBanner').style.display=MEDIX_STUDENT_PREVIEW?'flex':'none';if(!MEDIX_STUDENT_PREVIEW)supabaseClient.rpc('nova_is_super_admin').then(({data,error})=>{if(!error&&data===true)document.getElementById('novaOwnerConsoleButton').hidden=false;}).catch(error=>console.warn('Owner console check:',error));
 // Maintenance check: owners may enter; students see the maintenance screen.
 try{const {data:maintenance,error:maintenanceError}=await supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message').eq('id',1).single();if(maintenanceError)throw maintenanceError;if(maintenance?.maintenance_mode===true&&!(await supabaseClient.rpc('nova_is_super_admin')).data){novaGate('MEDIX تحت الصيانة',maintenance.maintenance_message||'المنصة تحت الصيانة مؤقتًا. يرجى المحاولة لاحقًا.');return;}}catch(maintenanceReadError){console.warn('MEDIX maintenance setting could not be read; access remains available:',maintenanceReadError.message);}
 novaAnnouncementLoadForStudent();
-document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');}document.getElementById('authOverlay').removeAttribute('aria-busy');loadNOVAAdminFiles().then(()=>{novaSubscribeContentRealtime();novaRefreshVisibleContent();syncStudentProgressFromCloud();}).catch(error=>console.warn('Content loaded after sign-in:',error));}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات MEDIX Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
+document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');if(!naActive){naActive=true;novaEnterApprovedApp(name||s.session.user.email||'Student');medixTrackSiteEvent('page_view');}document.getElementById('authOverlay').removeAttribute('aria-busy');loadNOVAAdminFiles().then(()=>{novaSubscribeContentRealtime();novaRefreshVisibleContent();syncStudentProgressFromCloud();}).catch(error=>console.warn('Content loaded after sign-in:',error));}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات MEDIX Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
 async function novaOwnerConsoleOpen(){
  const trigger=document.getElementById('novaOwnerConsoleButton');if(trigger.hidden)return;
  const panel=document.getElementById('novaOwnerConsole');const frame=document.getElementById('novaOwnerConsoleFrame');
@@ -6914,6 +6932,7 @@ function recordMedixRecent(file){
  const version=medixFileVersion(file);
  if(version){const seen=medixFeatureRead('seen_versions',{});seen[key]=version;medixFeatureWrite('seen_versions',seen);}
  medixLogActivity('open',{url:file.url});
+ if(typeof medixTrackSiteEvent==='function')medixTrackSiteEvent('file_open',file.block,file.subject,file.name);
 }
 function renderMedixRecent(){
  const host=document.getElementById('medixRecentFiles');if(!host)return;host.replaceChildren();
