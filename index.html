@@ -1927,6 +1927,10 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
         <p id="novaAnnouncementMessage"></p>
       </div>
     </section>
+    <section id="medixPushCard" hidden style="max-width:1200px;margin:12px auto;padding:13px 16px;border:1px solid var(--border-gold);border-radius:14px;background:var(--card-black);color:var(--beige-main);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <span id="medixPushStatus"><i class="fa-solid fa-bell" style="color:var(--gold-primary)"></i> فعّل إشعارات MEDIX ليصلك إعلان الأدمن على جهازك.</span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><button id="medixPushEnable" type="button" class="n2-btn" onclick="medixPushEnable()">تفعيل إشعارات الجهاز</button><button id="medixPushDisable" type="button" class="n2-btn" onclick="medixPushDisable()" hidden>إيقاف الإشعارات</button></span>
+    </section>
 
     <div class="container">
         <div class="nav-tabs">
@@ -5420,7 +5424,7 @@ async function novaAnnouncementAdminLoad(){
  if(!status||!toggle)return;status.textContent='الإعلان: جارٍ التحميل';
  try{const {data,error}=await supabaseClient.from('nova_global_announcements').select('is_published,title,message').eq('id',1).single();if(error)throw error;
  novaAnnouncementCurrent={is_published:data.is_published===true,title:data.title||'',message:data.message||''};
- status.textContent='الإعلان: '+(novaAnnouncementCurrent.is_published?'منشور':'مخفي');toggle.textContent=novaAnnouncementCurrent.is_published?'إخفاء الإعلان':'نشر الإعلان';toggle.style.borderColor=novaAnnouncementCurrent.is_published?'#477b54':'#66552b';
+ status.textContent='الإعلان: '+(novaAnnouncementCurrent.is_published?'منشور':'مخفي');toggle.textContent=novaAnnouncementCurrent.is_published?'إخفاء الإعلان':'نشر + إشعار الجهاز';toggle.style.borderColor=novaAnnouncementCurrent.is_published?'#477b54':'#66552b';
  }catch(e){status.textContent='تعذر تحميل الإعلان: '+e.message;toggle.textContent='إعادة المحاولة';}
 }
 async function novaAnnouncementOwnerCheck(){const {data,error}=await supabaseClient.rpc('nova_is_super_admin');if(error||data!==true)throw(error||new Error('صلاحية المالك مطلوبة'));const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;if(!sessionData.session)throw new Error('يجب تسجيل الدخول أولاً');return sessionData.session;}
@@ -5456,7 +5460,7 @@ async function novaAnnouncementTogglePublish(){
  const button=document.getElementById('novaAnnouncementToggle');if(button)button.disabled=true;
  try{const session=await novaAnnouncementOwnerCheck();if(!novaAnnouncementCurrent.title.trim()||!novaAnnouncementCurrent.message.trim())throw new Error('اكتب عنوان الإعلان ونصه أولاً من زر تعديل الإعلان');
  const next=!novaAnnouncementCurrent.is_published;const {error}=await supabaseClient.from('nova_global_announcements').update({is_published:next,updated_at:new Date().toISOString(),updated_by:session.user.id}).eq('id',1);if(error)throw error;
- await novaAnnouncementAdminLoad();alert(next?'تم نشر الإعلان للطلاب.':'تم إخفاء الإعلان.');
+ await novaAnnouncementAdminLoad();if(next){try{const {data,error}=await supabaseClient.functions.invoke('medix-push',{body:{title:novaAnnouncementCurrent.title,message:novaAnnouncementCurrent.message,url:'./index.html'}});if(error)throw error;alert('تم نشر الإعلان وإرسال الإشعار إلى '+(data?.sent||0)+' جهاز.');}catch(pushError){alert('تم نشر الإعلان، لكن تعذر إرسال إشعار الجهاز: '+pushError.message+' — تأكد من إعداد دالة medix-push.');}}else alert('تم إخفاء الإعلان.');
  }catch(e){alert('تعذر تغيير حالة الإعلان: '+e.message);}finally{if(button)button.disabled=false;}
 }
 async function novaAnnouncementLoadForStudent(){
@@ -5465,6 +5469,15 @@ async function novaAnnouncementLoadForStudent(){
  if(data?.is_published===true&&data.title&&data.message){document.getElementById('novaAnnouncementTitle').textContent=data.title;document.getElementById('novaAnnouncementMessage').textContent=data.message;banner.hidden=false;}else{banner.hidden=true;}
  }catch(e){banner.hidden=true;console.warn('MEDIX announcement unavailable:',e.message);}
 }
+
+const MEDIX_PUSH_PUBLIC_KEY='BK3SV6iDvXHUi8EyFhIcivB7jDbwBOyRYsWRjQleCOu97i82Y0Jr7JDthXH05RvDZxuR84hvsU5v96h404Bkuos';
+function medixPushBytes(value){const pad='='.repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+function medixPushSetState(enabled,text){const card=document.getElementById('medixPushCard');if(!card)return;card.hidden=false;card.style.display='flex';document.getElementById('medixPushStatus').textContent=text;document.getElementById('medixPushEnable').hidden=enabled;document.getElementById('medixPushDisable').hidden=!enabled;}
+async function medixPushInit(){const card=document.getElementById('medixPushCard');if(!card)return;try{const {data}=await supabaseClient.auth.getSession();if(!data?.session)return;if(!window.isSecureContext||!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){card.hidden=true;return;}const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await supabaseClient.from('medix_push_subscriptions').upsert({user_id:data.session.user.id,endpoint:sub.endpoint,subscription:sub.toJSON(),updated_at:new Date().toISOString()},{onConflict:'endpoint'});medixPushSetState(true,'إشعارات MEDIX مفعّلة على هذا الجهاز.');return;}if(Notification.permission==='denied'){medixPushSetState(false,'إشعارات MEDIX محظورة من إعدادات المتصفح. فعّلها من إعدادات الموقع.');document.getElementById('medixPushEnable').hidden=true;return;}medixPushSetState(false,'فعّل إشعارات MEDIX ليصلك إعلان الأدمن على جهازك.');}catch(error){console.warn('MEDIX push setup unavailable:',error);card.hidden=true;}}
+async function medixPushEnable(){const button=document.getElementById('medixPushEnable');button.disabled=true;try{if(Notification.permission!=='granted'){const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('لم تسمح بالإشعارات.');}const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();if(sessionError||!sessionData.session)throw sessionError||new Error('سجّل الدخول أولًا.');const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:medixPushBytes(MEDIX_PUSH_PUBLIC_KEY)});const {error}=await supabaseClient.from('medix_push_subscriptions').upsert({user_id:sessionData.session.user.id,endpoint:sub.endpoint,subscription:sub.toJSON(),updated_at:new Date().toISOString()},{onConflict:'endpoint'});if(error)throw error;medixPushSetState(true,'تم تفعيل إشعارات MEDIX على هذا الجهاز.');}catch(error){document.getElementById('medixPushStatus').textContent='تعذر التفعيل: '+error.message;}finally{button.disabled=false;}}
+async function medixPushDisable(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){const {error}=await supabaseClient.from('medix_push_subscriptions').delete().eq('endpoint',sub.endpoint);if(error)throw error;await sub.unsubscribe();}medixPushSetState(false,'تم إيقاف إشعارات MEDIX على هذا الجهاز.');document.getElementById('medixPushEnable').hidden=false;}catch(error){document.getElementById('medixPushStatus').textContent='تعذر إيقاف الإشعارات: '+error.message;}}
+document.addEventListener('DOMContentLoaded',()=>setTimeout(medixPushInit,1500));
+supabaseClient.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN')setTimeout(medixPushInit,300);if(event==='SIGNED_OUT'){const card=document.getElementById('medixPushCard');if(card)card.hidden=true;}});
 
 function novaAdminClose(){document.getElementById('novaAdminPanel').hidden=true;}
 async function novaAdminOpen(){if(!naAdmin)return;const panel=document.getElementById('novaAdminPanel');panel.hidden=false;const msg=document.getElementById('naMessage');msg.textContent='جارٍ التحميل...';const {data,error}=await supabaseClient.rpc('nova_admin_list');if(error){naUsers=[];novaAdminRender();msg.textContent='تعذر تحميل الحسابات: '+error.message;return;}naUsers=data||[];novaAdminRender();msg.textContent='';}
