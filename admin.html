@@ -191,6 +191,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 <div class="stat"><strong>مؤجل</strong><span>التحكم في ظهور البلوكات</span><small>سيتم تفعيله في المرحلة الأخيرة</small></div>
 </div>
 
+<div class="maincard" style="margin-top:16px"><div class="sectionhead"><div><h3>تعديل إعلان الطلاب</h3><p>عدّل الإعلان واحفظه، ثم انشره ليظهر على الموقع ويرسل إشعارًا للأجهزة المفعّلة.</p></div><span class="status pending" id="adminAnnouncementPublishState">جارٍ التحميل</span></div>
+<label class="announcement-field">عنوان الإعلان<input class="announcement-input" id="adminAnnouncementTitle" maxlength="120" placeholder="مثال: تحديث مهم في جدول الامتحانات"></label>
+<label class="announcement-field">نص الإعلان<textarea class="announcement-textarea" id="adminAnnouncementMessage" rows="4" maxlength="2000" placeholder="اكتب الرسالة التي ستظهر للطلاب"></textarea></label>
+<div class="announcement-preview"><span class="announcement-preview-label">معاينة الطالب</span><strong id="adminAnnouncementPreviewTitle">عنوان الإعلان سيظهر هنا</strong><p id="adminAnnouncementPreviewMessage">نص الإعلان سيظهر هنا بعد كتابته.</p></div>
+<div class="announcement-dialog-footer"><p class="announcement-dialog-status" id="adminAnnouncementMsg" role="status">احفظ التعديل، ثم انشر الإعلان عند الجاهزية.</p><div class="announcement-dialog-actions"><button class="btn" id="adminAnnouncementSave" type="button" onclick="saveAdminAnnouncement()"><i class="fa-solid fa-floppy-disk"></i> حفظ التعديل</button><button class="btn primary" id="adminAnnouncementToggle" type="button" onclick="toggleAdminAnnouncement()">نشر + إشعار الجهاز</button></div></div></div>
+
 <div class="maincard" style="margin-top:16px"><div class="sectionhead"><div><h3>طلبات التسجيل الجديدة</h3><p>اختر هل يحتاج الحساب الجديد موافقة الإدارة أم يُفعّل تلقائيًا.</p></div><strong id="registrationModeStatus">جارٍ التحميل</strong></div><div class="notice" id="registrationModeInfo">الإعداد يطبق على الحسابات الجديدة فقط؛ لن يغيّر حالات الحسابات الموجودة.</div><button class="btn primary" id="registrationModeToggle" type="button" style="margin-top:12px" disabled>تغيير وضع التسجيل</button><div class="msg" id="registrationModeMsg"></div></div>
 <div class="notice" id="platformSettingsMsg" style="margin-top:16px">يتم تحميل الحالة من Supabase.</div>
 <button class="btn" id="refreshPlatformSettings" type="button" style="margin-top:12px">تحديث الحالات</button>
@@ -249,7 +255,7 @@ async function loadPlatformSettings(){
   await verifyOwner();
   const [mRes,aRes]=await Promise.all([
    supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message,registration_approval_required').eq('id',1).single(),
-   supabaseClient.from('nova_global_announcements').select('is_published,title').eq('id',1).single()
+   supabaseClient.from('nova_global_announcements').select('is_published,title,message').eq('id',1).single()
   ]);
   if(mRes.error)throw new Error('وضع الصيانة: '+mRes.error.message);
   if(aRes.error)throw new Error('الإعلانات: '+aRes.error.message);
@@ -257,6 +263,8 @@ async function loadPlatformSettings(){
   $('maintenanceInfo').textContent=mRes.data.maintenance_message||'لا توجد رسالة صيانة';
   $('announcementStatus').textContent=aRes.data.is_published?'منشور':'مخفي';
   $('announcementInfo').textContent=aRes.data.title||'لا يوجد عنوان إعلان';
+  $('adminAnnouncementTitle').value=aRes.data.title||'';$('adminAnnouncementMessage').value=aRes.data.message||'';
+  $('adminAnnouncementPublishState').textContent=aRes.data.is_published?'منشور':'مخفي';$('adminAnnouncementToggle').textContent=aRes.data.is_published?'إخفاء الإعلان':'نشر + إشعار الجهاز';adminAnnouncementPreview();
   registrationApprovalRequired=mRes.data.registration_approval_required!==false;
   $('registrationModeStatus').textContent=registrationApprovalRequired?'موافقة مطلوبة':'تفعيل تلقائي';
   $('registrationModeStatus').style.color=registrationApprovalRequired?'#f3d779':'#64e2a6';
@@ -266,6 +274,10 @@ async function loadPlatformSettings(){
   msg.textContent='تم تحديث الحالات مباشرة من قاعدة البيانات.';
  }catch(e){$('maintenanceStatus').textContent='غير متاح';$('announcementStatus').textContent='غير متاح';$('registrationModeStatus').textContent='غير متاح';$('registrationModeToggle').disabled=true;if(msg)msg.textContent='تعذر تحميل الحالات: '+e.message;}
 }
+function adminAnnouncementPreview(){const title=$('adminAnnouncementTitle').value.trim(),message=$('adminAnnouncementMessage').value.trim();$('adminAnnouncementPreviewTitle').textContent=title||'عنوان الإعلان سيظهر هنا';$('adminAnnouncementPreviewMessage').textContent=message||'نص الإعلان سيظهر هنا بعد كتابته.';}
+$('adminAnnouncementTitle').addEventListener('input',adminAnnouncementPreview);$('adminAnnouncementMessage').addEventListener('input',adminAnnouncementPreview);
+async function saveAdminAnnouncement(){const button=$('adminAnnouncementSave'),msg=$('adminAnnouncementMsg'),title=$('adminAnnouncementTitle').value.trim(),announcement=$('adminAnnouncementMessage').value.trim();if(!title||!announcement){msg.textContent='اكتب عنوان الإعلان ونصه أولًا.';return;}button.disabled=true;msg.textContent='جارٍ حفظ الإعلان...';try{await verifyOwner();const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(!data.session)throw new Error('سجّل الدخول أولًا.');const {error:updateError}=await supabaseClient.from('nova_global_announcements').update({title,message:announcement,updated_at:new Date().toISOString(),updated_by:data.session.user.id}).eq('id',1);if(updateError)throw updateError;msg.textContent='تم حفظ الإعلان. اضغط «نشر + إشعار الجهاز» لإظهاره للطلاب.';await loadPlatformSettings();}catch(error){msg.textContent='تعذر حفظ الإعلان: '+error.message;}finally{button.disabled=false;}}
+async function toggleAdminAnnouncement(){const button=$('adminAnnouncementToggle'),msg=$('adminAnnouncementMsg');button.disabled=true;try{await verifyOwner();const title=$('adminAnnouncementTitle').value.trim(),announcement=$('adminAnnouncementMessage').value.trim();if(!title||!announcement)throw new Error('اكتب الإعلان واحفظه أولًا.');const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();if(sessionError||!sessionData.session)throw sessionError||new Error('سجّل الدخول أولًا.');const {data:current,error:readError}=await supabaseClient.from('nova_global_announcements').select('is_published').eq('id',1).single();if(readError)throw readError;const next=!current.is_published;const {error}=await supabaseClient.from('nova_global_announcements').update({title,message:announcement,is_published:next,updated_at:new Date().toISOString(),updated_by:sessionData.session.user.id}).eq('id',1);if(error)throw error;await loadPlatformSettings();if(next){msg.textContent='تم نشر الإعلان. جارٍ إرسال إشعار الأجهزة...';const {data,error:pushError}=await supabaseClient.functions.invoke('medix-push',{body:{title,message:announcement,url:'./index.html'}});if(pushError)throw new Error('نُشر الإعلان، لكن تعذر إرسال إشعار الجهاز: '+pushError.message);msg.textContent='تم نشر الإعلان وإرسال الإشعار إلى '+(data?.sent||0)+' جهاز.';}else msg.textContent='تم إخفاء الإعلان.';}catch(error){msg.textContent='تعذر تنفيذ العملية: '+error.message;}finally{button.disabled=false;}}
 async function toggleRegistrationApproval(){
  const button=$('registrationModeToggle');button.disabled=true;message('registrationModeMsg','جارٍ حفظ وضع التسجيل...');
  try{
