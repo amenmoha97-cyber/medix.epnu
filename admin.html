@@ -204,6 +204,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 <section id="editorPortal" class="hidden">
  <div class="editor-shell">
   <div class="editor-heading"><div><span class="pill">EDITOR WORKSPACE</span><h2>أهلاً <span id="editorWelcomeName"></span></h2><p>مساحة خاصة بمحتواك وملفات جميع البلوكات.</p><form id="editorPasswordForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><input class="field" id="editorNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="كلمة مرور جديدة" required><button class="btn" type="submit">تغيير كلمة المرور</button></form><div class="msg" id="editorPasswordMsg"></div></div><button class="btn" type="button" onclick="signOut()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button></div>
+  <div class="notice hidden" id="editorWorkspaceMsg" role="status"></div>
   <nav class="editor-nav"><button class="active" data-editor-view="overview">Overview</button><button data-editor-view="content">المحتوى والبلوكات</button><button data-editor-view="analytics">الإحصائيات</button></nav>
   <section class="editor-view active" id="editorViewOverview"><div class="stats"><div class="stat"><strong id="editorFilesTotal">—</strong><span>ملفات البلوكات</span></div><div class="stat"><strong id="editorFilesPublished">—</strong><span>ملفات ظاهرة للطلاب</span></div><div class="stat"><strong id="editorFilesAdded">—</strong><span>ملفات أضفتها</span></div><div class="stat"><strong id="editorChanges30">—</strong><span>تغييرات آخر ٣٠ يومًا</span></div></div><div class="maincard"><h3>كل البلوكات متاحة لك</h3><div id="editorBlockCards" class="coming"></div></div><div class="maincard"><h3>آخر التعديلات</h3><div id="editorRecent" class="editor-recent"></div></div></section>
   <section class="editor-view" id="editorViewContent"><div class="maincard"><div class="sectionhead"><div><h3>إدارة ملفات البلوكات</h3><p>أضف ملفًا أو عدّل بياناته وحالة ظهوره للطلاب.</p></div><select class="field" id="editorBlockFilter"></select></div>
@@ -301,7 +302,7 @@ async function showApp(){
       return true;
     }
     const {data:profile,error:profileError}=await supabaseClient.rpc('medix_my_editor_profile');
-    if(profileError||!profile?.is_active)throw profileError||ownerFailure||new Error('الحساب غير مسجل كمحرر نشط.');
+    if(profileError||!profile?.is_active)throw profileError||ownerFailure||new Error('الحساب غير مسجل كمحرر نشط.');if(!isEmbeddedOwnerConsole){location.replace(new URL('editor.html',document.baseURI).href);return true;}
     $('loginCard').classList.add('hidden');$('adminApp').classList.add('hidden');$('studentPreviewBtn').hidden=true;$('editorPortal').classList.remove('hidden');$('signOutBtn').hidden=true;
     $('ownerState').textContent='EDITOR ACCESS · '+profile.display_name;
     await loadEditorWorkspace(profile);
@@ -367,7 +368,7 @@ document.getElementById('editorCreateForm').addEventListener('submit',async even
  try{
   await verifyOwner();
   if(editorEditId){await medixEditorRequest({action:'update',user_id:editorEditId,name});message('editorsMsg','تم تحديث اسم المحرر.');}
-  else{const result=await medixEditorRequest({action:'create',name,email});createdCredential={email,password:result.initial_password};message('editorsMsg','الحساب جاهز لتسجيل الدخول من admin.html.');}
+  else{const result=await medixEditorRequest({action:'create',name,email});createdCredential={email,password:result.initial_password};message('editorsMsg','الحساب جاهز. المحرر يسجّل من صفحة الموقع العادية.');}
   resetEditorAccountForm();
   if(createdCredential){window.lastMedixEditorCredential=createdCredential;const notice=$('editorCredentialNotice');notice.classList.remove('hidden');notice.innerHTML='<strong>تم إنشاء الحساب. احفظ كلمة المرور المؤقتة وسلّمها للمحرر.</strong><div class="editor-credential"><span>البريد: <code>'+esc(createdCredential.email)+'</code></span><span>كلمة المرور: <code id="newEditorPassword">'+esc(createdCredential.password)+'</code></span><button type="button" class="btn" onclick="copyEditorCredentials()">نسخ بيانات الدخول</button></div>';}
   await loadEditors();
@@ -409,7 +410,7 @@ async function loadEditorWorkspace(profile){
   $(id).replaceChildren(...blocks.map(block=>{const option=document.createElement('option');option.value=block;option.textContent=MEDIX_BLOCK_NAMES[block];return option;}));
  }
  $('editorBlockCards').innerHTML=blocks.map(block=>'<div><i class="fa-solid fa-book-medical"></i><strong>'+esc(MEDIX_BLOCK_NAMES[block])+'</strong><small>متاح لك لإدارة ملفاته.</small></div>').join('');
- await loadEditorContent();await loadEditorDashboard();
+ await loadEditorContent();try{await loadEditorDashboard();$('editorWorkspaceMsg').classList.add('hidden');message('editorWorkspaceMsg','');}catch(error){message('editorWorkspaceMsg','تم فتح لوحة المحرر، لكن تعذر تحميل الإحصائيات: '+error.message);$('editorWorkspaceMsg').classList.remove('hidden');}
 }
 async function loadEditorDashboard(){
  const {data,error}=await supabaseClient.rpc('medix_editor_dashboard');if(error)throw error;
@@ -446,7 +447,7 @@ document.getElementById('editorFilesBody').addEventListener('click',async event=
   if(edit){$('editorContentId').value=row.id;$('editorContentTitle').value=row.title;$('editorContentSubject').value=row.subject_name;$('editorContentBlock').value=row.block_code;$('editorContentBlock').disabled=true;$('editorContentCategory').value=row.category;$('editorContentFile').value='';$('editorContentSave').textContent='حفظ التعديلات';$('editorContentCancel').classList.remove('hidden');$('editorContentForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
   if(toggle){const {error}=await supabaseClient.from('nova_content_files').update({is_visible:!row.is_visible,updated_at:new Date().toISOString()}).eq('id',row.id);if(error)throw error;}
   if(del){if(!confirm('حذف الملف '+row.title+'؟'))return;const {error}=await supabaseClient.from('nova_content_files').delete().eq('id',row.id);if(error)throw error;if(row.storage_path&&!row.storage_path.startsWith('r2:')&&!row.storage_path.startsWith('url:')){const {error:removeError}=await supabaseClient.storage.from('nova-academic-files').remove([row.storage_path]);if(removeError)console.warn('The file entry was deleted but its stored object could not be removed.',removeError);}}
-  await loadEditorContent();await loadEditorDashboard();
+  await loadEditorContent();try{await loadEditorDashboard();$('editorWorkspaceMsg').classList.add('hidden');message('editorWorkspaceMsg','');}catch(error){message('editorWorkspaceMsg','تم فتح لوحة المحرر، لكن تعذر تحميل الإحصائيات: '+error.message);$('editorWorkspaceMsg').classList.remove('hidden');}
  }catch(error){message('editorContentMsg','تعذر تنفيذ العملية: '+error.message);}
 });
 document.getElementById('editorContentForm').addEventListener('submit',async event=>{
