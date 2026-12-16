@@ -335,7 +335,8 @@ async function medixEditorRequest(body){
   let serverMessage=data?.error||'';
   if(!serverMessage&&error.context?.clone){try{const response=await error.context.clone().json();serverMessage=response?.error||response?.message||'';}catch(_){} }
   if(error.name==='FunctionsFetchError'||/failed to send a request/i.test(error.message||'')){
-   throw new Error('تعذر الوصول إلى Edge Function medix-editors. نفّذ supabase login ثم supabase functions deploy medix-editors --project-ref pyfdeyriireqzrlaiajw من مجلد المشروع. إذا كانت منشورة بالفعل، تحقق من الاتصال وإعداد CORS.');
+   console.error('MEDIX editor service is unavailable:',error);
+   throw new Error('خدمة إدارة المحررين غير متاحة حاليًا. يرجى المحاولة لاحقًا.');
   }
   throw new Error(serverMessage||error.message||'تعذر الاتصال بخدمة إدارة المحررين.');
  }
