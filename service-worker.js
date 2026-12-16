@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medix-app-shell-v5';
+const CACHE_NAME = 'medix-app-shell-v6';
 const APP_ROOT = new URL('./', self.registration.scope);
 const APP_SHELL = new URL('index.html', APP_ROOT).href;
 const APP_ROOT_PATH = APP_ROOT.pathname;
@@ -40,5 +40,32 @@ self.addEventListener('fetch', event => {
       if (cached) return cached;
       throw error;
     }
+  })());
+});
+
+self.addEventListener('push', event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (_) { payload = { message: event.data?.text() || '' }; }
+  const title = String(payload.title || 'MEDIX');
+  const options = {
+    body: String(payload.message || 'لديك إعلان جديد من MEDIX.'),
+    icon: new URL('icons/medix-icon-192.png', APP_ROOT).href,
+    badge: new URL('icons/medix-icon-192.png', APP_ROOT).href,
+    tag: String(payload.tag || 'medix-announcement'),
+    data: { url: payload.url || APP_SHELL },
+    renotify: true,
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || APP_SHELL, APP_ROOT).href;
+  event.waitUntil((async () => {
+    const clientsList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clientsList) {
+      if (new URL(client.url).origin === APP_ROOT.origin) { await client.navigate(target); return client.focus(); }
+    }
+    return self.clients.openWindow(target);
   })());
 });
