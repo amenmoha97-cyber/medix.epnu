@@ -26,7 +26,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 @media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static;display:grid;grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.shell{padding:12px}.top{padding:13px;align-items:flex-start}.brand h1{font-size:15px}.top-actions{flex-direction:column;align-items:flex-end}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.side{grid-template-columns:1fr 1fr}.welcome{padding:19px}.coming{grid-template-columns:1fr}}
 .content-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.file-name{max-width:240px;overflow-wrap:anywhere}.drag-handle{display:inline-block;cursor:grab;color:var(--gold2);font-size:18px;padding:3px 10px;user-select:none}.dragging{opacity:.4}.drag-over{outline:2px dashed var(--gold);outline-offset:-3px}@media(min-width:851px){.shell{max-width:none;width:100%;min-height:100vh;padding:clamp(14px,2vw,28px)}.layout{min-height:calc(100vh - 150px)}.content{min-width:0}}body{min-height:100vh}
-.editor-blocks{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px}.editor-blocks legend{color:var(--gold2);padding:0 6px}.editor-blocks label{display:flex;align-items:center;gap:7px}.editor-credential{display:grid;gap:8px;margin-top:12px;direction:ltr}.editor-credential code{display:block;padding:10px;background:#090909;border-radius:8px;overflow-wrap:anywhere;color:#f1d886}.editor-shell{max-width:1400px;margin:0 auto;padding:clamp(14px,3vw,28px)}.editor-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(115deg,#211b10,#141311);margin-bottom:18px}.editor-heading h2{margin:12px 0 4px}.editor-heading p{color:var(--muted);margin:0}.editor-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.editor-nav button{border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:#171614;color:var(--text)}.editor-nav button.active{background:#d4af3720;border-color:var(--gold);color:var(--gold2)}.editor-view{display:none}.editor-view.active{display:block}.editor-recent{display:grid;gap:8px}.editor-recent article{padding:12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.editor-empty{color:var(--muted);padding:12px}.editor-view .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.editor-view .formgrid label{display:grid;gap:6px;color:var(--muted);font-size:13px}
+.editor-credential{display:grid;gap:8px;margin-top:12px;direction:ltr}.editor-credential code{display:block;padding:10px;background:#090909;border-radius:8px;overflow-wrap:anywhere;color:#f1d886}.editor-shell{max-width:1400px;margin:0 auto;padding:clamp(14px,3vw,28px)}.editor-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(115deg,#211b10,#141311);margin-bottom:18px}.editor-heading h2{margin:12px 0 4px}.editor-heading p{color:var(--muted);margin:0}.editor-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.editor-nav button{border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:#171614;color:var(--text)}.editor-nav button.active{background:#d4af3720;border-color:var(--gold);color:var(--gold2)}.editor-view{display:none}.editor-view.active{display:block}.editor-recent{display:grid;gap:8px}.editor-recent article{padding:12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.editor-empty{color:var(--muted);padding:12px}.editor-view .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.editor-view .formgrid label{display:grid;gap:6px;color:var(--muted);font-size:13px}
 .announcement-overlay{position:fixed;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,5,7,.78);backdrop-filter:blur(9px)}
 .announcement-dialog{width:min(640px,100%);max-height:min(92dvh,900px);overflow:auto;border:1px solid #66552b;border-radius:24px;padding:clamp(18px,4vw,28px);color:var(--text);background:radial-gradient(ellipse at 100% 0%,#d4af3718,transparent 42%),linear-gradient(145deg,#191a1d,#101113);box-shadow:0 28px 90px #000b;direction:rtl}
 .announcement-dialog-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
@@ -90,19 +90,18 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 
         <section class="view" id="view-editors">
           <div class="maincard">
-            <div class="sectionhead"><div><h3>إضافة محرر للفريق</h3><p>أنشئ حساب دخول، واختار البلوكات التي يستطيع المحرر إدارتها.</p></div></div>
+            <div class="sectionhead"><div><h3>إضافة محرر للفريق</h3><p>أنشئ حساب دخول؛ كل محرر يستطيع إدارة ملفات جميع البلوكات.</p></div></div>
             <form id="editorCreateForm" class="formgrid">
               <label>اسم المحرر<input class="field" id="editorName" maxlength="100" required></label>
               <label>البريد الإلكتروني<input class="field" id="editorEmail" type="email" required></label>
-              <fieldset class="editor-blocks"><legend>البلوكات المسموح بها</legend><label><input type="checkbox" value="B2"> B2 — CVS</label><label><input type="checkbox" value="B3"> B3 — Endocrine &amp; Reproductive</label><label><input type="checkbox" value="B4"> B4 — Respiratory</label><label><input type="checkbox" value="B5"> B5 — Psychology &amp; Behavior Sciences</label></fieldset>
               <div><button class="btn primary" id="createEditorBtn" type="submit"><i class="fa-solid fa-user-plus"></i> إنشاء الحساب</button> <button class="btn" id="cancelEditorEdit" type="button" onclick="resetEditorAccountForm()" hidden>إلغاء التعديل</button></div>
             </form>
             <div class="notice hidden" id="editorCredentialNotice"></div>
             <div class="msg" id="editorsMsg"></div>
           </div>
           <div class="maincard">
-            <div class="sectionhead"><div><h3>المحررون الموجودون</h3><p>تعديل البلوكات، إيقاف الحساب، أو حذفه.</p></div><button class="btn" type="button" onclick="loadEditors()"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
-            <div class="tablewrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>البلوكات</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="editorsBody"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
+            <div class="sectionhead"><div><h3>المحررون الموجودون</h3><p>جميع المحررين لديهم صلاحية إدارة كل البلوكات. يمكنك تعديل الاسم أو إيقاف الحساب أو حذفه.</p></div><button class="btn" type="button" onclick="loadEditors()"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
+            <div class="tablewrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="editorsBody"><tr><td colspan="4">جارٍ التحميل...</td></tr></tbody></table></div>
           </div>
         </section>
 
@@ -204,9 +203,9 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 
 <section id="editorPortal" class="hidden">
  <div class="editor-shell">
-  <div class="editor-heading"><div><span class="pill">EDITOR WORKSPACE</span><h2>أهلاً <span id="editorWelcomeName"></span></h2><p>مساحة خاصة بمحتواك والبلوكات المسندة إليك.</p><form id="editorPasswordForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><input class="field" id="editorNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="كلمة مرور جديدة" required><button class="btn" type="submit">تغيير كلمة المرور</button></form><div class="msg" id="editorPasswordMsg"></div></div><button class="btn" type="button" onclick="signOut()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button></div>
+  <div class="editor-heading"><div><span class="pill">EDITOR WORKSPACE</span><h2>أهلاً <span id="editorWelcomeName"></span></h2><p>مساحة خاصة بمحتواك وملفات جميع البلوكات.</p><form id="editorPasswordForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><input class="field" id="editorNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="كلمة مرور جديدة" required><button class="btn" type="submit">تغيير كلمة المرور</button></form><div class="msg" id="editorPasswordMsg"></div></div><button class="btn" type="button" onclick="signOut()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button></div>
   <nav class="editor-nav"><button class="active" data-editor-view="overview">Overview</button><button data-editor-view="content">المحتوى والبلوكات</button><button data-editor-view="analytics">الإحصائيات</button></nav>
-  <section class="editor-view active" id="editorViewOverview"><div class="stats"><div class="stat"><strong id="editorFilesTotal">—</strong><span>ملفات البلوكات</span></div><div class="stat"><strong id="editorFilesPublished">—</strong><span>ملفات ظاهرة للطلاب</span></div><div class="stat"><strong id="editorFilesAdded">—</strong><span>ملفات أضفتها</span></div><div class="stat"><strong id="editorChanges30">—</strong><span>تغييرات آخر ٣٠ يومًا</span></div></div><div class="maincard"><h3>البلوكات المسندة إليك</h3><div id="editorBlockCards" class="coming"></div></div><div class="maincard"><h3>آخر التعديلات</h3><div id="editorRecent" class="editor-recent"></div></div></section>
+  <section class="editor-view active" id="editorViewOverview"><div class="stats"><div class="stat"><strong id="editorFilesTotal">—</strong><span>ملفات البلوكات</span></div><div class="stat"><strong id="editorFilesPublished">—</strong><span>ملفات ظاهرة للطلاب</span></div><div class="stat"><strong id="editorFilesAdded">—</strong><span>ملفات أضفتها</span></div><div class="stat"><strong id="editorChanges30">—</strong><span>تغييرات آخر ٣٠ يومًا</span></div></div><div class="maincard"><h3>كل البلوكات متاحة لك</h3><div id="editorBlockCards" class="coming"></div></div><div class="maincard"><h3>آخر التعديلات</h3><div id="editorRecent" class="editor-recent"></div></div></section>
   <section class="editor-view" id="editorViewContent"><div class="maincard"><div class="sectionhead"><div><h3>إدارة ملفات البلوكات</h3><p>أضف ملفًا أو عدّل بياناته وحالة ظهوره للطلاب.</p></div><select class="field" id="editorBlockFilter"></select></div>
    <form id="editorContentForm" class="formgrid"><input id="editorContentId" type="hidden"><label>عنوان الملف<input class="field" id="editorContentTitle" maxlength="200" required></label><label>المادة<input class="field" id="editorContentSubject" maxlength="150" required></label><label>البلوك<select class="field" id="editorContentBlock" required></select></label><label>نوع الملف<select class="field" id="editorContentCategory"><option>Lectures</option><option>Prelabs</option><option>Book</option><option>Records</option><option>From Doctor</option><option>Past Exams</option><option>Question Bank</option></select></label><label>ملف PDF أو صوت<input class="field" id="editorContentFile" type="file" accept="application/pdf,audio/mpeg,audio/mp4,.pdf,.mp3,.m4a"></label><div><button class="btn primary" id="editorContentSave" type="submit">حفظ الملف</button> <button class="btn hidden" id="editorContentCancel" type="button" onclick="resetEditorContentForm()">إلغاء التعديل</button></div></form><div class="msg" id="editorContentMsg"></div></div>
    <div class="maincard"><div class="tablewrap"><table><thead><tr><th>العنوان</th><th>المادة</th><th>البلوك</th><th>النوع</th><th>الظهور</th><th>الإجراءات</th></tr></thead><tbody id="editorFilesBody"><tr><td colspan="6">اختر بلوكًا لعرض ملفاته.</td></tr></tbody></table></div></div>
@@ -332,37 +331,42 @@ let editorRows=[],editorEditId=null,editorProfile=null,editorContentRows=[];
 const MEDIX_BLOCK_NAMES={B2:'B2 — CVS',B3:'B3 — Endocrine & Reproductive',B4:'B4 — Respiratory',B5:'B5 — Psychology & Behavior Sciences'};
 async function medixEditorRequest(body){
  const {data,error}=await supabaseClient.functions.invoke('medix-editors',{body});
- if(error)throw new Error(data?.error||error.message||'تعذر الاتصال بخدمة إدارة المحررين.');
+ if(error){
+  let serverMessage=data?.error||'';
+  if(!serverMessage&&error.context?.clone){try{const response=await error.context.clone().json();serverMessage=response?.error||response?.message||'';}catch(_){} }
+  if(error.name==='FunctionsFetchError'||/failed to send a request/i.test(error.message||'')){
+   throw new Error('تعذر الوصول إلى Edge Function medix-editors. نفّذ supabase login ثم supabase functions deploy medix-editors --project-ref pyfdeyriireqzrlaiajw من مجلد المشروع. إذا كانت منشورة بالفعل، تحقق من الاتصال وإعداد CORS.');
+  }
+  throw new Error(serverMessage||error.message||'تعذر الاتصال بخدمة إدارة المحررين.');
+ }
  if(data?.error)throw new Error(data.error);
  return data;
 }
-function chosenEditorBlocks(){return [...document.querySelectorAll('.editor-blocks input:checked')].map(x=>x.value);}
-function setEditorBlocks(blocks=[]){document.querySelectorAll('.editor-blocks input').forEach(x=>x.checked=blocks.includes(x.value));}
 function previewAsStudent(){window.open(new URL('./index.html?student-preview=1',location.href).href,'_blank','noopener');}
 async function loadEditors(){
  try{await verifyOwner();const result=await medixEditorRequest({action:'list'});editorRows=result.editors||[];$('activeEditors').textContent=editorRows.filter(x=>x.is_active).length;renderEditors();}
- catch(error){$('activeEditors').textContent='—';$('editorsBody').innerHTML='<tr><td colspan="5">تعذر تحميل قائمة المحررين. '+esc(error.message)+'</td></tr>';}
+ catch(error){$('activeEditors').textContent='—';$('editorsBody').innerHTML='<tr><td colspan="4">تعذر تحميل قائمة المحررين. '+esc(error.message)+'</td></tr>';}
 }
 function renderEditors(){
  const body=$('editorsBody');body.replaceChildren();
  for(const editor of editorRows){
   const row=document.createElement('tr');
-  row.innerHTML='<td>'+esc(editor.display_name)+'</td><td dir="ltr">'+esc(editor.email||'—')+'</td><td>'+(editor.assigned_blocks||[]).map(x=>esc(x)).join('، ')+'</td><td><span class="status '+(editor.is_active?'approved':'blocked')+'">'+(editor.is_active?'نشط':'موقوف')+'</span></td><td><div class="actions"><button class="btn" data-editor-edit="'+esc(editor.user_id)+'">تعديل</button><button class="btn" data-editor-active="'+esc(editor.user_id)+'">'+(editor.is_active?'إيقاف':'تفعيل')+'</button><button class="btn danger" data-editor-delete="'+esc(editor.user_id)+'">حذف</button></div></td>';
+  row.innerHTML='<td>'+esc(editor.display_name)+'</td><td dir="ltr">'+esc(editor.email||'—')+'</td><td><span class="status '+(editor.is_active?'approved':'blocked')+'">'+(editor.is_active?'نشط':'موقوف')+'</span></td><td><div class="actions"><button class="btn" data-editor-edit="'+esc(editor.user_id)+'">تعديل الاسم</button><button class="btn" data-editor-active="'+esc(editor.user_id)+'">'+(editor.is_active?'إيقاف':'تفعيل')+'</button><button class="btn danger" data-editor-delete="'+esc(editor.user_id)+'">حذف</button></div></td>';
   body.append(row);
  }
- if(!editorRows.length)body.innerHTML='<tr><td colspan="5">لا توجد حسابات محررين حتى الآن.</td></tr>';
+ if(!editorRows.length)body.innerHTML='<tr><td colspan="4">لا توجد حسابات محررين حتى الآن.</td></tr>';
 }
 function resetEditorAccountForm(){
- editorEditId=null;$('editorCreateForm').reset();$('editorName').disabled=false;$('editorEmail').disabled=false;$('editorEmail').closest('label').hidden=false;setEditorBlocks([]);
+ editorEditId=null;$('editorCreateForm').reset();$('editorName').disabled=false;$('editorEmail').disabled=false;$('editorEmail').closest('label').hidden=false;
  $('createEditorBtn').innerHTML='<i class="fa-solid fa-user-plus"></i> إنشاء الحساب';$('editorCredentialNotice').classList.add('hidden');$('cancelEditorEdit').hidden=true;
 }
 document.getElementById('editorCreateForm').addEventListener('submit',async event=>{
- event.preventDefault();const button=$('createEditorBtn'),name=$('editorName').value.trim(),email=$('editorEmail').value.trim(),blocks=chosenEditorBlocks();let createdCredential=null;
+ event.preventDefault();const button=$('createEditorBtn'),name=$('editorName').value.trim(),email=$('editorEmail').value.trim();let createdCredential=null;
  button.disabled=true;message('editorsMsg',editorEditId?'جارٍ حفظ التعديلات...':'جارٍ إنشاء حساب المحرر...');
  try{
-  await verifyOwner();if(!blocks.length)throw new Error('اختار بلوكًا واحدًا على الأقل.');
-  if(editorEditId){await medixEditorRequest({action:'update',user_id:editorEditId,name,blocks});message('editorsMsg','تم تحديث بيانات المحرر.');}
-  else{const result=await medixEditorRequest({action:'create',name,email,blocks});createdCredential={email,password:result.initial_password};message('editorsMsg','الحساب جاهز لتسجيل الدخول من admin.html.');}
+  await verifyOwner();
+  if(editorEditId){await medixEditorRequest({action:'update',user_id:editorEditId,name});message('editorsMsg','تم تحديث اسم المحرر.');}
+  else{const result=await medixEditorRequest({action:'create',name,email});createdCredential={email,password:result.initial_password};message('editorsMsg','الحساب جاهز لتسجيل الدخول من admin.html.');}
   resetEditorAccountForm();
   if(createdCredential){window.lastMedixEditorCredential=createdCredential;const notice=$('editorCredentialNotice');notice.classList.remove('hidden');notice.innerHTML='<strong>تم إنشاء الحساب. احفظ كلمة المرور المؤقتة وسلّمها للمحرر.</strong><div class="editor-credential"><span>البريد: <code>'+esc(createdCredential.email)+'</code></span><span>كلمة المرور: <code id="newEditorPassword">'+esc(createdCredential.password)+'</code></span><button type="button" class="btn" onclick="copyEditorCredentials()">نسخ بيانات الدخول</button></div>';}
   await loadEditors();
@@ -379,7 +383,7 @@ document.getElementById('editorsBody').addEventListener('click',async event=>{
  const userId=edit?.dataset.editorEdit||active?.dataset.editorActive||del?.dataset.editorDelete,row=editorRows.find(x=>x.user_id===userId);if(!row)return;
  try{
   await verifyOwner();
-  if(edit){editorEditId=row.user_id;$('editorName').value=row.display_name;$('editorName').disabled=false;$('editorEmail').value=row.email;$('editorEmail').disabled=true;$('editorEmail').closest('label').hidden=false;setEditorBlocks(row.assigned_blocks);$('createEditorBtn').textContent='حفظ التعديلات';$('cancelEditorEdit').hidden=false;$('editorCreateForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(edit){editorEditId=row.user_id;$('editorName').value=row.display_name;$('editorName').disabled=false;$('editorEmail').value=row.email;$('editorEmail').disabled=true;$('editorEmail').closest('label').hidden=false;$('createEditorBtn').textContent='حفظ التعديلات';$('cancelEditorEdit').hidden=false;$('editorCreateForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
   if(active){await medixEditorRequest({action:'set_active',user_id:row.user_id,is_active:!row.is_active});message('editorsMsg',row.is_active?'تم إيقاف حساب المحرر.':'تم تفعيل الحساب.');}
   if(del){if(!confirm('حذف حساب المحرر '+row.email+' نهائيًا؟'))return;await medixEditorRequest({action:'delete',user_id:row.user_id});message('editorsMsg','تم حذف حساب المحرر.');}
   await loadEditors();
@@ -399,12 +403,12 @@ document.getElementById('editorPasswordForm').addEventListener('submit',async ev
 });
 async function loadEditorWorkspace(profile){
  editorProfile=profile;$('editorWelcomeName').textContent=profile.display_name;
- const blocks=Array.isArray(profile.assigned_blocks)?profile.assigned_blocks.filter(x=>MEDIX_BLOCK_NAMES[x]):[];
+ const blocks=Object.keys(MEDIX_BLOCK_NAMES);editorProfile.assigned_blocks=blocks;
  for(const id of ['editorBlockFilter','editorContentBlock']){
   $(id).replaceChildren(...blocks.map(block=>{const option=document.createElement('option');option.value=block;option.textContent=MEDIX_BLOCK_NAMES[block];return option;}));
  }
- $('editorBlockCards').innerHTML=blocks.map(block=>'<div><i class="fa-solid fa-book-medical"></i><strong>'+esc(MEDIX_BLOCK_NAMES[block])+'</strong><small>مسموح لك بإدارة ملفات هذا البلوك.</small></div>').join('')||'<p class="editor-empty">لم يتم إسناد بلوكات لهذا الحساب.</p>';
- if(blocks.length)await loadEditorContent();await loadEditorDashboard();
+ $('editorBlockCards').innerHTML=blocks.map(block=>'<div><i class="fa-solid fa-book-medical"></i><strong>'+esc(MEDIX_BLOCK_NAMES[block])+'</strong><small>متاح لك لإدارة ملفاته.</small></div>').join('');
+ await loadEditorContent();await loadEditorDashboard();
 }
 async function loadEditorDashboard(){
  const {data,error}=await supabaseClient.rpc('medix_editor_dashboard');if(error)throw error;
