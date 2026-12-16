@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medix-app-shell-v6';
+const CACHE_NAME = 'medix-app-shell-v7';
 const APP_ROOT = new URL('./', self.registration.scope);
 const APP_SHELL = new URL('index.html', APP_ROOT).href;
 const APP_ROOT_PATH = APP_ROOT.pathname;
@@ -55,7 +55,11 @@ self.addEventListener('push', event => {
     data: { url: payload.url || APP_SHELL },
     renotify: true,
   };
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil((async () => {
+    await self.registration.showNotification(title, options);
+    const clientsList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    clientsList.forEach(client => client.postMessage({ type: 'MEDIX_NOTIFICATION_RECEIVED' }));
+  })());
 });
 
 self.addEventListener('notificationclick', event => {
@@ -69,4 +73,3 @@ self.addEventListener('notificationclick', event => {
     return self.clients.openWindow(target);
   })());
 });
- 
