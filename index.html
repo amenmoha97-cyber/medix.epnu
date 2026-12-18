@@ -2771,7 +2771,7 @@ document.addEventListener('click', event => {
             const files = collectBlockFiles(subjectName, blockKey);
             const map = getFileStatusMap();
             files.forEach(f => {
-                const s = map[f.url];
+                const s = window.medixStatusFromMap?.(map,f.url) || map[f.url];
                 if (s && s.memorized) base.memorized++;
                 if (s && s.reviewed) base.reviewed++;
             });
@@ -2788,7 +2788,7 @@ document.addEventListener('click', event => {
                 ['B2', 'B3', 'B4', 'B5'].forEach(b => {
                     collectBlockFiles(sub, b).forEach(f => {
                         totalFiles++;
-                        const s = map[f.url];
+                        const s = window.medixStatusFromMap?.(map,f.url) || map[f.url];
                         if (s && s.memorized) memorized++;
                         if (s && s.reviewed) reviewed++;
                     });
@@ -2848,13 +2848,13 @@ document.addEventListener('click', event => {
         function pdfToggleStatus(field) { if (!pdfCurrentFile) return; toggleFileStatus(pdfCurrentFile.url, field); }
         function updateAudioStatusButtons() {
             if (!audioEl || !audioEl.src) return;
-            const st = getFileStatus(audioEl.src);
+            const st = getFileStatus(medixCurrentAudioDownload?.url || audioEl.src);
             const mb = document.getElementById('audioMemBtn');
             const rb = document.getElementById('audioRevBtn');
             if (mb) { mb.classList.toggle('active', st.memorized); mb.querySelector('i').className = (st.memorized ? 'fa-solid' : 'fa-regular') + ' fa-square-check'; }
             if (rb) { rb.classList.toggle('active', st.reviewed); rb.querySelector('i').className = (st.reviewed ? 'fa-solid' : 'fa-regular') + ' fa-square-check'; }
         }
-        function audioToggleStatus(field) { if (!audioEl || !audioEl.src) return; toggleFileStatus(audioEl.src, field); }
+        function audioToggleStatus(field) { if (!audioEl || !audioEl.src) return; toggleFileStatus(medixCurrentAudioDownload?.url || audioEl.src, field); }
 
         function getAppointments() {
             try { const all = JSON.parse(localStorage.getItem('nova_appointments') || '{}'); return all[getUserKey()] || []; } catch (e) { return []; }
@@ -5424,6 +5424,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
             for(const row of valid){
                 const url=urls.get(row.storage_path),subject=String(row.subject_name).trim();
                 if(!url)continue;
+                window.medixRegisterProgressFile?.(row,url);
                 rememberMedixDownload(url,row.storage_path);mxRememberBlock(url,row.block_code);
                 if(['Records','Lecture Records','Prelab Records'].includes(row.category)&&!isTelegramPostUrl(url))window.novaRecordAudioUrls.add(url);
                 if(!subjectFiles[subject])subjectFiles[subject]={};
@@ -8348,5 +8349,133 @@ html[data-theme="light"] .medix-subject-cover{background:radial-gradient(ellipse
     }, true);
 })();
 </script>
+<script id="medix-progress-fix">
+(()=>{
+ const aliases=new Map(),metadata=new Map(),titles=new Map();
+ const originalMeta=getProgressMetadata;
+ let revision=0,flight=null,syncFlight=null;
+ const titleKey=m=>JSON.stringify([m?.subject_name||'',m?.block_code||'',m?.resource_title||''].map(x=>String(x).trim().toLowerCase()));
+ const readPending=()=>{try{return JSON.parse(localStorage.getItem('medix_progress_pending:'+getUserKey())||'{}');}catch{return {};}};
+ const writePending=p=>localStorage.setItem('medix_progress_pending:'+getUserKey(),JSON.stringify(p));
+ function key(url,meta){
+  const raw=String(url||'');if(raw.startsWith('medix:file:'))return raw;
+  if(aliases.has(raw))return aliases.get(raw);
+  let source=raw;try{source=medixResourceKey(raw);}catch{}
+  if(aliases.has(source))return aliases.get(source);
+  const byTitle=meta&&titles.get(titleKey(meta));return byTitle||raw;
+ }
+ window.medixProgressKey=key;
+ window.medixRegisterProgressFile=(row,url)=>{
+  if(!row?.id||!url)return;
+  const id='medix:file:'+row.id,m={subject_name:String(row.subject_name||'').trim(),block_code:row.block_code||'',resource_title:row.title||''};
+  metadata.set(id,m);aliases.set(url,id);if(row.storage_path)aliases.set(row.storage_path,id);
+  try{aliases.set(medixResourceKey(url),id);}catch{}
+  const t=titleKey(m);if(!titles.has(t))titles.set(t,id);else if(titles.get(t)!==id)titles.set(t,null);
+ };
+ window.getProgressMetadata=url=>metadata.get(key(url))||originalMeta(url);
+ window.medixStatusFromMap=(map,url)=>map[key(url)]||map[url]||{memorized:false,reviewed:false};
+ window.getFileStatus=url=>{
+  const s=window.medixStatusFromMap(getFileStatusMap(),url);
+  return {memorized:!!s.memorized,reviewed:!!s.reviewed};
+ };
+ function statusMessage(text){
+  let el=document.getElementById('medixProgressSyncState');
+  if(!el){const card=document.getElementById('dashStatMemorized')?.closest('.dash-stat-card');if(!card)return;el=document.createElement('small');el.id='medixProgressSyncState';el.setAttribute('role','status');card.append(el);}
+  el.textContent=text;el.hidden=!text;
+ }
+ function normalize(){
+  const old=getFileStatusMap(),next={};
+  const entries=Object.entries(old).sort(([a],[b])=>Number(a.startsWith('medix:file:'))-Number(b.startsWith('medix:file:')));
+  for(const [url,s] of entries)if(s&&typeof s==='object')next[key(url)]=s;
+  saveFileStatusMap(next);return next;
+ }
+ function queue(user,id,status,meta){
+  if(getUserKey()!==user||user==='guest')return;
+  const pending=readPending();pending[id]={status:{memorized:!!status.memorized,reviewed:!!status.reviewed},meta,token:Date.now()+':'+Math.random()};
+  writePending(pending);
+ }
+ async function flush(){
+  const user=getUserKey();if(user==='guest')return;
+  if(flight){await flight;if(getUserKey()===user&&Object.keys(readPending()).length)return flush();return;}
+  const job=(async()=>{
+   try{
+    const {data,error}=await supabaseClient.auth.getSession();if(error||data?.session?.user?.id!==user)throw Error('Session unavailable');
+    while(getUserKey()===user){
+     const pending=readPending(),entries=Object.entries(pending);if(!entries.length){statusMessage('');return;}
+     const batch=entries.slice(0,100);
+     const rows=batch.map(([id,p])=>({user_id:user,resource_url:id,subject_name:p.meta?.subject_name||'',block_code:p.meta?.block_code||'',resource_title:p.meta?.resource_title||id,memorized:!!p.status.memorized,reviewed:!!p.status.reviewed,updated_at:new Date().toISOString()}));
+     const result=await supabaseClient.from('nova_student_progress').upsert(rows,{onConflict:'user_id,resource_url'});
+     if(result.error)throw result.error;
+     if(getUserKey()!==user)return;
+     const latest=readPending();for(const [id,p] of batch)if(latest[id]?.token===p.token)delete latest[id];writePending(latest);
+    }
+   }catch(error){statusMessage('محفوظ على الجهاز، المزامنة معلّقة');console.warn('MEDIX progress sync:',error.message);}
+  })();
+  flight=job;try{await job;}finally{if(flight===job)flight=null;}
+ }
+ window.persistStudentProgress=(url,status)=>{
+  const user=getUserKey(),id=key(url);if(user==='guest'||!id)return;
+  queue(user,id,status,window.getProgressMetadata(id));statusMessage('جارٍ المزامنة…');void flush();
+ };
+ window.syncStudentProgressFromCloud=async()=>{
+  const user=getUserKey();if(user==='guest')return;
+  if(syncFlight)return syncFlight;
+  const job=(async()=>{
+   normalize();await flush();if(getUserKey()!==user)return;
+   const rev=revision;
+   try{
+    const {data:session,error:se}=await supabaseClient.auth.getSession();if(se||session?.session?.user?.id!==user)throw Error('Session unavailable');
+    const {data,error}=await supabaseClient.from('nova_student_progress').select('resource_url,subject_name,block_code,resource_title,memorized,reviewed,updated_at').eq('user_id',user);
+    if(error)throw error;if(getUserKey()!==user||revision!==rev)return;
+    const map=normalize(),winners=new Map(),pending=readPending();
+    for(const row of data||[]){
+     const id=key(row.resource_url,row),prev=winners.get(id);
+     if(!prev||String(row.updated_at||'')>String(prev.updated_at||'')||(row.updated_at===prev.updated_at&&row.resource_url===id))winners.set(id,row);
+    }
+    for(const [id,row] of winners){
+     if(pending[id])continue;
+     map[id]={memorized:!!row.memorized,reviewed:!!row.reviewed};
+     if(row.resource_url!==id&&id.startsWith('medix:file:'))queue(user,id,map[id],metadata.get(id)||row);
+    }
+    for(const [id,p] of Object.entries(readPending()))map[key(id)]=p.status;
+    saveFileStatusMap(map);updateDashboardStats();refreshBlockCards();updatePdfStatusButtons();updateAudioStatusButtons();
+    if(currentSubjectModal.subject&&document.getElementById('dynamicSubjectModal'))refreshSubjectModal();
+    if(typeof n2Home==='function')n2Home();await flush();
+   }catch(error){statusMessage('تعذر تحديث التقدم من السحابة حاليًا');console.warn('MEDIX progress:',error.message);}
+  })();
+  syncFlight=job;try{await job;}finally{if(syncFlight===job)syncFlight=null;}
+ };
+ window.toggleFileStatus=(url,field,event)=>{
+  if(event){event.preventDefault();event.stopPropagation();}
+  if(!['memorized','reviewed'].includes(field)||!url)return;
+  const map=getFileStatusMap(),id=key(url),old=window.medixStatusFromMap(map,url);
+  const cur={memorized:!!old.memorized,reviewed:!!old.reviewed};cur[field]=!cur[field];
+  map[id]=cur;if(id!==url)delete map[url];saveFileStatusMap(map);revision++;
+  window.persistStudentProgress(url,cur);
+  if(typeof medixLogActivity==='function')medixLogActivity(field,{url,active:cur[field]});
+  if(currentSubjectModal.subject&&document.getElementById('dynamicSubjectModal'))refreshSubjectModal();
+  updatePdfStatusButtons();updateAudioStatusButtons();refreshBlockCards();updateDashboardStats();
+ };
+ window.medixCorePdfStats=()=>{
+  const map=getFileStatusMap(),seen=new Set();let totalFiles=0,memorized=0,reviewed=0;
+  for(const subject of coreSubjects)for(const block of ['B2','B3','B4','B5']){
+   if(!mxBlockCanOpen(block))continue;
+   for(const f of collectBlockFiles(subject.name,block)){
+    if(f.__novaRecord)continue;
+    const source=medixDownloadSources.get(f.url)||'',candidates=[source,f.url,f.name].map(String);
+    if(!candidates.some(s=>/\.pdf(?:[?#]|$)/i.test(s)))continue;
+    const id=key(f.url);if(seen.has(id))continue;seen.add(id);totalFiles++;
+    const s=window.medixStatusFromMap(map,f.url);if(s.memorized)memorized++;if(s.reviewed)reviewed++;
+   }
+  }
+  return {totalFiles,memorized,reviewed,progress:totalFiles?Math.round((memorized+reviewed)/(totalFiles*2)*100):0};
+ };
+ window.computeOverallStats=window.medixCorePdfStats;
+ window.addEventListener('online',()=>{if(getUserKey()!=='guest')void window.syncStudentProgressFromCloud();});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&getUserKey()!=='guest')void window.syncStudentProgressFromCloud();});
+ setInterval(()=>{if(!document.hidden&&getUserKey()!=='guest'&&Object.keys(readPending()).length)void flush();},30000);
+})();
+</script>
+
 </body>
 </html>
