@@ -2804,7 +2804,27 @@ document.addEventListener('click', event => {
             const m = document.getElementById('dashStatMemorized');
             if (m) m.innerText = s.memorized + '/' + s.totalFiles;
         }
+        function computeSubjectProgress(subjectName) {
+            const map = getFileStatusMap();
+            const files = ['B2','B3','B4','B5'].filter(mxBlockCanOpen)
+                .flatMap(block => collectBlockFiles(subjectName, block));
+            const done = files.reduce((sum, file) => {
+                const status = window.medixStatusFromMap?.(map, file.url) || map[file.url];
+                return sum + Number(!!status?.memorized) + Number(!!status?.reviewed);
+            }, 0);
+            return files.length ? Math.round(done / (files.length * 2) * 100) : 0;
+        }
+        function refreshCoreSubjectProgress() {
+            document.querySelectorAll('#coreGrid [data-medix-subject]').forEach(card => {
+                const progress = computeSubjectProgress(card.dataset.medixSubject);
+                const label = card.querySelector('.medix-subject-meta b');
+                const bar = card.querySelector('.medix-subject-track > span');
+                if (label) label.textContent = progress + '%';
+                if (bar) bar.style.width = progress + '%';
+            });
+        }
         function refreshBlockCards() {
+            refreshCoreSubjectProgress();
             const container = document.getElementById('subjectBlocksContainer');
             if (!container || !currentSubject) return;
             const cards = container.querySelectorAll('.block-dash-card');
@@ -4102,12 +4122,9 @@ document.addEventListener('click', event => {
             const grid = document.getElementById('coreGrid');
             if (!grid) return;
             grid.replaceChildren();
-            const status = getFileStatusMap();
             const filtered = coreSubjects.filter(s => s.name.toLowerCase().includes(filter.toLowerCase()));
             filtered.forEach(sub => {
-                const files = ['B2','B3','B4','B5'].filter(mxBlockCanOpen).flatMap(n => collectBlockFiles(sub.name, n));
-                const done = files.reduce((sum, f) => sum + Number(!!status[f.url]?.memorized) + Number(!!status[f.url]?.reviewed), 0);
-                const progress = files.length ? Math.round(done / (files.length * 2) * 100) : 0;
+                const progress = computeSubjectProgress(sub.name);
                 const outer = document.createElement('div');
                 outer.className = 'nova-card-outer';
                 const card = document.createElement('a');
