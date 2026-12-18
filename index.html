@@ -2324,7 +2324,7 @@ html[data-theme="light"] .bd-action-btn.summary-action-btn{color:#6745a2}html[da
                     <button class="pdf-tool-btn" onclick="n2NoteToggle()" title="ملاحظات"><i class="fa-solid fa-pen"></i> Notes</button><button class="pdf-tool-btn" onclick="document.getElementById('pdfViewerModal').classList.toggle('n2-focus')" title="Focus"><i class="fa-solid fa-expand"></i></button><button class="pdf-tool-btn" onclick="closePDFViewer()" title="إغلاق"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
-            <div class="n2-note" id="n2NotePanel"><label for="n2LectureNote">ملاحظات المحاضرة</label><textarea id="n2LectureNote" placeholder="اكتب ملاحظاتك هنا..."></textarea><button class="n2-btn n2-primary" onclick="n2SaveNote()">حفظ الملاحظات</button></div><div class="pdf-frame-wrap"><div class="pdf-frame mx-reader" id="pdfFrame" aria-label="عارض الملف"></div></div>
+            <div class="n2-note" id="n2NotePanel"><label for="n2LectureNote">ملاحظات المحاضرة</label><textarea id="n2LectureNote" placeholder="اكتب ملاحظاتك هنا..."></textarea><button class="n2-btn n2-primary" onclick="n2SaveNote()">حفظ الملاحظات</button></div><form id="mxPdfFindForm" class="mx-study-tools" style="margin:4px 10px"><input id="mxPdfFindQuery" type="search" placeholder="ابحث داخل PDF" aria-label="ابحث داخل PDF"><button class="pdf-tool-btn" type="submit">بحث / التالي</button><span id="mxPdfFindStatus" role="status"></span></form><div class="pdf-frame-wrap"><div class="pdf-frame mx-reader" id="pdfFrame" aria-label="عارض الملف"></div></div>
         </div>
     </div>
 
@@ -2736,6 +2736,7 @@ document.addEventListener('click', event => {
             if (currentSubjectModal.subject && document.getElementById('dynamicSubjectModal')) refreshSubjectModal();
             updatePdfStatusButtons();
             updateAudioStatusButtons();
+            if(currentSubject)window.medixSubjectProgress?.(currentSubject);
             refreshBlockCards();
             updateDashboardStats();
         }
@@ -2763,6 +2764,7 @@ document.addEventListener('click', event => {
                 prelabs: count(d['Prelabs']),
                 books: count(d['Book']),
                 records: count(d['Records']) + count(data?.['Lecture Records']) + count(data?.['Prelab Records']),
+                summaries: count(data?.['Summary']), mindMaps: count(data?.['Mind Maps']),
                 pastExams: count(data?.['Past Exams']),
                 doctor: count(data?.['From Doctor']),
                 questionBank: count(data?.['Question Bank']),
@@ -2848,13 +2850,13 @@ document.addEventListener('click', event => {
         function pdfToggleStatus(field) { if (!pdfCurrentFile) return; toggleFileStatus(pdfCurrentFile.url, field); }
         function updateAudioStatusButtons() {
             if (!audioEl || !audioEl.src) return;
-            const st = getFileStatus(audioEl.src);
+            const st = getFileStatus(medixCurrentAudioDownload?.url || audioEl.src);
             const mb = document.getElementById('audioMemBtn');
             const rb = document.getElementById('audioRevBtn');
             if (mb) { mb.classList.toggle('active', st.memorized); mb.querySelector('i').className = (st.memorized ? 'fa-solid' : 'fa-regular') + ' fa-square-check'; }
             if (rb) { rb.classList.toggle('active', st.reviewed); rb.querySelector('i').className = (st.reviewed ? 'fa-solid' : 'fa-regular') + ' fa-square-check'; }
         }
-        function audioToggleStatus(field) { if (!audioEl || !audioEl.src) return; toggleFileStatus(audioEl.src, field); }
+        function audioToggleStatus(field) { if (!audioEl || !audioEl.src) return; toggleFileStatus(medixCurrentAudioDownload?.url || audioEl.src, field); }
 
         function getAppointments() {
             try { const all = JSON.parse(localStorage.getItem('nova_appointments') || '{}'); return all[getUserKey()] || []; } catch (e) { return []; }
@@ -3276,6 +3278,7 @@ document.addEventListener('click', event => {
                 target=mxOfflineAudioUrl=URL.createObjectURL(blob);
             }
             if(request!==mxAudioRequest||modal.style.display!=="flex")return;
+            window.medixAudioBegin?.(url);
             audioEl.src = target;
             audioEl.playbackRate = 1;
             audioEl.currentTime = 0;
@@ -3296,6 +3299,7 @@ document.addEventListener('click', event => {
             updateAudioStatusButtons();
         }
         function closeAudioPlayer() {
+            window.medixAudioEnd?.();
             ++mxAudioRequest;
             if (audioEl) { audioEl.pause(); audioEl.src = ''; }
             if(mxOfflineAudioUrl){URL.revokeObjectURL(mxOfflineAudioUrl);mxOfflineAudioUrl='';}
@@ -3362,10 +3366,11 @@ document.addEventListener('click', event => {
         }
         function setMedixPdfSource(url) { window.mxPdfReader.open(url||'',pdfCurrentFile?.name||''); }
         function isMedixImageUrl(url) { return /\.(png|jpe?g|webp)(?:[?#]|$)/i.test(String(url || '')); }
-        function medixMapColor(file) {
+        function medixMapColor(file,subject='') {
+            const override=window.medixMapColorOverride?.(file);if(override)return override;
             if (/^#[0-9a-f]{6}$/i.test(file?.__medixAccent || '')) return file.__medixAccent;
             const colors=['#a78bfa','#38bdf8','#34d399','#fb923c','#f472b6'];
-            return colors[Array.from(String(file?.name || '')).reduce((n,c)=>n+c.charCodeAt(0),0)%colors.length];
+            return colors[Array.from(String(subject || file?.name || '')).reduce((n,c)=>n+c.charCodeAt(0),0)%colors.length];
         }
         function openMedixImage(url,name,subject,block,type,subType) {
             if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;
@@ -3382,6 +3387,10 @@ document.addEventListener('click', event => {
             const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;bar.append(b);};
             button('−',()=>{zoom=Math.max(50,zoom-25);resize();});button('+',()=>{zoom=Math.min(400,zoom+25);resize();});
             button('100%',()=>{zoom=100;resize();});button('إغلاق',close);
+                        let pinch=0,pinchZoom=100;const distance=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+                        viewport.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch=distance(e.touches);pinchZoom=zoom;}},{passive:true});
+                        viewport.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinch){e.preventDefault();zoom=Math.max(50,Math.min(400,pinchZoom*distance(e.touches)/pinch));resize();}},{passive:false});
+                        viewport.addEventListener('touchend',()=>{pinch=0;},{passive:true});
             panel.append(bar,viewport);overlay.append(panel);document.body.append(overlay);
             overlay.addEventListener('click',e=>{if(e.target===overlay)close();});document.addEventListener('keydown',onKey);
             resize();
@@ -3467,6 +3476,7 @@ document.addEventListener('click', event => {
             updatePdfCompleteButton();
         }
         function closePDFViewer() {
+            const findForm=document.getElementById('mxPdfFindForm');findForm?.reset();const findStatus=document.getElementById('mxPdfFindStatus');if(findStatus)findStatus.textContent='';
             setMedixPdfSource('');
             document.getElementById('pdfViewerModal').style.display = 'none';
         }
@@ -4168,6 +4178,7 @@ document.addEventListener('click', event => {
             document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
             document.getElementById('subjectDetailSection').classList.add('active');
             document.getElementById('subjectDetailTitle').innerText = subjectName;
+            window.medixSubjectProgress?.(subjectName);
             const container = document.getElementById('subjectBlocksContainer');
             container.innerHTML = '';
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -4247,9 +4258,9 @@ document.addEventListener('click', event => {
                         <div class="bd-stat"><i class="fa-solid fa-user-md"></i><span class="bd-stat-value">${stats.doctor}</span><span class="bd-stat-label">Doctor</span></div>
                     </div>
                     <div class="bd-actions">
-                        <a href="#" class="bd-action-btn data-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Data'); return false;"><i class="fa-solid fa-database"></i> Data</a>
-                        <a href="#" class="bd-action-btn summary-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Summary'); return false;"><i class="fa-solid fa-layer-group"></i> Summary</a>
-                        <a href="#" class="bd-action-btn records-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Records'); return false;"><i class="fa-solid fa-headphones"></i> Records</a>
+                        <a href="#" class="bd-action-btn data-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Data'); return false;"><i class="fa-solid fa-database"></i> Data <span class="mx-count">${stats.lectures+stats.prelabs+stats.books}</span></a>
+                        <a href="#" class="bd-action-btn summary-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Summary'); return false;"><i class="fa-solid fa-layer-group"></i> Summary <span class="mx-count">${stats.summaries+stats.mindMaps}</span></a>
+                        <a href="#" class="bd-action-btn records-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Records'); return false;"><i class="fa-solid fa-headphones"></i> Records <span class="mx-count">${stats.records}</span></a>
                         <a href="#" class="bd-action-btn doctor-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','From Doctor'); return false;"><i class="fa-solid fa-user-md"></i> Doctor</a>
                         <a href="#" class="bd-action-btn exams-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Past Exams'); return false;"><i class="fa-solid fa-file-pen"></i> Past Exams</a>
                         <a href="#" class="bd-action-btn qb-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Question Bank'); return false;"><i class="fa-solid fa-clipboard-question"></i> Question Bank</a>
@@ -4290,9 +4301,10 @@ document.addEventListener('click', event => {
                     const saved = isSaved(file.url);
                     const st = getFileStatus(file.url);
                     itemsHTML += `
-                        <div class="file-item">
-                            <span class="file-name">${type === 'Mind Maps' ? '<span class="medix-map-dot" style="--map-color:' + medixMapColor(file) + '"></span>' : ''}<i class="${isTelegram ? '' : 'fa-solid '}${fileIcon}"></i> ${escapeHtml(file.name)} ${typeof medixFileBadge === 'function' ? medixFileBadge(file) : ''}</span>
+                        <div class="file-item" data-resource-id="${file.__novaAdminFileId||''}">
+                            <span class="file-name">${type === 'Mind Maps' ? '<span class="medix-map-dot" style="--map-color:' + medixMapColor(file,subject) + '"></span>' : ''}<i class="${isTelegram ? '' : 'fa-solid '}${fileIcon}"></i> ${escapeHtml(file.name)} ${file.__medixUpdatedAt ? '<small class="mx-count" title="آخر تحديث">' + new Date(file.__medixUpdatedAt).toLocaleDateString('ar-EG') + '</small>' : ''} ${typeof medixFileBadge === 'function' ? medixFileBadge(file) : ''}</span>
                             <span class="file-actions">
+                                ${type === 'Mind Maps' ? '<input type="color" class="mx-map-color" title="لون الخريطة الشخصي" value="' + medixMapColor(file,subject) + '" onchange="medixSetMapColor(decodeURIComponent(\'' + enc(file.url) + '\'),this.value);this.closest(\'.file-item\').querySelector(\'.medix-map-dot\').style.setProperty(\'--map-color\',this.value)">' : ''}
                                 <button class="status-btn memorized ${st.memorized ? 'active' : ''}" onclick="toggleFileStatus(decodeURIComponent('${enc(file.url)}'),'memorized',event)" title="ذاكرته؟">
                                     <i class="fa-${st.memorized ? 'solid' : 'regular'} fa-square-check"></i><span>ذاكرته</span>
                                 </button>
@@ -4308,6 +4320,8 @@ document.addEventListener('click', event => {
                                     ? `<a href="#" onclick="openAudioPlayer(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}')); return false;" title="تشغيل"><i class="fa-solid fa-play"></i> تشغيل</a>`
                                     : `<a href="#" onclick="openPDFViewer(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}'), event); return false;" title="فتح في MEDIX"><i class="fa-solid fa-book-open"></i> فتح</a>`
                                 }
+                                ${file.__medixHasTranscript ? '<button type="button" class="mx-related" onclick="medixShowTranscript(\'' + file.__novaAdminFileId + '\')">نص التسجيل</button>' : ''}
+                                ${file.__medixRelatedId ? '<button type="button" class="mx-related" onclick="medixOpenRelated(\'' + file.__medixRelatedId + '\')">المحاضرة المرتبطة</button>' : ''}
                                 ${isTelegram ? '' : medixDownloadLink(file.url,file.name)}
                             </span>
                         </div>`;
@@ -4354,6 +4368,7 @@ document.addEventListener('click', event => {
                 <div style="margin-top:1rem;">${contentHTML}</div>
             </div>`;
             document.body.appendChild(modal);
+            window.medixInstallModalTools?.(modal,type);
             modal.addEventListener('click', function(e) { if (e.target === this) this.remove(); });
             return false;
         }
@@ -4386,6 +4401,7 @@ document.addEventListener('click', event => {
             }
             const contentDiv = modal.querySelector('.modal-content > div:last-child');
             if (contentDiv) contentDiv.innerHTML = contentHTML;
+            modal.dispatchEvent(new Event('medix-content-refreshed'));
             if (scroller) scroller.scrollTop = _scrollTop;
         }
 
@@ -5388,7 +5404,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
         }
         async function mxFetchContent(){
             const [files,blocks,assets]=await Promise.all([
-                supabaseClient.from('nova_content_files').select('id, block_code, subject_name, category, title, storage_path, is_visible, sort_order, created_at, updated_at, accent_color').eq('is_visible',true).order('sort_order').order('created_at').order('id'),
+                supabaseClient.from('nova_content_files').select('id, block_code, subject_name, category, title, storage_path, is_visible, sort_order, created_at, updated_at, accent_color, publish_at, related_file_id, has_transcript').eq('is_visible',true).order('sort_order').order('created_at').order('id'),
                 supabaseClient.from('nova_content_blocks').select('block_code, is_visible, is_locked').eq('is_visible',true).order('block_code'),
                 supabaseClient.from('nova_site_assets').select('id, area_type, item_name, block_code, category, title, storage_path, is_visible, sort_order, created_at, updated_at').eq('is_visible',true).order('sort_order').order('created_at').order('id')
             ]);
@@ -5404,7 +5420,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
             if(signature===mxContentSignature)return false;
             const allowed=new Set(visible.filter(b=>!b.is_locked).map(b=>b.block_code));
             const categories=['Lectures','Prelabs','Book','Records','Summary','Mind Maps','Lecture Records','Prelab Records','From Doctor','Past Exams','Question Bank'];
-            const valid=rows.filter(r=>/^B[2-5]$/.test(r.block_code)&&allowed.has(r.block_code)&&categories.includes(r.category)&&String(r.subject_name||'').trim()&&r.storage_path);
+            const valid=rows.filter(r=>(!r.publish_at||new Date(r.publish_at).getTime()<=Date.now())&&/^B[2-5]$/.test(r.block_code)&&allowed.has(r.block_code)&&categories.includes(r.category)&&String(r.subject_name||'').trim()&&r.storage_path);
             const validExtra=extra.filter(r=>r.storage_path&&['extra_added','extra_unadded','portfolio'].includes(r.area_type)&&(r.area_type!=='portfolio'||allowed.has(r.block_code)));
             for(const row of [...valid,...validExtra]){
                 const old=mxPathVersions.get(row.storage_path);
@@ -5428,7 +5444,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 if(['Records','Lecture Records','Prelab Records'].includes(row.category)&&!isTelegramPostUrl(url))window.novaRecordAudioUrls.add(url);
                 if(!subjectFiles[subject])subjectFiles[subject]={};
                 if(!subjectFiles[subject][row.block_code])subjectFiles[subject][row.block_code]={'Data':{'Lectures':[],'Prelabs':[],'Book':[],'Records':[]},'From Doctor':[],'Past Exams':[],'Question Bank':[]};
-                const block=subjectFiles[subject][row.block_code],file={name:row.title,url,__novaAdminFile:true,__novaAdminFileId:row.id,__novaRecord:['Records','Lecture Records','Prelab Records'].includes(row.category),__medixAccent:row.accent_color,__medixUpdatedAt:row.updated_at,__medixCreatedAt:row.created_at};
+                const block=subjectFiles[subject][row.block_code],file={name:row.title,url,__novaAdminFile:true,__novaAdminFileId:row.id,__novaRecord:['Records','Lecture Records','Prelab Records'].includes(row.category),__medixAccent:row.accent_color,__medixRelatedId:row.related_file_id,__medixHasTranscript:row.has_transcript,__medixUpdatedAt:row.updated_at,__medixCreatedAt:row.created_at};
                 if(['Lectures','Prelabs','Book','Records'].includes(row.category)){
                     block.Data||={};block.Data[row.category]||=[];
                     if(row.category==='Book'&&block.Data.Book.length)continue;
@@ -6096,7 +6112,18 @@ document.addEventListener('DOMContentLoaded',loadStudentCard);
    message('تعذر عرض الملف داخل MEDIX. قد يكون الرابط خارجيًا أو يمنع المتصفح الوصول إليه. يمكنك فتحه أو تنزيله.',url,true);
   }
  }
- window.mxPdfReader={open,close:clear,setZoom(value){zoom=clamp(value,.35,4);fitPages();}};
+ let findQuery='',findPage=0,findCache=new Map(),findRun=0;
+ async function findText(query,next=false){
+  const q=String(query||'').trim().toLocaleLowerCase();if(!doc||!q)return 'أدخل كلمة للبحث.';
+  if(q!==findQuery){findQuery=q;findPage=0;}const run=++findRun,gen=generation,total=doc.numPages;
+  for(let step=1;step<=total;step++){const n=((findPage+step-1)%total)+1;
+   if(run!==findRun||gen!==generation)return '';
+   let text=findCache.get(n);if(text===undefined){const page=await doc.getPage(n),content=await page.getTextContent();text=content.items.map(x=>x.str||'').join(' ').toLocaleLowerCase();findCache.set(n,text);}
+   if(text.includes(q)){findPage=n;const p=pages[n-1];if(p&&host)host.scrollTop=p.el.offsetTop;return 'صفحة '+n+' من '+total;}
+  }return 'لم يُعثر على النص. الصور الممسوحة تحتاج OCR.';
+ }
+ const originalOpen=open;
+ window.mxPdfReader={open(...args){findQuery='';findPage=0;findCache.clear();findRun++;return originalOpen(...args);},close:clear,find:findText,setZoom(value){zoom=clamp(value,.35,4);fitPages();}};
 })();
 </script>
 
@@ -8348,5 +8375,125 @@ html[data-theme="light"] .medix-subject-cover{background:radial-gradient(ellipse
     }, true);
 })();
 </script>
+<style id="medix-study-style">
+.mx-study-tools,.mx-audio-extra{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding:12px;border:1px solid #a78bfa45;border-radius:14px;margin:10px 0;background:#8b5cf610}
+.mx-study-tools input,.mx-study-tools select,.mx-audio-extra input,.mx-audio-extra select,.mx-audio-extra button,.mx-related{border:1px solid #9985c766;background:var(--card-bg,#22232a);color:inherit;border-radius:9px;padding:8px 12px}
+.mx-study-tools input{flex:1;min-width:120px}.mx-audio-extra{justify-content:center}.mx-bookmark-list{width:100%;display:grid;gap:6px}.mx-bookmark-list>div{display:flex;gap:6px;align-items:center}.mx-bookmark-list>div button:first-child{flex:1;text-align:start}
+.block-card[hidden],.file-item[hidden]{display:none!important}.mx-map-color{width:25px;height:25px;padding:0;border:0;background:none;cursor:pointer}.mx-related{font-size:.8rem;cursor:pointer}.mx-subject-progress{margin:8px 0 18px;opacity:.9}.mx-subject-progress progress{width:min(340px,80%);accent-color:#d4af37}
+.mx-count{font-size:.75em;background:#ffffff16;border-radius:20px;padding:2px 7px;margin-inline-start:4px}
+</style>
+<script id="medix-study-student">
+(()=>{
+ const read=(k,f)=>{try{return JSON.parse(localStorage.getItem('medix_study:'+getUserKey()+':'+k))??f}catch{return f}};
+ const write=(k,v)=>{try{if(getUserKey()!=='guest')localStorage.setItem('medix_study:'+getUserKey()+':'+k,JSON.stringify(v))}catch{}};
+ const key=u=>medixResourceKey(u);
+ let current='',lastSave=0,sleep=0,ready=false;
+ const player=()=>document.getElementById('novaAudioPlayer');
+ const clock=t=>formatAudioTime(Number(t)||0);
+ window.medixAudioBegin=(url)=>{
+  current=key(url);lastSave=0;ready=false;renderMarks();
+ };
+ window.medixAudioEnd=()=>{
+  savePosition();current='';ready=false;clearTimeout(sleep);sleep=0;
+  const s=document.getElementById('mxSleep');if(s)s.value='0';
+  const n=document.getElementById('mxMarkNote');if(n)n.value='';
+ };
+ function savePosition(){
+  const a=player();if(!current||!ready||!a||!Number.isFinite(a.currentTime))return;
+  const all=read('positions',{});all[current]=a.ended?0:a.currentTime;write('positions',all);
+ }
+ function renderMarks(){
+  const list=document.getElementById('mxMarkList');if(!list)return;list.replaceChildren();
+  const marks=read('marks',{})[current]||[];
+  if(!marks.length){list.textContent='لا توجد علامات لهذا التسجيل بعد.';return;}
+  marks.forEach((m,i)=>{
+   const row=document.createElement('div'),jump=document.createElement('button'),del=document.createElement('button');
+   jump.textContent=clock(m.time)+' · '+(m.note||'علامة');jump.onclick=()=>{const a=player();if(a&&Number.isFinite(a.duration))a.currentTime=Math.min(m.time,a.duration);};
+   del.textContent='حذف';del.onclick=()=>{const all=read('marks',{});(all[current]||[]).splice(i,1);write('marks',all);renderMarks();};
+   row.append(jump,del);list.append(row);
+  });
+ }
+ function initAudio(){
+  const a=player(),host=document.querySelector('#audioPlayerModal .audio-speed-wrap');if(!a||!host)return;
+  for(const speed of [0.75,2.5,3]){
+   if(document.querySelector('.audio-speed-btn[data-speed="'+speed+'"]'))continue;
+   const b=document.createElement('button');b.className='audio-speed-btn';b.dataset.speed=speed;b.textContent=speed+'x';b.onclick=()=>audioSetSpeed(speed,b);host.append(b);
+  }
+  const box=document.createElement('div');box.className='mx-audio-extra';
+  box.innerHTML='<label>إيقاف تلقائي <select id="mxSleep"><option value="0">بدون</option><option value="5">٥ دقائق</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="60">ساعة</option></select></label><input id="mxMarkNote" maxlength="160" placeholder="ملاحظة عند هذه الدقيقة"><button id="mxAddMark" type="button">＋ علامة زمنية</button><div class="mx-bookmark-list" id="mxMarkList"></div>';
+  host.after(box);
+  box.querySelector('select').onchange=e=>{clearTimeout(sleep);const minutes=Number(e.target.value);if(minutes)sleep=setTimeout(()=>{a.pause();e.target.value='0';},minutes*60000);};
+  box.querySelector('#mxAddMark').onclick=()=>{
+   if(!current||!Number.isFinite(a.duration))return;
+   const all=read('marks',{}),note=box.querySelector('input');(all[current]||=[]).push({time:a.currentTime,note:note.value.trim()});all[current].sort((x,y)=>x.time-y.time);write('marks',all);note.value='';renderMarks();
+  };
+  a.addEventListener('loadedmetadata',()=>{if(!current)return;ready=true;const t=Number(read('positions',{})[current]||0);if(t>0&&t<a.duration-2)a.currentTime=t;});
+  a.addEventListener('timeupdate',()=>{if(Date.now()-lastSave>3000){savePosition();lastSave=Date.now();}});
+  a.addEventListener('pause',savePosition);a.addEventListener('ended',savePosition);
+ }
+ window.medixMapColorOverride=(file)=>read('colors',{})[key(file.url)]||'';
+ window.medixSetMapColor=(url,color)=>{if(!/^#[0-9a-f]{6}$/i.test(color))return;const all=read('colors',{});all[key(url)]=color;write('colors',all);};
+ window.medixShowTranscript=async id=>{
+  const old=document.getElementById('mxTranscriptView');old?.remove();
+  try{const {data,error}=await supabaseClient.from('nova_content_files').select('title,block_code,transcript_text,publish_at').eq('id',id).eq('is_visible',true).maybeSingle();
+   if(error||!data||!mxBlockCanOpen(data.block_code)||(data.publish_at&&new Date(data.publish_at)>new Date()))throw Error();
+   const overlay=document.createElement('div');overlay.id='mxTranscriptView';overlay.className='medix-image-viewer';
+   const panel=document.createElement('div');panel.className='medix-image-panel';const bar=document.createElement('div');bar.className='medix-image-bar';
+   const title=document.createElement('strong');title.textContent=data.title;const close=document.createElement('button');close.textContent='إغلاق';close.onclick=()=>overlay.remove();bar.append(title,close);
+   const text=document.createElement('div');text.className='medix-image-viewport';text.style.direction='rtl';text.style.whiteSpace='pre-wrap';text.textContent=data.transcript_text||'لا يوجد نص.';
+   panel.append(bar,text);overlay.append(panel);document.body.append(overlay);overlay.onclick=e=>{if(e.target===overlay)overlay.remove();};
+  }catch{alert('تعذر فتح نص التسجيل.');}
+ };
+ window.medixOpenRelated=id=>{
+  for(const [subject,blocks] of Object.entries(subjectFiles))for(const [block,groups] of Object.entries(blocks)){
+   const f=collectBlockFiles(subject,block).find(x=>x.__novaAdminFileId===id);
+   if(f&&mxBlockCanOpen(block)&&mxResourceCanOpen(f.url)){const sub=(groups.Data?.Prelabs||[]).some(x=>x.__novaAdminFileId===id)?'Prelabs':'Lectures';openPDFViewer(f.url,f.name,subject,block,'Data',sub);return;}
+  }
+  alert('المحاضرة المرتبطة غير متاحة حاليًا.');
+ };
+ window.medixInstallModalTools=(modal,type)=>{
+  const content=modal.querySelector('.modal-content > div:last-child');if(!content)return;
+  const bar=document.createElement('div');bar.className='mx-study-tools';
+  const input=document.createElement('input');input.placeholder='ابحث في أسماء الملفات';input.type='search';
+  const select=document.createElement('select');
+  const choices=type==='Data'?[['','كل الأنواع'],['lectures','Lectures'],['prelabs','Prelabs'],['book','Book']]:
+   type==='Records'?[['','كل الأنواع'],['lecture-records','Lectures Records'],['prelab-records','Prelabs Records']]:
+   type==='Summary'?[['','كل الأنواع'],['summary','Summaries'],['mindmaps','Mind Maps']]:[['','كل الأنواع']];
+  choices.forEach(([v,t])=>select.add(new Option(t,v)));
+  let timer=0,run=0;
+  const apply=()=>{
+   const q=input.value.trim().toLocaleLowerCase(),filter=select.value,request=++run;clearTimeout(timer);
+   const paint=(ids=new Set())=>{
+    content.querySelectorAll('.block-card').forEach(section=>{
+     const match=!filter||section.classList.contains('file-section-'+filter);let found=false;
+     section.querySelectorAll('.file-item').forEach(row=>{const name=row.querySelector('.file-name')?.textContent||'';const ok=!q||name.toLocaleLowerCase().includes(q)||ids.has(row.dataset.resourceId);row.hidden=!ok;if(ok)found=true;});
+     section.hidden=!match||(!!q&&!found);
+    });
+   };paint();
+   if(type==='Records'&&q.length>=3&&q.length<=150)timer=setTimeout(async()=>{
+    try{const {data,error}=await supabaseClient.rpc('medix_search_record_transcripts',{p_query:q});if(!error&&request===run)paint(new Set((data||[]).map(x=>x.file_id)));}catch{}
+   },350);
+  };
+  input.oninput=apply;select.onchange=apply;bar.append(input);if(choices.length>1)bar.append(select);
+  content.before(bar);modal.addEventListener('medix-content-refreshed',apply);
+ };
+ window.medixSubjectProgress=(subject)=>{
+  const title=document.getElementById('subjectDetailTitle');if(!title)return;
+  let el=document.getElementById('mxSubjectProgress');if(!el){el=document.createElement('div');el.id='mxSubjectProgress';el.className='mx-subject-progress';title.parentElement.after(el);}
+  const files=['B2','B3','B4','B5'].filter(mxBlockCanOpen).flatMap(b=>collectBlockFiles(subject,b));
+  const done=files.filter(f=>getFileStatus(f.url).memorized||getFileStatus(f.url).reviewed).length;
+  const pct=files.length?Math.round(done/files.length*100):0;el.replaceChildren();
+  const label=document.createElement('span');label.textContent='تقدم المادة '+pct+'% · '+done+'/'+files.length+' ملف ';
+  const progress=document.createElement('progress');progress.max=100;progress.value=pct;el.append(label,progress);
+ };
+ document.addEventListener('DOMContentLoaded',()=>{
+  initAudio();
+  const form=document.getElementById('mxPdfFindForm');form?.addEventListener('submit',async e=>{e.preventDefault();const out=document.getElementById('mxPdfFindStatus'),q=document.getElementById('mxPdfFindQuery').value;out.textContent='جارٍ البحث…';try{out.textContent=await window.mxPdfReader.find(q,true);}catch{out.textContent='تعذر البحث في هذا الملف.';}});
+  // Scheduled content becomes visible as the database policy permits it.
+  setInterval(()=>{if(!document.hidden&&typeof naActive!=='undefined'&&naActive)novaRefreshVisibleContent();},60000);
+ });
+})();
+</script>
+
 </body>
 </html>
