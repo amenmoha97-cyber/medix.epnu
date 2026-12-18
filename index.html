@@ -1783,6 +1783,18 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
 .subject-card .mx-lock-badge{margin-top:8px}
 .subject-card[hidden]{display:none!important}
 </style>
+<style id="medix-summary-records-style">
+.summary-action-btn,.file-section-summary{--file-accent:#b49aff}.records-action-btn,.file-section-lecture-records{--file-accent:#67c8ed}
+.bd-action-btn.summary-action-btn{color:#c4b5fd;border-color:#8066b5}.bd-action-btn.records-action-btn{color:#7dd3fc;border-color:#3d829c}
+.file-section-mindmaps{--file-accent:#f0a9d7}.file-section-prelab-records{--file-accent:#5ee0b1}
+.medix-map-dot{display:inline-block;width:12px;height:12px;margin-inline-end:8px;border-radius:50%;background:var(--map-color);box-shadow:0 0 10px var(--map-color)}
+.medix-image-viewer{position:fixed;inset:0;z-index:100000;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
+.medix-image-panel{width:min(1100px,100%);height:min(90vh,900px);display:flex;flex-direction:column;background:#17191e;color:#f5f2ea;border:1px solid #65552e;border-radius:18px;overflow:hidden}
+.medix-image-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;background:#24211a}.medix-image-bar strong{flex:1;min-width:100px}
+.medix-image-bar button{border:1px solid #74613a;color:#f6df9b;background:#28231a;border-radius:9px;padding:8px 14px;cursor:pointer}
+.medix-image-viewport{flex:1;overflow:auto;direction:ltr;overscroll-behavior:contain;padding:12px}.medix-image-viewport img{display:block;height:auto;margin:auto}
+html[data-theme="light"] .bd-action-btn.summary-action-btn{color:#6745a2}html[data-theme="light"] .bd-action-btn.records-action-btn{color:#086787}
+</style>
 </head>
 <body class="nova-locked">
 
@@ -2654,7 +2666,7 @@ document.addEventListener('click', event => {
         function getProgressMetadata(url) {
             for (const [subject, blocks] of Object.entries(subjectFiles || {})) {
                 for (const [blockCode, block] of Object.entries(blocks || {})) {
-                    const groups = [block?.Data?.Lectures, block?.Data?.Prelabs, block?.Data?.Book, block?.Data?.Records, block?.['From Doctor'], block?.['Past Exams'], block?.['Question Bank']];
+                    const groups = [block?.Data?.Lectures, block?.Data?.Prelabs, block?.Data?.Book, block?.Data?.Records, block?.['Summary'], block?.['Mind Maps'], block?.['Lecture Records'], block?.['Prelab Records'], block?.['From Doctor'], block?.['Past Exams'], block?.['Question Bank']];
                     for (const files of groups) {
                         const file = (files || []).find(item => item?.url === url);
                         if (file) return { subject_name: subject, block_code: blockCode, resource_title: file.name || file.title || url };
@@ -2738,7 +2750,7 @@ document.addEventListener('click', event => {
                 });
             };
             ['Lectures', 'Prelabs', 'Book', 'Records'].forEach(k => addFiles(d[k]));
-            ['From Doctor', 'Past Exams', 'Question Bank'].forEach(k => addFiles(data[k]));
+            ['Summary', 'Mind Maps', 'Lecture Records', 'Prelab Records', 'From Doctor', 'Past Exams', 'Question Bank'].forEach(k => addFiles(data[k]));
             return out;
         }
         function computeBlockStats(subjectName, blockNum) {
@@ -2750,7 +2762,7 @@ document.addEventListener('click', event => {
                 lectures: count(d['Lectures']),
                 prelabs: count(d['Prelabs']),
                 books: count(d['Book']),
-                records: count(d['Records']),
+                records: count(d['Records']) + count(data?.['Lecture Records']) + count(data?.['Prelab Records']),
                 pastExams: count(data?.['Past Exams']),
                 doctor: count(data?.['From Doctor']),
                 questionBank: count(data?.['Question Bank']),
@@ -3173,7 +3185,7 @@ document.addEventListener('click', event => {
             const list = getSavedResources();
             const idx = list.findIndex(r => sameMedixResource(r.url,url));
             if (idx >= 0) list.splice(idx, 1);
-            else list.unshift({ url, name, subject, block, type, subType: subType || '', areaType: areaType || '', fileType: subType === 'Records' ? 'record' : isAudioUrl(url) ? 'audio' : 'pdf', storagePath: medixDownloadSources.get(url) || '', savedAt: Date.now() });
+            else list.unshift({ url, name, subject, block, type, subType: subType || '', areaType: areaType || '', fileType: subType === 'Records' || ['Lecture Records','Prelab Records'].includes(type) ? 'record' : isAudioUrl(url) ? 'audio' : isMedixImageUrl(url) ? 'image' : 'pdf', storagePath: medixDownloadSources.get(url) || '', savedAt: Date.now() });
             saveResourcesList(list);
             if (currentSubjectModal.subject && document.getElementById('dynamicSubjectModal')) refreshSubjectModal();
             renderSavedSection();
@@ -3335,7 +3347,8 @@ document.addEventListener('click', event => {
         function getFilesForContext(subject, block, type, subType) {
             let files = [];
             try {
-                if (type === 'Data') {
+                if (type === 'Lecture Records') files = [...(subjectFiles[subject]?.[block]?.[type] || []), ...(subjectFiles[subject]?.[block]?.Data?.Records || [])];
+                else if (type === 'Data') {
                     if (subType) files = subjectFiles[subject]?.[block]?.['Data']?.[subType] || [];
                     else {
                         const d = subjectFiles[subject]?.[block]?.['Data'] || {};
@@ -3348,13 +3361,42 @@ document.addEventListener('click', event => {
             return files.filter(f => !isAudioUrl(f.url));
         }
         function setMedixPdfSource(url) { window.mxPdfReader.open(url||'',pdfCurrentFile?.name||''); }
+        function isMedixImageUrl(url) { return /\.(png|jpe?g|webp)(?:[?#]|$)/i.test(String(url || '')); }
+        function medixMapColor(file) {
+            if (/^#[0-9a-f]{6}$/i.test(file?.__medixAccent || '')) return file.__medixAccent;
+            const colors=['#a78bfa','#38bdf8','#34d399','#fb923c','#f472b6'];
+            return colors[Array.from(String(file?.name || '')).reduce((n,c)=>n+c.charCodeAt(0),0)%colors.length];
+        }
+        function openMedixImage(url,name,subject,block,type,subType) {
+            if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;
+            document.getElementById('medixImageViewer')?.remove();
+            const overlay=document.createElement('div');overlay.id='medixImageViewer';overlay.className='medix-image-viewer';
+            const panel=document.createElement('div');panel.className='medix-image-panel';
+            const bar=document.createElement('div');bar.className='medix-image-bar';
+            const title=document.createElement('strong');title.textContent=name;bar.append(title);
+            const viewport=document.createElement('div');viewport.className='medix-image-viewport';
+            const img=document.createElement('img');img.alt=name;viewport.append(img);
+            let zoom=100;const resize=()=>{img.style.width=zoom+'%';img.style.maxWidth='none';};
+            const close=()=>{overlay.remove();document.removeEventListener('keydown',onKey);};
+            const onKey=e=>{if(e.key==='Escape')close();};
+            const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;bar.append(b);};
+            button('−',()=>{zoom=Math.max(50,zoom-25);resize();});button('+',()=>{zoom=Math.min(400,zoom+25);resize();});
+            button('100%',()=>{zoom=100;resize();});button('إغلاق',close);
+            panel.append(bar,viewport);overlay.append(panel);document.body.append(overlay);
+            overlay.addEventListener('click',e=>{if(e.target===overlay)close();});document.addEventListener('keydown',onKey);
+            resize();
+            Promise.resolve(window.mxFreshFileUrl ? window.mxFreshFileUrl(url) : url).then(src=>{if(overlay.isConnected)img.src=src;}).catch(()=>{if(overlay.isConnected)title.textContent='تعذر تحميل الصورة. أغلقها وحاول مجددًا.';});
+            if(typeof setLastOpened==='function')setLastOpened({url,name,subject,block,type,subType,fileType:'image'});
+        }
         function openPDFViewer(url, name, subject, block, type, subType, event) {
             if (event) { event.preventDefault(); event.stopPropagation(); }
+            if (isMedixImageUrl(url)) return openMedixImage(url,name,subject,block,type,subType);
             const list = getFilesForContext(subject, block, type, subType);
             openPDFViewerWithList(url, name, subject, block, type, subType, list);
         }
         function openPDFViewerWithList(url, name, subject, block, type, subType, list) {
             if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;
+            if(isMedixImageUrl(url))return openMedixImage(url,name,subject,block,type,subType);
             pdfCurrentList = list && list.length ? list : [{ name, url }];
             pdfCurrentIndex = pdfCurrentList.findIndex(f => f.url === url);
             if (pdfCurrentIndex < 0) { pdfCurrentList = [{ name, url }]; pdfCurrentIndex = 0; }
@@ -4206,6 +4248,8 @@ document.addEventListener('click', event => {
                     </div>
                     <div class="bd-actions">
                         <a href="#" class="bd-action-btn data-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Data'); return false;"><i class="fa-solid fa-database"></i> Data</a>
+                        <a href="#" class="bd-action-btn summary-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Summary'); return false;"><i class="fa-solid fa-layer-group"></i> Summary</a>
+                        <a href="#" class="bd-action-btn records-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Records'); return false;"><i class="fa-solid fa-headphones"></i> Records</a>
                         <a href="#" class="bd-action-btn doctor-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','From Doctor'); return false;"><i class="fa-solid fa-user-md"></i> Doctor</a>
                         <a href="#" class="bd-action-btn exams-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Past Exams'); return false;"><i class="fa-solid fa-file-pen"></i> Past Exams</a>
                         <a href="#" class="bd-action-btn qb-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Question Bank'); return false;"><i class="fa-solid fa-clipboard-question"></i> Question Bank</a>
@@ -4229,6 +4273,7 @@ document.addEventListener('click', event => {
             let files = [];
             try {
                 if (type === 'Data') files = subjectFiles[subject]?.[bBlock]?.['Data']?.[subType] || [];
+                else if (type === 'Lecture Records') files = [...(subjectFiles[subject]?.[bBlock]?.[type] || []), ...(subjectFiles[subject]?.[bBlock]?.Data?.Records || [])];
                 else files = subjectFiles[subject]?.[bBlock]?.[type] || [];
             } catch (e) { files = []; }
             files = Array.isArray(files) ? files.filter(file => file && typeof file.url === 'string' && file.url) : [];
@@ -4238,15 +4283,15 @@ document.addEventListener('click', event => {
                 itemsHTML = `<div class="no-files-msg">لا توجد ملفات</div>`;
             } else {
                 files.forEach((file) => {
-                    const isRecord = file.__novaRecord === true || (type === 'Data' && subType === 'Records');
+                    const isRecord = file.__novaRecord === true || type === 'Lecture Records' || type === 'Prelab Records' || (type === 'Data' && subType === 'Records');
                     const isTelegram = isRecord && isTelegramPostUrl(file.url);
                     const isAudio = isRecord ? isAudioUrl(file.url) : isAudioUrl(file.url);
-                    const fileIcon = isRecord ? (isTelegram ? 'fa-brands fa-telegram' : 'fa-headphones') : isAudio ? 'fa-music' : 'fa-file-pdf';
+                    const fileIcon = isRecord ? (isTelegram ? 'fa-brands fa-telegram' : 'fa-headphones') : isAudio ? 'fa-music' : isMedixImageUrl(file.url) ? 'fa-image' : 'fa-file-pdf';
                     const saved = isSaved(file.url);
                     const st = getFileStatus(file.url);
                     itemsHTML += `
                         <div class="file-item">
-                            <span class="file-name"><i class="${isTelegram ? '' : 'fa-solid '}${fileIcon}"></i> ${escapeHtml(file.name)} ${typeof medixFileBadge === 'function' ? medixFileBadge(file) : ''}</span>
+                            <span class="file-name">${type === 'Mind Maps' ? '<span class="medix-map-dot" style="--map-color:' + medixMapColor(file) + '"></span>' : ''}<i class="${isTelegram ? '' : 'fa-solid '}${fileIcon}"></i> ${escapeHtml(file.name)} ${typeof medixFileBadge === 'function' ? medixFileBadge(file) : ''}</span>
                             <span class="file-actions">
                                 <button class="status-btn memorized ${st.memorized ? 'active' : ''}" onclick="toggleFileStatus(decodeURIComponent('${enc(file.url)}'),'memorized',event)" title="ذاكرته؟">
                                     <i class="fa-${st.memorized ? 'solid' : 'regular'} fa-square-check"></i><span>ذاكرته</span>
@@ -4258,7 +4303,7 @@ document.addEventListener('click', event => {
                                     <i class="fa-${saved ? 'solid' : 'regular'} fa-star"></i>
                                 </button>
                                 ${isRecord
-                                    ? `<a href="#" onclick="openNOVARecord(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), 'Data', 'Records'); return false;" title="فتح التسجيل"><i class="fa-solid fa-play"></i> فتح التسجيل</a>`
+                                    ? `<a href="#" onclick="openNOVARecord(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}')); return false;" title="فتح التسجيل"><i class="fa-solid fa-play"></i> فتح التسجيل</a>`
                                     : isAudio
                                     ? `<a href="#" onclick="openAudioPlayer(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}')); return false;" title="تشغيل"><i class="fa-solid fa-play"></i> تشغيل</a>`
                                     : `<a href="#" onclick="openPDFViewer(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}'), event); return false;" title="فتح في MEDIX"><i class="fa-solid fa-book-open"></i> فتح</a>`
@@ -4287,8 +4332,11 @@ document.addEventListener('click', event => {
                     ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', '📘 Lectures', 'fa-chalkboard-user', 'lectures')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', '🧪 Prelabs', 'fa-flask', 'prelabs')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Book', 'Book', 'fa-book-bookmark', 'book')}
-                    ${renderSubjectFileSection(subject, b, 'Data', 'Records', '🎧 Records', 'fa-headphones', 'records')}
                 </div>`;
+            } else if (type === 'Summary') {
+                contentHTML = '<div class="medix-category-sections">' + renderSubjectFileSection(subject,b,'Summary',null,'ملخصات · Summary','fa-layer-group','summary') + renderSubjectFileSection(subject,b,'Mind Maps',null,'خرائط ذهنية · Mind Maps','fa-diagram-project','mindmaps') + '</div>';
+            } else if (type === 'Records') {
+                contentHTML = '<div class="medix-category-sections">' + renderSubjectFileSection(subject,b,'Lecture Records',null,'تسجيلات المحاضرات · Lectures Records','fa-headphones','lecture-records') + renderSubjectFileSection(subject,b,'Prelab Records',null,'تسجيلات البريلاب · Prelabs Records','fa-microphone','prelab-records') + '</div>';
             } else if (type === 'Question Bank') {
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, '❓ Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
             } else {
@@ -4323,8 +4371,11 @@ document.addEventListener('click', event => {
                     ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', '📘 Lectures', 'fa-chalkboard-user', 'lectures')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', '🧪 Prelabs', 'fa-flask', 'prelabs')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Book', 'Book', 'fa-book-bookmark', 'book')}
-                    ${renderSubjectFileSection(subject, b, 'Data', 'Records', '🎧 Records', 'fa-headphones', 'records')}
                 </div>`;
+            } else if (type === 'Summary') {
+                contentHTML = '<div class="medix-category-sections">' + renderSubjectFileSection(subject,b,'Summary',null,'ملخصات · Summary','fa-layer-group','summary') + renderSubjectFileSection(subject,b,'Mind Maps',null,'خرائط ذهنية · Mind Maps','fa-diagram-project','mindmaps') + '</div>';
+            } else if (type === 'Records') {
+                contentHTML = '<div class="medix-category-sections">' + renderSubjectFileSection(subject,b,'Lecture Records',null,'تسجيلات المحاضرات · Lectures Records','fa-headphones','lecture-records') + renderSubjectFileSection(subject,b,'Prelab Records',null,'تسجيلات البريلاب · Prelabs Records','fa-microphone','prelab-records') + '</div>';
             } else if (type === 'Question Bank') {
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, '❓ Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
             } else {
@@ -5337,7 +5388,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
         }
         async function mxFetchContent(){
             const [files,blocks,assets]=await Promise.all([
-                supabaseClient.from('nova_content_files').select('id, block_code, subject_name, category, title, storage_path, is_visible, sort_order, created_at, updated_at').eq('is_visible',true).order('sort_order').order('created_at').order('id'),
+                supabaseClient.from('nova_content_files').select('id, block_code, subject_name, category, title, storage_path, is_visible, sort_order, created_at, updated_at, accent_color').eq('is_visible',true).order('sort_order').order('created_at').order('id'),
                 supabaseClient.from('nova_content_blocks').select('block_code, is_visible, is_locked').eq('is_visible',true).order('block_code'),
                 supabaseClient.from('nova_site_assets').select('id, area_type, item_name, block_code, category, title, storage_path, is_visible, sort_order, created_at, updated_at').eq('is_visible',true).order('sort_order').order('created_at').order('id')
             ]);
@@ -5352,7 +5403,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
             const signature=JSON.stringify([rows,visible,extra]);
             if(signature===mxContentSignature)return false;
             const allowed=new Set(visible.filter(b=>!b.is_locked).map(b=>b.block_code));
-            const categories=['Lectures','Prelabs','Book','Records','From Doctor','Past Exams','Question Bank'];
+            const categories=['Lectures','Prelabs','Book','Records','Summary','Mind Maps','Lecture Records','Prelab Records','From Doctor','Past Exams','Question Bank'];
             const valid=rows.filter(r=>/^B[2-5]$/.test(r.block_code)&&allowed.has(r.block_code)&&categories.includes(r.category)&&String(r.subject_name||'').trim()&&r.storage_path);
             const validExtra=extra.filter(r=>r.storage_path&&['extra_added','extra_unadded','portfolio'].includes(r.area_type)&&(r.area_type!=='portfolio'||allowed.has(r.block_code)));
             for(const row of [...valid,...validExtra]){
@@ -5367,17 +5418,17 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
             // Keep built-in resources and replace only rows supplied by the content feed.
             Object.values(subjectFiles).forEach(subject=>Object.values(subject||{}).forEach(block=>{
                 ['Lectures','Prelabs','Book','Records'].forEach(c=>{if(Array.isArray(block?.Data?.[c]))block.Data[c]=block.Data[c].filter(f=>!f.__novaAdminFile);});
-                ['From Doctor','Past Exams','Question Bank'].forEach(c=>{if(Array.isArray(block?.[c]))block[c]=block[c].filter(f=>!f.__novaAdminFile);});
+                ['Summary','Mind Maps','Lecture Records','Prelab Records','From Doctor','Past Exams','Question Bank'].forEach(c=>{if(Array.isArray(block?.[c]))block[c]=block[c].filter(f=>!f.__novaAdminFile);});
             }));
             window.novaRecordAudioUrls=new Set();
             for(const row of valid){
                 const url=urls.get(row.storage_path),subject=String(row.subject_name).trim();
                 if(!url)continue;
                 rememberMedixDownload(url,row.storage_path);mxRememberBlock(url,row.block_code);
-                if(row.category==='Records'&&!isTelegramPostUrl(url))window.novaRecordAudioUrls.add(url);
+                if(['Records','Lecture Records','Prelab Records'].includes(row.category)&&!isTelegramPostUrl(url))window.novaRecordAudioUrls.add(url);
                 if(!subjectFiles[subject])subjectFiles[subject]={};
                 if(!subjectFiles[subject][row.block_code])subjectFiles[subject][row.block_code]={'Data':{'Lectures':[],'Prelabs':[],'Book':[],'Records':[]},'From Doctor':[],'Past Exams':[],'Question Bank':[]};
-                const block=subjectFiles[subject][row.block_code],file={name:row.title,url,__novaAdminFile:true,__novaAdminFileId:row.id,__novaRecord:row.category==='Records',__medixUpdatedAt:row.updated_at,__medixCreatedAt:row.created_at};
+                const block=subjectFiles[subject][row.block_code],file={name:row.title,url,__novaAdminFile:true,__novaAdminFileId:row.id,__novaRecord:['Records','Lecture Records','Prelab Records'].includes(row.category),__medixAccent:row.accent_color,__medixUpdatedAt:row.updated_at,__medixCreatedAt:row.created_at};
                 if(['Lectures','Prelabs','Book','Records'].includes(row.category)){
                     block.Data||={};block.Data[row.category]||=[];
                     if(row.category==='Book'&&block.Data.Book.length)continue;
