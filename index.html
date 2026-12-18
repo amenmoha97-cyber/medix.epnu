@@ -1013,6 +1013,8 @@
         .pf-section-sub { font-family: var(--font-ui); font-size: 0.7rem; color: var(--beige-light); opacity: 0.75; margin-top: 2px; }
         .pf-section-count { font-family: var(--font-ui); font-size: 0.7rem; font-weight: 700; color: var(--gold-primary); white-space: nowrap; padding: 0.3rem 0.78rem; border-radius: 20px; background: rgba(212,175,55,0.10); border: 1px solid var(--border-gold); }
         .pf-templates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .pf-template-group { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+        .pf-template-group .pf-template-card { flex: 1; }
         .pf-template-card { position: relative; border: 1px solid var(--border-gold); border-radius: 16px; padding: 1.1rem 1.2rem; display: flex; align-items: center; gap: 14px; transition: 0.3s; overflow: hidden; background: rgba(255,255,255,0.015); }
         [data-theme="light"] .pf-template-card { background: #F7F4EE; }
         .pf-template-card::before { content: ""; position: absolute; top: 0; left: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--gold-primary), var(--gold-secondary)); opacity: 0.65; }
@@ -4467,15 +4469,22 @@ document.addEventListener('click', event => {
 
         function renderPortfolioContent(blockName, content) {
             const data = portfolioFiles[blockName] || {};
-            const emptyFile = data['general_empty'] || null;
-            const filledFile = data['general_filled'] || null;
-            const unsolvedFiles = data['formative_unsolved'] || [];
-            const solvedFiles = data['formative_solved'] || [];
-            const incisionFiles = data['incision'] || [];
             const siteFiles = (window.novaSiteAssets || []).filter(f => f.area_type === 'portfolio' && f.block_code === blockName);
+            // Uploaded files use the same sections as the original portfolio files.
+            const uploaded = category => siteFiles.filter(f => f.category === category)
+                .map(f => ({...f, name: f.title, __uploaded: true}));
+            const emptyFiles = [data.general_empty, ...uploaded('general_empty')].filter(Boolean);
+            const filledFiles = [data.general_filled, ...uploaded('general_filled')].filter(Boolean);
+            const unsolvedFiles = [...(data.formative_unsolved || []), ...uploaded('formative_unsolved')];
+            const solvedFiles = [...(data.formative_solved || []), ...uploaded('formative_solved')];
+            const incisionFiles = [...(data.incision || []), ...uploaded('incision')];
+            const otherFiles = siteFiles.filter(f => !['general_empty','general_filled','formative_unsolved','formative_solved','incision'].includes(f.category));
+            const totalFiles = emptyFiles.length + filledFiles.length + unsolvedFiles.length
+                             + solvedFiles.length + incisionFiles.length + otherFiles.length;
 
-            const totalFiles = (emptyFile ? 1 : 0) + (filledFile ? 1 : 0)
-                              + unsolvedFiles.length + solvedFiles.length + incisionFiles.length + siteFiles.length;
+            function uploadedSave(file) {
+                return file.__uploaded ? `<a href="#" onclick="toggleSave(decodeURIComponent('${enc(file.url)}'),decodeURIComponent('${enc(file.name)}'),'Portfolio','${esc(blockName)}','Portfolio',decodeURIComponent('${enc(file.category)}'),event,'portfolio');return false" class="pf-action-btn" title="حفظ"><i class="fa-regular fa-star"></i></a>` : '';
+            }
 
             function renderTemplateCard(file, labelText, icon, typeClass) {
                 if (!file) {
@@ -4495,6 +4504,7 @@ document.addEventListener('click', event => {
                         <div class="pf-template-actions">
                             <a href="#" onclick="openPortfolioFile('${esc(blockName)}', decodeURIComponent('${enc(file.url)}'), event); return false;" class="pf-action-btn"><i class="fa-regular fa-eye"></i> فتح</a>
                             ${medixDownloadLink(file.url,file.name,'pf-action-btn')}
+                            ${uploadedSave(file)}
                         </div>
                     </div>
                 </div>`;
@@ -4511,6 +4521,7 @@ document.addEventListener('click', event => {
                         <span class="pf-file-actions">
                             <a href="#" onclick="openPortfolioFile('${esc(blockName)}', decodeURIComponent('${enc(f.url)}'), event); return false;" class="pf-action-btn" title="فتح في MEDIX"><i class="fa-regular fa-eye"></i></a>
                             ${medixDownloadLink(f.url,f.name,'pf-action-btn',true)}
+                            ${uploadedSave(f)}
                         </span>
                     </li>
                 `).join('')}</ul>`;
@@ -4547,11 +4558,11 @@ document.addEventListener('click', event => {
                             <div class="pf-section-title">شكل البورتفوليو</div>
                             <div class="pf-section-sub">Portfolio Templates — فاضي ومليان</div>
                         </div>
-                        <span class="pf-section-count">${(emptyFile ? 1 : 0) + (filledFile ? 1 : 0)} ملف</span>
+                        <span class="pf-section-count">${emptyFiles.length + filledFiles.length} ملف</span>
                     </div>
                     <div class="pf-templates-grid">
-                        ${renderTemplateCard(emptyFile, 'فاضي', 'fa-file', 'empty-template')}
-                        ${renderTemplateCard(filledFile, 'مليان', 'fa-file-circle-check', 'filled-template')}
+                        <div class="pf-template-group">${(emptyFiles.length ? emptyFiles : [null]).map(f => renderTemplateCard(f, 'Empty · فاضي', 'fa-file', 'empty-template')).join('')}</div>
+                        <div class="pf-template-group">${(filledFiles.length ? filledFiles : [null]).map(f => renderTemplateCard(f, 'Filled · مليان', 'fa-file-circle-check', 'filled-template')).join('')}</div>
                     </div>
                 </div>
             `;
@@ -4590,11 +4601,11 @@ document.addEventListener('click', event => {
                     </div>
                 </div>
             `;
-            if (siteFiles.length) {
+            if (otherFiles.length) {
                 const grouped = new Map();
-                siteFiles.forEach(f => { if (!grouped.has(f.category)) grouped.set(f.category, []); grouped.get(f.category).push(f); });
+                otherFiles.forEach(f => { if (!grouped.has(f.category)) grouped.set(f.category, []); grouped.get(f.category).push(f); });
                 const labels = {general_empty:'Portfolio فاضي',general_filled:'Portfolio مليان',formative_unsolved:'Formative غير محلول',formative_solved:'Formative محلول',incision:'Incision'};
-                html += `<div class="pf-section"><div class="pf-section-head"><div class="pf-section-icon"><i class="fa-solid fa-cloud-arrow-down"></i></div><div class="pf-section-title-wrap"><div class="pf-section-title">ملفات أضيفت من لوحة الإدارة</div><div class="pf-section-sub">ملفات هذا البلوك المنشورة حديثًا</div></div><span class="pf-section-count">${siteFiles.length} ملف</span></div>`;
+                html += `<div class="pf-section"><div class="pf-section-head"><div class="pf-section-icon"><i class="fa-solid fa-cloud-arrow-down"></i></div><div class="pf-section-title-wrap"><div class="pf-section-title">ملفات أخرى</div></div><span class="pf-section-count">${otherFiles.length} ملف</span></div>`;
                 for (const [category, files] of grouped) html += `<div class="pf-split-col" style="margin:12px 0"><div class="pf-split-head solved"><i class="fa-regular fa-folder-open"></i><span>${escapeHtml(labels[category]||category)}</span><span class="pf-split-count">${files.length}</span></div><ul class="pf-file-list">${files.map(f => `<li class="pf-file-item"><span class="pf-file-icon"><i class="fa-solid ${isAudioUrl(f.url)?'fa-headphones':'fa-file-pdf'}"></i></span><span class="pf-file-name" title="${escapeHtml(f.title)}">${escapeHtml(f.title)} ${typeof medixFileBadge==='function'?medixFileBadge(f):''}</span><span class="pf-file-actions"><a href="#" onclick="openPortfolioFile('${esc(blockName)}',decodeURIComponent('${enc(f.url)}'),event);return false" class="pf-action-btn" title="فتح"><i class="fa-regular fa-eye"></i></a>${medixDownloadLink(f.url,f.title,'pf-action-btn',true)}<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" class="pf-action-btn" title="فتح مباشر"><i class="fa-solid fa-arrow-up-right-from-square"></i></a><a href="#" onclick="toggleSave(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),'Portfolio','${esc(blockName)}','Portfolio',decodeURIComponent('${enc(f.category)}'),event,'portfolio');return false" class="pf-action-btn" title="حفظ"><i class="fa-regular fa-star"></i></a></span></li>`).join('')}</ul></div>`;
                 html += `</div>`;
             }
@@ -6639,8 +6650,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if(original.erasures)mark.erasures=original.erasures.map(s=>({...s,points:s.points.map(p=>({x:p.x+dx,y:p.y+dy}))}));
   layerCache.delete(mark);
  }
- const touches=new Map();
+ const touches=new Map(),ignoredTouches=new Set();
  let navigation=null,activePen=null,mousePan=null,zoomTimer=0,zoomChanged=false;
+ let touchDrawing=null,touchNavigation=false,pendingTouchText=null,penReleasedAt=0;
  function touchCenter() {
   const p=[...touches.values()];
   if(p.length<2)return null;
@@ -6757,19 +6769,43 @@ document.addEventListener('DOMContentLoaded', () => {
   if(!state.viewport||state.rendering)return;
   if(e.pointerType==='touch') {
    e.preventDefault();
-   if(activePen!==null||state.gesture)return;
+   // Ignore resting palms while a stylus is writing, including the brief lift-off period.
+   if(activePen!==null||Date.now()-penReleasedAt<500){ignoredTouches.add(e.pointerId);ink.setPointerCapture(e.pointerId);return;}
+   if(state.gesture&&touchDrawing===null)return;
    clearTimeout(zoomTimer);touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
-   ink.setPointerCapture(e.pointerId);startNavigation();return;
+   ink.setPointerCapture(e.pointerId);
+   if(touches.size>=2){
+    // The first contact may already have started a stroke. Discard it when a second finger arrives.
+    if(touchDrawing!==null)finishPointer({pointerId:touchDrawing},true);
+    touchDrawing=null;pendingTouchText=null;touchNavigation=true;startNavigation();return;
+   }
+   touchNavigation=state.tool==='pan';
+   if(touchNavigation){startNavigation();return;}
+   touchDrawing=e.pointerId;
+   // Text opens a dialog, so wait for a single-finger tap to finish before opening it.
+   if(state.tool==='text'){pendingTouchText={id:e.pointerId,point:point(e)};return;}
+   beginInk(e);return;
   }
   if(e.button!==0)return;
   e.preventDefault();clearTimeout(zoomTimer);
-  if(e.pointerType==='pen'){activePen=e.pointerId;touches.clear();navigation=null;}
+  if(e.pointerType==='pen'){
+   if(touchDrawing!==null)finishPointer({pointerId:touchDrawing},true);
+   for(const id of touches.keys())ignoredTouches.add(id);
+   activePen=e.pointerId;touches.clear();touchDrawing=null;pendingTouchText=null;touchNavigation=false;navigation=null;
+  }
   ink.setPointerCapture(e.pointerId);
   if(state.tool==='pan'){mousePan={id:e.pointerId,x:e.clientX,y:e.clientY};return;}
   beginInk(e);
  });
  ink.addEventListener('pointermove',e=>{
-  if(touches.has(e.pointerId)){e.preventDefault();moveTouch(e);return;}
+  if(ignoredTouches.has(e.pointerId)){if(e.cancelable)e.preventDefault();return;}
+  if(touches.has(e.pointerId)){
+   if(e.cancelable)e.preventDefault();
+   if(touchNavigation){moveTouch(e);return;}
+   touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(touchDrawing===e.pointerId&&!pendingTouchText)moveInk(e);
+   return;
+  }
   if(activePen===e.pointerId&&e.cancelable)e.preventDefault();
   if(mousePan?.id===e.pointerId){
    workspace.scrollLeft+=mousePan.x-e.clientX;workspace.scrollTop+=mousePan.y-e.clientY;
@@ -6780,10 +6816,18 @@ document.addEventListener('DOMContentLoaded', () => {
  });
  function endInput(e,cancel) {
   if(activePen===e.pointerId&&e.cancelable)e.preventDefault();
+  if(ignoredTouches.delete(e.pointerId))return;
   if(touches.delete(e.pointerId)){
-   startNavigation();if(!touches.size)finishNavigation();return;
+   if(touchDrawing===e.pointerId){
+    if(pendingTouchText){if(!cancel)openText({point:pendingTouchText.point});pendingTouchText=null;}
+    else finishPointer(e,cancel);
+    touchDrawing=null;
+   }
+   if(touchNavigation&&touches.size)startNavigation();
+   if(!touches.size){touchNavigation=false;navigation=null;finishNavigation();}
+   return;
   }
-  if(activePen===e.pointerId)activePen=null;
+  if(activePen===e.pointerId){activePen=null;penReleasedAt=Date.now();}
   if(mousePan?.id===e.pointerId)mousePan=null;
   finishPointer(e,cancel);
   if(zoomChanged&&!touches.size)finishNavigation();
@@ -6919,7 +6963,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if(state.task){try{state.task.cancel();}catch(_){}}
   if(state.doc){try{await state.doc.destroy();}catch(_){}}
   state.doc=null;state.bytes=null;state.viewport=null;state.task=null;state.key='';state.gesture=null;
-  clearTimeout(zoomTimer);touches.clear();navigation=null;activePen=null;mousePan=null;zoomChanged=false;layerCache=new WeakMap();
+  clearTimeout(zoomTimer);touches.clear();ignoredTouches.clear();navigation=null;activePen=null;mousePan=null;
+  touchDrawing=null;touchNavigation=false;pendingTouchText=null;penReleasedAt=0;zoomChanged=false;layerCache=new WeakMap();
   dialog.close();
  }
  window.mxClosePdfEditorForLock=()=>{if(dialog.open)requestClose(true);};
