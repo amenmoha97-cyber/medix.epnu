@@ -441,7 +441,7 @@ async function loadEditorContent(){
  const block=$('editorBlockFilter').value,body=$('editorFilesBody');if(!block){body.innerHTML='<tr><td colspan="6">لم يتم إسناد بلوكات لهذا الحساب.</td></tr>';return;}
  body.innerHTML='<tr><td colspan="6">جارٍ تحميل الملفات...</td></tr>';
  try{
-  const {data,error}=await supabaseClient.from('nova_content_files').select('id,title,subject_name,block_code,category,storage_path,is_visible,created_at,updated_at,created_by,updated_by,accent_color').eq('block_code',block).order('sort_order').order('created_at');
+  const {data,error}=await supabaseClient.from('nova_content_files').select('id,title,subject_name,block_code,category,storage_path,is_visible,created_at,updated_at,created_by,updated_by,accent_color,sort_order').eq('block_code',block).order('sort_order').order('created_at');
   if(error)throw error;editorContentRows=data||[];body.replaceChildren();
   for(const file of editorContentRows){
    const row=document.createElement('tr');row.innerHTML='<td>'+esc(file.title)+'</td><td>'+esc(file.subject_name)+'</td><td>'+esc(file.block_code)+'</td><td>'+esc(file.category)+'</td><td><span class="status '+(file.is_visible?'approved':'blocked')+'">'+(file.is_visible?'ظاهر':'مخفي')+'</span></td><td><div class="actions">'+(file.storage_path?.startsWith('r2:')?'':'<button class="btn" data-content-open="'+esc(file.id)+'">فتح</button>')+'<button class="btn" data-content-edit="'+esc(file.id)+'">تعديل</button><button class="btn" data-content-toggle="'+esc(file.id)+'">'+(file.is_visible?'إخفاء':'إظهار')+'</button>'+(file.storage_path?.startsWith('r2:')?'':'<button class="btn danger" data-content-delete="'+esc(file.id)+'">حذف</button>')+'</div></td>';
@@ -460,10 +460,10 @@ document.getElementById('editorFilesBody').addEventListener('click',async event=
  const open=event.target.closest('[data-content-open]'),edit=event.target.closest('[data-content-edit]'),toggle=event.target.closest('[data-content-toggle]'),del=event.target.closest('[data-content-delete]'),action=open||edit||toggle||del;if(!action)return;
  const row=editorContentRows.find(x=>x.id===action.dataset.contentOpen||x.id===action.dataset.contentEdit||x.id===action.dataset.contentToggle||x.id===action.dataset.contentDelete);if(!row)return;
  try{
-  if(open){const tab=window.open('about:blank','_blank');if(!tab)throw new Error('اسمح بفتح نافذة الملف من المتصفح.');tab.opener=null;if(row.storage_path?.startsWith('gdrive:')){tab.location.href=await medixAdminDriveTicket(row.storage_path);return;}if(row.storage_path?.startsWith('url:')){tab.location.href=row.storage_path.slice(4);return;}const {data,error}=await supabaseClient.storage.from('nova-academic-files').createSignedUrl(row.storage_path,600);if(error||!data?.signedUrl)throw error||new Error('تعذر تجهيز رابط الملف.');tab.location.href=data.signedUrl;return;}
+  if(open){const tab=window.open('about:blank','_blank');if(!tab)throw new Error('اسمح بفتح نافذة الملف من المتصفح.');tab.opener=null;if(row.storage_path?.startsWith('gdrive:')){tab.location.href=await medixAdminDriveTicket(row.storage_path);return;}if(row.storage_path?.startsWith('url:')){tab.location.href=row.storage_path.slice(4);return;}if(row.storage_path?.startsWith('r2:')){const result=await novaR2Request({action:'download-ticket',objectKey:row.storage_path.slice(3)});tab.location.href=result.url;return;}const {data,error}=await supabaseClient.storage.from('nova-academic-files').createSignedUrl(row.storage_path,600);if(error||!data?.signedUrl)throw error||new Error('تعذر تجهيز رابط الملف.');tab.location.href=data.signedUrl;return;}
   if(edit){$('editorContentId').value=row.id;$('editorContentTitle').value=row.title;$('editorContentSubject').value=row.subject_name;$('editorContentBlock').value=row.block_code;$('editorContentBlock').disabled=true;$('editorContentCategory').value=row.category;$('embeddedAccent').value=/^#[0-9a-f]{6}$/i.test(row.accent_color||'')?row.accent_color:'#a78bfa';$('embeddedUrl').value=medixRecordingUrl(row.storage_path);$('editorContentFile').value='';updateEmbeddedContentMode();$('editorContentSave').textContent='حفظ التعديلات';$('editorContentCancel').classList.remove('hidden');$('editorContentForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
   if(toggle){const {error}=await supabaseClient.from('nova_content_files').update({is_visible:!row.is_visible,updated_at:new Date().toISOString()}).eq('id',row.id);if(error)throw error;}
-  if(del){if(!confirm('حذف الملف '+row.title+'؟'))return;const {error}=await supabaseClient.from('nova_content_files').delete().eq('id',row.id);if(error)throw error;if(row.storage_path&&!row.storage_path.startsWith('r2:')&&!row.storage_path.startsWith('url:')&&!row.storage_path.startsWith('gdrive:')){const {error:removeError}=await supabaseClient.storage.from('nova-academic-files').remove([row.storage_path]);if(removeError)console.warn('The file entry was deleted but its stored object could not be removed.',removeError);}}
+  if(del){if(!confirm('حذف الملف '+row.title+'؟'))return;if(row.storage_path?.startsWith('r2:')){const result=await novaR2Request({action:'delete-file',fileId:row.id,areaType:'core'});if(!result?.ok)throw new Error('لم تؤكد خدمة R2 حذف الملف.');}else{const {error}=await supabaseClient.from('nova_content_files').delete().eq('id',row.id);if(error)throw error;if(row.storage_path&&!row.storage_path.startsWith('url:')&&!row.storage_path.startsWith('gdrive:')){const {error:removeError}=await supabaseClient.storage.from('nova-academic-files').remove([row.storage_path]);if(removeError)console.warn('The file entry was deleted but its stored object could not be removed.',removeError);}}}
   await loadEditorContent();try{await loadEditorDashboard();$('editorWorkspaceMsg').classList.add('hidden');message('editorWorkspaceMsg','');}catch(error){message('editorWorkspaceMsg','تم فتح لوحة المحرر، لكن تعذر تحميل الإحصائيات: '+error.message);$('editorWorkspaceMsg').classList.remove('hidden');}
  }catch(error){message('editorContentMsg','تعذر تنفيذ العملية: '+error.message);}
 });
@@ -749,28 +749,7 @@ function renderBlocks(){
 
 let draggedContentId=null;
 function contentGroupKey(x){return [x._kind||'core',x.area_type||'core',x.block_code,x.subject_name,x.category].join('||');}
-function renderContentFiles(){
- const q=($('contentSearch')?.value||'').toLowerCase(),f=$('contentFilterBlock')?.value||'';
- const body=$('contentFilesBody');if(!body)return;body.replaceChildren();
- const visible=contentFiles.filter(x=>(!f||x.block_code===f)&&(!q||[x.title,x.subject_name,x.category,x.area_type].some(v=>(v||'').toLowerCase().includes(q))))
-  .sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)||new Date(a.created_at)-new Date(b.created_at));
- visible.forEach(x=>{
-  const tr=document.createElement('tr');tr.draggable=true;tr.dataset.contentId=x.id;tr.dataset.group=contentGroupKey(x);tr.title='اسحب الصف لتغيير ترتيبه داخل نفس المادة والتصنيف والبلوك';
-   const areaLabel=x._kind==='core'?'المواد الأساسية':x.area_type==='extra_added'?'مضافة للمجموع':x.area_type==='extra_unadded'?'غير مضافة للمجموع':`البورتفوليو ${x.block_code}`;
-   tr.innerHTML=`<td><span class="drag-handle" aria-label="اسحب للترتيب" title="اسحب للترتيب">☰</span></td><td class="file-name">${esc(x.title)}</td><td>${esc(areaLabel)}</td><td>${esc(x.subject_name)}</td><td>${esc(x.block_code)}</td><td>${esc(CONTENT_CATEGORY_LABELS[x.category]||x.category)}</td><td><span class="status approved">${x.storage_path?.startsWith('url:')?'رابط خارجي':x.storage_path?.startsWith('r2:')?'Cloudflare R2':'Supabase'}</span></td><td><span class="status ${x.is_visible?'approved':'blocked'}">${x.is_visible?'ظاهر':'مخفي'}</span></td><td><div class="actions"></div></td>`;
-  tr.addEventListener('dragstart',e=>{draggedContentId=x.id;tr.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',x.id);});
-  tr.addEventListener('dragend',()=>{draggedContentId=null;tr.classList.remove('dragging');body.querySelectorAll('.drag-over').forEach(el=>el.classList.remove('drag-over'));});
-  tr.addEventListener('dragover',e=>{if(draggedContentId&&tr.dataset.group===contentGroupKey(contentFiles.find(z=>z.id===draggedContentId)||{})){e.preventDefault();tr.classList.add('drag-over');}});
-  tr.addEventListener('dragleave',()=>tr.classList.remove('drag-over'));
-  tr.addEventListener('drop',async e=>{e.preventDefault();tr.classList.remove('drag-over');if(!draggedContentId||draggedContentId===x.id)return;await reorderContentFiles(draggedContentId,x.id);});
-  const a=tr.querySelector('.actions');
-  const edit=document.createElement('button');edit.className='btn';edit.textContent='تعديل';edit.onclick=()=>editContentFile(x);
-  const toggle=document.createElement('button');toggle.className='btn';toggle.textContent=x.is_visible?'إخفاء':'إظهار';toggle.onclick=()=>toggleContentFile(x);
-  const del=document.createElement('button');del.className='btn danger';del.textContent='حذف';del.onclick=()=>deleteContentFile(x);
-  a.append(edit,toggle,del);body.append(tr);
- });
-  if(!body.children.length)body.innerHTML='<tr><td colspan="9">لا توجد ملفات مسجلة.</td></tr>';
-}
+function renderContentFiles(){window.medixRenderManagedContent?.();}
 async function reorderContentFiles(fromId,toId){
  const from=contentFiles.find(x=>x.id===fromId),to=contentFiles.find(x=>x.id===toId);
  if(!from||!to||contentGroupKey(from)!==contentGroupKey(to))return;
@@ -779,7 +758,7 @@ async function reorderContentFiles(fromId,toId){
  const [moved]=group.splice(fromIndex,1);group.splice(toIndex,0,moved);
  message('contentMsg','جارٍ حفظ الترتيب الجديد...');
  try{await verifyOwner();for(let i=0;i<group.length;i++){const item=group[i],next=(i+1)*10;if(Number(item.sort_order)!==next){const {error}=await supabaseClient.from(contentTable(item)).update({sort_order:next,updated_at:new Date().toISOString()}).eq('id',item.id);if(error)throw error;item.sort_order=next;}}contentFiles=contentFiles.map(x=>group.find(g=>g.id===x.id)||x);renderContentFiles();message('contentMsg','تم حفظ ترتيب الملفات.');}
- catch(e){message('contentMsg','تعذر حفظ الترتيب: '+e.message);await loadContent();}
+ catch(e){message('contentMsg','تعذر حفظ الترتيب: '+e.message);await loadContent();throw e;}
 }
 function contentTable(x){return x?._kind==='asset'?'nova_site_assets':'nova_content_files';}
 function resetContentForm(){window.mxMgmtReset?.();editingContentId=null;$('contentArea').disabled=false;$('contentArea').value='core';updateContentTarget();$('contentTitle').value='';$('contentSubject').value='Anatomy';$('contentFile').value='';$('contentUrl').value='';$('contentCategory').value='Lectures';$('contentAccent').value='#a78bfa';$('contentStorage').value='supabase';updateContentInputMode();$('r2UploadProgress').hidden=true;$('r2UploadBar').value=0;$('r2UploadStatus').textContent='';$('fileFormTitle').textContent='إضافة محاضرة أو تسجيل صوتي';$('saveContentBtn').innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ الملف';$('cancelEditBtn').hidden=true;}
@@ -1175,8 +1154,8 @@ tbody tr:hover{background:#d4af370b}
    if(name==='admin')await loadContent();else await loadEditorContent();
   }finally{btn.disabled=false;}
  };
- // Accessible ordering for the editor, including touch devices.
- if(name==='editor'){
+ // Ordering is handled by the grouped file controls.
+ if(false && name==='editor'){
   const body=el('editorFilesBody');
   async function move(id,delta){
    const from=rows().find(x=>x.id===id);if(!from)return;
@@ -1192,6 +1171,103 @@ tbody tr:hover{background:#d4af370b}
    [-1,1].forEach(d=>{const btn=document.createElement('button');btn.className='btn mx-order';btn.type='button';btn.textContent=d<0?'↑':'↓';btn.title='تغيير الترتيب';btn.onclick=()=>move(b.dataset.contentEdit,d);actions.append(btn);});
   });
   if(body){new MutationObserver(decorate).observe(body,{childList:true,subtree:true});decorate();}
+ }
+})();
+</script>
+
+<style id="medix-grouped-style">
+.mx-group-head td{background:#312817!important;color:#f1d78f;font-weight:800;padding:12px!important}
+.mx-group-sub td{background:#201d17!important;color:#d8c6a0;padding:8px!important}
+.mx-group-head button,.mx-group-sub button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:start}
+.mx-position{display:flex;align-items:center;gap:5px;flex-wrap:wrap;direction:ltr}
+.mx-position input{width:58px;background:#141310;color:#f4e2b5;border:1px solid #736035;border-radius:7px;padding:6px}
+.mx-position button{border:1px solid #736035;background:#231e14;color:#f4e2b5;border-radius:7px;padding:6px 9px;cursor:pointer}
+.mx-position button:disabled{opacity:.4;cursor:default}
+.mx-managed-table tr[hidden]{display:none!important}.mx-order-status{padding:8px;color:#e2c87e;min-height:1.4em}
+</style>
+<script id="medix-grouped-management">
+(()=>{
+ const el=id=>document.getElementById(id),folded=new Map();
+ const norm=s=>String(s||'').trim().toLowerCase();
+ const cmp=(a,b)=>String(a||'').localeCompare(String(b||''),'ar',{numeric:true,sensitivity:'base'});
+ const byOrder=(a,b)=>(a.sort_order??Infinity)-(b.sort_order??Infinity)||new Date(a.created_at||0)-new Date(b.created_at||0)||cmp(a.id,b.id);
+ const group=x=>[x._kind||'core',x.area_type||'core',norm(x.subject_name),x.block_code||'',x.category||''].join('|');
+ const category=x=>x.category||'Other';
+ const status=(body,text)=>{let s=body.closest('.tablewrap')?.nextElementSibling;if(!s?.classList.contains('mx-order-status')){s=document.createElement('div');s.className='mx-order-status';s.setAttribute('role','status');body.closest('.tablewrap')?.after(s);}s.textContent=text;};
+ const td=(text,span=1)=>{const c=document.createElement('td');c.textContent=String(text??'');c.colSpan=span;return c;};
+ const btn=(text,fn,title)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.title=title||text;b.onclick=fn;return b;};
+ const getRows=()=>typeof contentFiles!=='undefined'?contentFiles:[];
+ async function move(view,from,to,body){
+  if(from.id===to.id)return;
+  status(body,'جارٍ حفظ الترتيب...');
+  try{
+   if(view==='admin'&&from._kind==='asset'){
+    await reorderContentFiles(from.id,to.id);
+   }else{
+    const all=view==='admin'?getRows():editorContentRows;
+    const items=all.filter(x=>group(x)===group(from)).sort(byOrder);
+    const pos=items.findIndex(x=>x.id===to.id)+1;if(!pos)throw Error('الملف غير متاح');
+    const {error}=await supabaseClient.rpc('medix_reorder_content',{p_file_id:from.id,p_position:pos});if(error)throw error;
+    if(view==='admin')await loadContent();else await loadEditorContent();
+   }
+   status(body,'تم حفظ الترتيب.');
+  }catch(e){status(body,'تعذر حفظ الترتيب: '+(e.message||'تحقق من إعداد SQL'));}
+ }
+ function render(body,rows,view){
+  if(!body)return;
+  const table=body.closest('table');table?.classList.add('mx-managed-table');
+  const head=table?.querySelector('thead');if(head)head.innerHTML='<tr><th>الترتيب</th><th>العنوان</th><th>البلوك</th><th>التصنيف</th><th>التخزين</th><th>الظهور</th><th>الإجراءات</th></tr>';
+  body.replaceChildren();
+  if(!rows.length){const tr=document.createElement('tr');tr.append(td('لا توجد ملفات مطابقة.',7));body.append(tr);return;}
+  const subjects=new Map();
+  rows.forEach(x=>{const s=norm(x.subject_name)||'—';if(!subjects.has(s))subjects.set(s,[]);subjects.get(s).push(x);});
+  const saved=folded.get(view)||new Set();folded.set(view,saved);
+  for(const [subject,files] of [...subjects].sort((a,b)=>cmp(a[0],b[0]))){
+   const subjectKey='s:'+subject,subjectRows=[];
+   const headRow=document.createElement('tr');headRow.className='mx-group-head';const hc=td('',7);
+   const h=btn('▾ '+files[0].subject_name+' · '+files.length,()=>{saved.has(subjectKey)?saved.delete(subjectKey):saved.add(subjectKey);paint();});hc.append(h);headRow.append(hc);body.append(headRow);
+   function paint(){h.setAttribute('aria-expanded',String(!saved.has(subjectKey)));h.textContent=(saved.has(subjectKey)?'▸ ':'▾ ')+files[0].subject_name+' · '+files.length;subjectRows.forEach(r=>{r.el.hidden=saved.has(subjectKey)||(!r.header&&saved.has(r.key));});}
+   const groups=new Map();
+   files.forEach(x=>{const k=group(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);});
+   for(const [g,items] of [...groups].sort((a,b)=>cmp(a[1][0].block_code,b[1][0].block_code)||cmp(category(a[1][0]),category(b[1][0]))||cmp(a[0],b[0]))){
+    items.sort(byOrder);const sub=document.createElement('tr');sub.className='mx-group-sub';const sc=td('',7),gkey='g:'+g;
+    const gb=btn('',()=>{saved.has(gkey)?saved.delete(gkey):saved.add(gkey);paint();});sc.append(gb);sub.append(sc);body.append(sub);subjectRows.push({el:sub,header:true,key:gkey});
+    function paintGroup(){gb.textContent=(saved.has(gkey)?'▸ ':'▾ ')+(items[0].block_code||'—')+' · '+category(items[0])+' · '+items.length;gb.setAttribute('aria-expanded',String(!saved.has(gkey)));paint();}
+    // Subject repaint also updates the category disclosure labels.
+    gb.textContent='▾ '+(items[0].block_code||'—')+' · '+category(items[0])+' · '+items.length;
+    gb.onclick=()=>{saved.has(gkey)?saved.delete(gkey):saved.add(gkey);paintGroup();};
+    items.forEach((x,i)=>{
+     const tr=document.createElement('tr');subjectRows.push({el:tr,header:false,key:gkey});
+     const pos=td(''),controls=document.createElement('div');controls.className='mx-position';
+     const input=document.createElement('input');input.type='number';input.min='1';input.max=String(items.length);input.value=String(i+1);input.setAttribute('aria-label','موضع '+x.title);
+     const perform=n=>{n=Math.max(1,Math.min(items.length,Math.trunc(Number(n)||i+1)));if(n!==i+1)void move(view,x,items[n-1],body);};
+     const up=btn('↑',()=>perform(i),'للأول خطوة'),down=btn('↓',()=>perform(i+2),'للأسفل خطوة'),apply=btn('حفظ',()=>perform(input.value),'حفظ الموضع');
+     up.disabled=i===0;down.disabled=i===items.length-1;controls.append(up,input,down,apply);pos.append(controls);
+     const action=td(''),actions=document.createElement('div');actions.className='actions';
+     if(view==='admin'){
+      actions.append(btn('تعديل',()=>editContentFile(x)),btn(x.is_visible?'إخفاء':'إظهار',()=>toggleContentFile(x)),btn('حذف',()=>deleteContentFile(x)));
+     }else{
+      for(const [label,attr] of [['فتح','contentOpen'],['تعديل','contentEdit'],[x.is_visible?'إخفاء':'إظهار','contentToggle'],['حذف','contentDelete']]){
+       const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;b.dataset[attr]=x.id;actions.append(b);
+      }
+     }
+     const path=x.storage_path||'',storage=path.startsWith('r2:')?'R2':path.startsWith('gdrive:')?'Google Drive':path.startsWith('url:')?'رابط خارجي':'Supabase';
+     action.append(actions);tr.append(pos,td(x.title),td(x.block_code||'—'),td(category(x)),td(storage),td(x.is_visible?'ظاهر':'مخفي'),action);body.append(tr);
+    });
+    paintGroup();
+   }
+   paint();
+  }
+ }
+ window.medixRenderManagedContent=()=>{
+  const body=el('contentFilesBody');if(!body)return;
+  const q=norm(el('contentSearch')?.value),block=el('contentFilterBlock')?.value||'';
+  render(body,getRows().filter(x=>(!block||x.block_code===block)&&(!q||[x.title,x.subject_name,x.category,x.area_type].some(v=>norm(v).includes(q)))),'admin');
+ };
+ window.medixRenderEditorGroups=()=>{const body=el('editorFilesBody');if(body&&typeof editorContentRows!=='undefined')render(body,editorContentRows,'editor');};
+ if(typeof loadEditorContent==='function'){
+  const original=loadEditorContent;
+  window.loadEditorContent=async(...args)=>{await original(...args);const body=el('editorFilesBody');if(body&&!body.textContent.trim().startsWith('تعذر تحميل الملفات')&&el('editorBlockFilter')?.value)window.medixRenderEditorGroups();};
  }
 })();
 </script>
