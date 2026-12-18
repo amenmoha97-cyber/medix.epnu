@@ -2436,6 +2436,19 @@ async function downloadMedixFile(url, name) {
         if (source.startsWith('url:')) {
             target = safeMedixFileUrl(source.slice(4));
             if (!target) throw new Error('Invalid file URL');
+        } else if (source.startsWith('gdrive:')) {
+            target = await mxDriveTicket(source.slice(7));
+            if (window.MedixNativeApp) {
+                await window.MedixNativeApp.saveFile(target, filename);
+                return;
+            }
+            if (!window.MedixNativeApp) {
+                const link = document.createElement('a');
+                link.href = target + '&download=1';
+                link.download = filename;
+                document.body.append(link); link.click(); link.remove();
+                return;
+            }
         } else if (source.startsWith('r2:')) {
             const { data, error } = await supabaseClient.functions.invoke('nova-r2-files', { body: { action: 'download-ticket', objectKey: source.slice(3) } });
             if (error || !data?.url || !safeMedixFileUrl(data.url)) throw error || new Error('Download ticket unavailable');
@@ -3226,6 +3239,21 @@ document.addEventListener('click', event => {
             audioEl = document.getElementById('novaAudioPlayer');
             medixCurrentAudioDownload = {url,name};window.mxAudioBlock=block;
             const request=++mxAudioRequest;
+            let driveRetries=0;
+            audioEl.onerror=async()=>{
+                if(!medixDownloadSources.get(url)?.startsWith('gdrive:')||request!==mxAudioRequest||driveRetries++>=2)return;
+                const position=audioEl.currentTime||0;
+                try{
+                    const fresh=await window.mxFreshFileUrl(url);
+                    if(request!==mxAudioRequest)return;
+                    audioEl.addEventListener('loadedmetadata',()=>{
+                        if(request!==mxAudioRequest)return;
+                        audioEl.currentTime=Math.min(position,Number.isFinite(audioEl.duration)?audioEl.duration:position);
+                        audioEl.play().catch(()=>{});
+                    },{once:true});
+                    audioEl.src=fresh;
+                }catch(error){console.warn('تعذر تجديد رابط التسجيل',error);}
+            };
             let target;
             try{
                 const blob=!navigator.onLine?await window.medixOfflineBlob?.(url):null;
@@ -5267,6 +5295,11 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
         let mxContentSignature=null,mxAppliedSignature=null,mxContentFlight=null,mxContentAgain=false,mxNeedsRender=false,mxRefreshAgain=false,mxLastAssetRows=[];
         const mxSignedPaths=new Map(),mxPathVersions=new Map();
         let mxAssetsAvailable=true,mxRevisionChannel=null,mxRevisionProbe=0,mxRevisionChecking=false;
+        async function mxDriveTicket(driveId){
+            const {data,error}=await supabaseClient.functions.invoke('medix-drive-stream',{body:{driveId}});
+            if(error||!safeMedixFileUrl(data?.url))throw error||new Error('تعذر تجهيز التسجيل من Google Drive.');
+            return data.url;
+        }
         async function mxSignPaths(paths){
             const result=new Map(),missing=[];
             for(const path of new Set(paths)){
@@ -5279,7 +5312,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 if(!url){console.warn('MEDIX file unavailable:',path);return;}
                 mxSignedPaths.set(path,{url,until:Date.now()+40*60*1000});result.set(path,url);
             };
-            const storage=missing.filter(p=>!p.startsWith('r2:'));
+            const storage=missing.filter(p=>!p.startsWith('r2:')&&!p.startsWith('gdrive:'));
             for(let i=0;i<storage.length;i+=100){
                 const batch=storage.slice(i,i+100);
                 const {data,error}=await supabaseClient.storage.from('nova-academic-files').createSignedUrls(batch,3600);
@@ -5287,6 +5320,9 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 const byPath=new Map((data||[]).map(item=>[item.path,item.signedUrl]));
                 batch.forEach(path=>store(path,byPath.get(path)));
             }
+            const drive=missing.filter(p=>p.startsWith('gdrive:'));
+            // Request a signed stream only when a student opens a recording.
+            drive.forEach(path=>result.set(path,'https://drive.google.com/file/d/'+path.slice(7)+'/view'));
             const r2=missing.filter(p=>p.startsWith('r2:'));
             let cursor=0;
             await Promise.all(Array.from({length:Math.min(6,r2.length)},async()=>{
@@ -5821,6 +5857,7 @@ document.addEventListener('DOMContentLoaded',loadStudentCard);
    const u=new URL(url,document.baseURI),prefix='/storage/v1/object/sign/nova-academic-files/';
    if(u.origin===new URL(SUPABASE_URL).origin&&u.pathname.startsWith(prefix))source=decodeURIComponent(u.pathname.slice(prefix.length));
   }catch(_){}
+  if(source.startsWith('gdrive:'))return await mxDriveTicket(source.slice(7));
   if(!source||source.startsWith('url:')){
    const direct=safeMedixFileUrl(source?source.slice(4):url);
    if(!direct)throw new Error('Invalid file URL');return direct;
