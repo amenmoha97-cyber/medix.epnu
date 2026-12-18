@@ -417,6 +417,19 @@ tbody tr:hover{background:#d4af370b}
 .mx-position button{border:1px solid #736035;background:#231e14;color:#f4e2b5;border-radius:7px;padding:6px 9px;cursor:pointer}
 .mx-position button:disabled{opacity:.4;cursor:default}
 .mx-managed-table tr[hidden]{display:none!important}.mx-order-status{padding:8px;color:#e2c87e;min-height:1.4em}
+.mx-managed-table .mx-file-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;direction:rtl}
+.mx-managed-table .mx-file-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:7px 11px;border:1px solid var(--action-border);border-radius:10px;background:var(--action-bg);color:var(--action-text);font-family:inherit;font-size:12px;font-weight:700;line-height:1.4;white-space:nowrap;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s,transform .16s;box-shadow:inset 0 1px 0 #ffffff0a}
+.mx-managed-table .mx-file-action svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mx-managed-table .mx-file-action[data-kind="edit"]{--action-bg:#302719;--action-border:#786039;--action-text:#f0d28a;--action-hover:#44351e}
+.mx-managed-table .mx-file-action[data-kind="hide"]{--action-bg:#20272b;--action-border:#45535b;--action-text:#c1d0d8;--action-hover:#303c43}
+.mx-managed-table .mx-file-action[data-kind="show"]{--action-bg:#192d26;--action-border:#3d6955;--action-text:#8edab1;--action-hover:#234033}
+.mx-managed-table .mx-file-action[data-kind="delete"]{--action-bg:#301e1e;--action-border:#75413d;--action-text:#ffa39a;--action-hover:#442727}
+.mx-managed-table .mx-file-action[data-kind="open"]{--action-bg:#22252d;--action-border:#485165;--action-text:#c5d2ec;--action-hover:#30384a}
+.mx-managed-table .mx-file-action:hover{background:var(--action-hover);border-color:var(--action-text);box-shadow:0 3px 12px #0003;transform:translateY(-1px)}
+.mx-managed-table .mx-file-action:active{transform:translateY(0)}
+.mx-managed-table .mx-file-action:focus-visible{outline:2px solid var(--action-text);outline-offset:2px}
+@media(hover:none){.mx-managed-table .mx-file-action{min-height:42px;padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){.mx-managed-table .mx-file-action{transition:none}}
 </style>
 <script id="medix-grouped-management">
 (()=>{
@@ -429,6 +442,13 @@ tbody tr:hover{background:#d4af370b}
  const status=(body,text)=>{let s=body.closest('.tablewrap')?.nextElementSibling;if(!s?.classList.contains('mx-order-status')){s=document.createElement('div');s.className='mx-order-status';s.setAttribute('role','status');body.closest('.tablewrap')?.after(s);}s.textContent=text;};
  const td=(text,span=1)=>{const c=document.createElement('td');c.textContent=String(text??'');c.colSpan=span;return c;};
  const btn=(text,fn,title)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.title=title||text;b.onclick=fn;return b;};
+ const icons={edit:'M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z',hide:'M3 3l18 18 M10.6 10.6a2 2 0 0 0 2.8 2.8 M9.9 5.2A11 11 0 0 1 12 5c5.5 0 9 7 9 7a16 16 0 0 1-3.2 4 M6.2 6.2A18 18 0 0 0 3 12s3.5 7 9 7c1.5 0 2.8-.5 4-1.2',show:'M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',delete:'M3 6h18 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',open:'M14 3h7v7 M21 3l-11 11 M11 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6'};
+ function actionButton(label,kind,fn,attr,id){
+  const b=document.createElement('button');b.type='button';b.className='mx-file-action';b.dataset.kind=kind;b.title=label;b.setAttribute('aria-label',label);
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',icons[kind]);svg.append(path);b.append(svg,document.createTextNode(label));
+  if(fn)b.onclick=fn;if(attr)b.dataset[attr]=id;return b;
+ }
  const getRows=()=>typeof contentFiles!=='undefined'?contentFiles:[];
  async function move(view,from,to,body){
   if(from.id===to.id)return;
@@ -476,12 +496,12 @@ tbody tr:hover{background:#d4af370b}
      const perform=n=>{n=Math.max(1,Math.min(items.length,Math.trunc(Number(n)||i+1)));if(n!==i+1)void move(view,x,items[n-1],body);};
      const up=btn('↑',()=>perform(i),'للأول خطوة'),down=btn('↓',()=>perform(i+2),'للأسفل خطوة'),apply=btn('حفظ',()=>perform(input.value),'حفظ الموضع');
      up.disabled=i===0;down.disabled=i===items.length-1;controls.append(up,input,down,apply);pos.append(controls);
-     const action=td(''),actions=document.createElement('div');actions.className='actions';
+     const action=td(''),actions=document.createElement('div');actions.className='actions mx-file-actions';
      if(view==='admin'){
-      actions.append(btn('تعديل',()=>editContentFile(x)),btn(x.is_visible?'إخفاء':'إظهار',()=>toggleContentFile(x)),btn('حذف',()=>deleteContentFile(x)));
+      actions.append(actionButton('تعديل','edit',()=>editContentFile(x)),actionButton(x.is_visible?'إخفاء':'إظهار',x.is_visible?'hide':'show',()=>toggleContentFile(x)),actionButton('حذف','delete',()=>deleteContentFile(x)));
      }else{
-      for(const [label,attr] of [['فتح','contentOpen'],['تعديل','contentEdit'],[x.is_visible?'إخفاء':'إظهار','contentToggle'],['حذف','contentDelete']]){
-       const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;b.dataset[attr]=x.id;actions.append(b);
+      for(const [label,kind,attr] of [['فتح','open','contentOpen'],['تعديل','edit','contentEdit'],[x.is_visible?'إخفاء':'إظهار',x.is_visible?'hide':'show','contentToggle'],['حذف','delete','contentDelete']]){
+       actions.append(actionButton(label,kind,null,attr,x.id));
       }
      }
      const path=x.storage_path||'',storage=path.startsWith('r2:')?'R2':path.startsWith('gdrive:')?'Google Drive':path.startsWith('url:')?'رابط خارجي':'Supabase';
