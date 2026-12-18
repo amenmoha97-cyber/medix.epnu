@@ -1899,23 +1899,23 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
 
     <header>
         <div class="logo-container">
-            <img src="logo.jpg" alt="MEDIX Logo" class="site-logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/48/D4AF37/080808?text=M';">
-            <span class="brand-title">MEDIX</span>
+            <img src="logo.jpg" alt="MEDIX Logo" class="site-logo" onerror="this.onerror=null; this.src='./icons/medix-icon-192.png';">
+            <span class="medix-brand-lockup"><span class="brand-title">MEDIX</span><span class="medix-brand-subtitle">MEDICAL LEARNING</span></span>
         </div>
         <div class="user-control"><button id="novaAdminButton" class="theme-toggle" hidden onclick="novaAdminOpen()"><i class="fa-solid fa-shield-halved"></i> Admin</button><button id="novaEditorButton" class="theme-toggle" hidden onclick="novaEditorOpen()"><i class="fa-solid fa-user-pen"></i> محرر</button><button id="novaOwnerConsoleButton" class="theme-toggle" hidden onclick="novaOwnerConsoleOpen()"><i class="fa-solid fa-crown"></i> لوحة تحكم المالك</button>
-    <div class="medix-notifications-wrap" id="medixNotificationsWrap" hidden><button type="button" class="theme-toggle medix-notifications-button" id="medixNotificationsButton" aria-label="الإشعارات" aria-expanded="false" onclick="medixNotificationsToggle()"><i class="fa-solid fa-bell"></i><span id="medixNotificationsBadge" hidden>0</span></button><section class="medix-notifications-panel" id="medixNotificationsPanel" hidden role="dialog" aria-modal="true" aria-label="إشعارات الطالب"><header><strong><i class="fa-solid fa-bell"></i> الإشعارات</strong><span><button type="button" onclick="medixNotificationsClear()">مسح الكل</button><button type="button" aria-label="إغلاق" onclick="medixNotificationsClose()">×</button></span></header><div id="medixNotificationsList" class="medix-notifications-list"><p>جارٍ تحميل الإشعارات...</p></div></section></div>
+    <div class="medix-notifications-wrap" id="medixNotificationsWrap" hidden><button type="button" class="theme-toggle medix-notifications-button" id="medixNotificationsButton" aria-label="الإشعارات" aria-expanded="false" onclick="medixNotificationsToggle()"><svg class="medix-header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9zM10 21h4"/></svg><span id="medixNotificationsBadge" hidden>0</span></button><section class="medix-notifications-panel" id="medixNotificationsPanel" hidden role="dialog" aria-modal="true" aria-label="إشعارات الطالب"><header><strong><i class="fa-solid fa-bell"></i> الإشعارات</strong><span><button type="button" onclick="medixNotificationsClear()">مسح الكل</button><button type="button" aria-label="إغلاق" onclick="medixNotificationsClose()">×</button></span></header><div id="medixNotificationsList" class="medix-notifications-list"><p>جارٍ تحميل الإشعارات...</p></div></section></div>
     <button type="button" class="user-badge" onclick="showSection('studentCard')" title="حسابي وبطاقتي والنسخة الاحتياطية">
         <span class="user-avatar">
             <span class="avatar-glow"></span>
             <span class="orbit-dot"></span>
-            <i class="fa-solid fa-user-graduate"></i>
+            <svg class="medix-header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5m4-2v6"/></svg>
         </span>
         <span class="user-info" id="userInfoDisplay">أهلاً بك</span>
         <span class="medix-account-label">حسابي</span>
     </button>
 
-    <button class="theme-toggle n2-header-search" onclick="n2Search()" title="بحث شامل"><i class="fa-solid fa-magnifying-glass"></i> <span class="n2-search-key">Ctrl K</span></button>
-    <button class="theme-toggle" id="medixThemeToggle" onclick="toggleTheme()" title="تبديل السمة"><i class="fa-solid fa-moon"></i></button>
+    <button class="theme-toggle n2-header-search" onclick="n2Search()" title="بحث شامل" aria-label="بحث شامل"><svg class="medix-header-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg> <span class="n2-search-key">Ctrl K</span></button>
+    <button class="theme-toggle" id="medixThemeToggle" onclick="toggleTheme()" title="تبديل السمة" aria-label="تبديل السمة"><svg class="medix-header-icon mx-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.8 8.8 0 0 1 8.5 4a8.8 8.8 0 1 0 11.5 11.5z"/></svg><svg class="medix-header-icon mx-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
     <button class="logout-btn" onclick="logout()">خروج <i class="fa-solid fa-right-from-bracket"></i></button>
 </div>
     </header>
@@ -1939,25 +1939,29 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
     </section>
 
     <div class="container">
-        <div class="nav-tabs">
-            <button class="tab-btn active" onclick="showSection('home', this)"><i class="fa-solid fa-house"></i> الرئيسية</button>
-            <button class="tab-btn" onclick="showSection('core', this)"><i class="fa-solid fa-book-open"></i> المواد الأساسية</button>
-            <button class="tab-btn" onclick="showSection('extra', this)"><i class="fa-solid fa-plus-circle"></i> المواد الإضافية</button>
-            <button class="tab-btn" onclick="showSection('portfolio', this)"><i class="fa-solid fa-folder-tree"></i> البورتفوليو</button>
-            <button class="tab-btn" onclick="showSection('saved', this)"><i class="fa-solid fa-star"></i> المحفوظات</button>
-            <button class="tab-btn" onclick="showSection('other', this)"><i class="fa-solid fa-toolbox"></i> أخرى</button>
-        </div>
+        <nav class="nav-tabs" aria-label="أقسام MEDIX">
+            <div class="medix-nav-heading"><span class="medix-nav-eyebrow">MEDIX PORTAL</span><strong>مساحة الطالب</strong></div>
+            <button class="tab-btn active" data-mobile-label="الرئيسية" onclick="showSection('home', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span>الرئيسية</span></button>
+            <button class="tab-btn" data-mobile-label="أساسية" onclick="showSection('core', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v13"/></svg><span>المواد الأساسية</span></button>
+            <button class="tab-btn" data-mobile-label="إضافية" onclick="showSection('extra', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/></svg><span>المواد الإضافية</span></button>
+            <button class="tab-btn" data-mobile-label="بورتفوليو" onclick="showSection('portfolio', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v10H3zM3 7V5h7l2 2h8v2"/></svg><span>البورتفوليو</span></button>
+            <button class="tab-btn" data-mobile-label="المحفوظات" onclick="showSection('saved', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg><span>المحفوظات</span></button>
+            <button class="tab-btn" data-mobile-label="أخرى" onclick="showSection('other', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM8 8V5h8v3M3 13h18m-11 0v2h4v-2"/></svg><span>أخرى</span></button>
+            <div class="medix-nav-foot" aria-hidden="true"><span></span> FOM · EPNU</div>
+        </nav>
+        <main class="medix-workspace">
 
         <div class="loader" id="globalLoader"></div>
 
-        <div class="section-content active" id="homeSection"><div class="n2-hero"><div class="n2-hero-copy"><div class="n2-kicker">MEDIX / Medical learning</div><h1>Excellence starts here.</h1><p class="n2-greeting" id="n2Welcome">Welcome, Student.</p><p class="n2-tagline">Your knowledge. Your future.</p><div class="n2-hero-actions"><button class="n2-btn n2-primary" onclick="showSection('core')">Explore academics &nbsp; →</button></div></div><svg class="n2-art" viewBox="0 0 330 260" fill="none" stroke="#d9b96c" aria-hidden="true"><circle cx="180" cy="130" r="118" opacity=".2"/><circle cx="180" cy="130" r="96" stroke-dasharray="2 8" opacity=".6"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(-35 180 130)" opacity=".4"/><ellipse cx="180" cy="130" rx="120" ry="55" transform="rotate(35 180 130)" opacity=".4"/><path d="M180 198 C145 171 104 144 104 105 C104 65 153 56 180 91 C207 56 256 65 256 105 C256 144 215 171 180 198Z" stroke-width="2"/><path d="M39 130H135L149 108 165 151 181 89 197 170 211 130H310" stroke-width="2"/></svg></div>
+        <div class="section-content active" id="homeSection"><div class="medix-home-grid"><div class="n2-hero"><div class="n2-hero-copy"><div class="n2-kicker">MEDIX / Medical learning</div><h1>Excellence starts here.</h1><p class="n2-greeting" id="n2Welcome">Welcome, Student.</p><p class="n2-tagline">Your knowledge. Your future.</p><div class="n2-hero-actions"><button class="n2-btn n2-primary" onclick="showSection('core')">Explore academics &nbsp; →</button></div></div><svg class="n2-art medix-atlas-art" viewBox="0 0 360 300" fill="none" aria-hidden="true"><defs><linearGradient id="atlasGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b5"/><stop offset=".43" stop-color="#d8ad57"/><stop offset="1" stop-color="#916525"/></linearGradient><linearGradient id="atlasMuscle" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b4863c" stop-opacity=".42"/><stop offset=".55" stop-color="#80602b" stop-opacity=".24"/><stop offset="1" stop-color="#382b19" stop-opacity=".08"/></linearGradient><radialGradient id="atlasHalo"><stop stop-color="#e1b35d" stop-opacity=".16"/><stop offset="1" stop-color="#e1b35d" stop-opacity="0"/></radialGradient><pattern id="atlasHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(27)"><path d="M0 0v5" stroke="#e0b96a" stroke-opacity=".28" stroke-width="1"/></pattern></defs><circle cx="180" cy="146" r="145" fill="url(#atlasHalo)"/><g stroke="#c7a257" stroke-width=".8"><circle cx="180" cy="145" r="123" opacity=".28"/><circle cx="180" cy="145" r="113" stroke-dasharray="1 5" opacity=".65"/><circle cx="180" cy="145" r="98" opacity=".18"/><path d="M180 12v13m0 240v13M42 145h15m246 0h15M80 59l9 8m183 161 9 8M80 231l9-8m183-158 9-8" opacity=".65"/><path d="M59 102h24l18 13m176 78h24l11 12M66 210h25l18-15" opacity=".5" stroke-dasharray="2 3"/></g><g stroke="url(#atlasGold)" stroke-linejoin="round" stroke-linecap="round"><path d="M155 110c-12-15-17-29-11-42 5-11 15-18 29-19l4-18 10 2-2 18 13 3 8-17 10 5-6 18 9 8 13-12 8 8-15 17c6 13 2 27-8 42l-26 22z" fill="url(#atlasMuscle)" stroke-width="2"/><path d="M158 103c-10-20-5-37 13-42 18-5 38 4 45 22m-47 19c-7-14-3-26 8-29 13-4 27 3 33 16" stroke-width="1.5"/><path d="M192 113c-3-14 5-28 18-34l25-10 6 10-20 13c-9 6-12 18-10 31z" fill="url(#atlasMuscle)" stroke-width="2"/><path d="M153 116c-16-14-34-11-45 4-15 21-8 51 8 74 17 23 47 43 79 61 17-16 42-42 56-70 13-25 16-52 0-69-13-14-32-15-48-1-14-9-34-9-50 1z" fill="url(#atlasMuscle)" stroke-width="2.2"/><path d="M153 116c-16-14-34-11-45 4-15 21-8 51 8 74 17 23 47 43 79 61 17-16 42-42 56-70 13-25 16-52 0-69-13-14-32-15-48-1-14-9-34-9-50 1z" fill="url(#atlasHatch)" stroke="none"/><path d="M151 118c6 20 19 29 38 34 8 26 10 64 6 101m8-138c-8 13-11 24-14 37m-77-21c10 11 25 17 42 19m90-28c-8 11-18 16-32 19" stroke-width="1.6"/><path d="M189 151c-14 5-23 18-27 35-3 14 0 27 7 40m21-71c18 10 27 23 32 42m-59-12-18 9-14 15m41-39-16 3-17-4m74 10 14-4 15-14m-47 43 13 12 6 14" stroke-width="1.45"/><path d="M119 151c10 7 21 10 34 10m-32 0c9 7 20 10 30 11m-25 0c7 7 15 10 24 12m-16 4c7 6 14 9 21 12m-14 0c7 8 16 14 23 17m60-62c9-3 16-8 22-15m-20 23c9-3 16-8 22-14m-20 24c7-3 15-8 20-13m-26 28c9-3 16-8 21-15" stroke-width=".8" opacity=".75"/></g><g fill="#d3ad65" font-family="Arial,sans-serif" font-size="7" letter-spacing="1.2" opacity=".8"><text x="40" y="95">AORTA</text><text x="267" y="208">VENTRICLE</text><text x="51" y="222">ATLAS 01</text></g></svg></div>
 <div class="n2-home-carousel" aria-label="MEDIX announcements">
+            <div class="medix-section-heading"><div><span class="medix-overline">MEDIX GALLERY</span><h2>معرض MEDIX</h2></div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 4"/></svg></div>
             <div class="carousel-container" id="mainCarousel">
                 <div class="carousel-slides" id="carouselSlides">
-                    <div class="carousel-slide active" data-index="0"><img src="banner.jpg" alt="MEDIX banner 1"></div>
-                    <div class="carousel-slide" data-index="1"><img src="banner2.jpg" alt="MEDIX banner 2"></div>
-                    <div class="carousel-slide" data-index="2"><img src="amin.jpg" alt="MEDIX banner 3"></div>
-                    <div class="carousel-slide" data-index="3"><img src="banner4.jpg" alt="MEDIX banner 4"></div>
+                    <div class="carousel-slide active" data-index="0"><img src="banner.jpg" alt="MEDIX banner 1" onerror="this.hidden=true;this.parentElement.classList.add('medix-slide-missing')"></div>
+                    <div class="carousel-slide" data-index="1"><img src="banner2.jpg" alt="MEDIX banner 2" onerror="this.hidden=true;this.parentElement.classList.add('medix-slide-missing')"></div>
+                    <div class="carousel-slide" data-index="2"><img src="amin.jpg" alt="MEDIX banner 3" onerror="this.hidden=true;this.parentElement.classList.add('medix-slide-missing')"></div>
+                    <div class="carousel-slide" data-index="3"><img src="banner4.jpg" alt="MEDIX banner 4" onerror="this.hidden=true;this.parentElement.classList.add('medix-slide-missing')"></div>
                 </div>
                 <div class="carousel-indicators" id="carouselIndicators"></div>
                 <button type="button" class="medix-slide-arrow medix-slide-prev" aria-label="الصورة السابقة">‹</button>
@@ -1965,17 +1969,17 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
             </div>
             <div class="home-credit"><strong>MEDIX</strong> — FOM-EPNU</div>
         </div>
-        <div class="home-overview" aria-label="نظرة عامة على الدراسة">
+        <div class="home-overview medix-home-summary" aria-label="نظرة عامة على الدراسة">
             <div class="n2-heading"><h2>نظرة عامة على الدراسة</h2></div>
             <div class="dash-stats">
-                <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-book-medical"></i></div><div class="dash-stat-value">B2 — CVS</div><div class="dash-stat-label">البلوك الحالي</div><div class="dash-stat-desc">Current Block</div></div>
-                <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-chart-line"></i></div><div class="dash-stat-value" id="dashStatProgress">0%</div><div class="dash-stat-label">التقدم الأكاديمي</div><div class="dash-stat-desc">Academic Progress</div></div>
-                <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-circle-check"></i></div><div class="dash-stat-value" id="dashStatMemorized">0/0</div><div class="dash-stat-label">ملفات ذاكرتها</div><div class="dash-stat-desc">Memorized Files</div></div>
-                <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-file-pen"></i></div><div class="dash-stat-value" id="dashExamValue">—</div><div class="dash-stat-label">الموعد القادم</div><div class="dash-stat-desc">Next Appointment</div></div>
-                <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-fire"></i></div><div class="dash-stat-value" id="n2DashStreak">0</div><div class="dash-stat-label">سلسلة المذاكرة</div><div class="dash-stat-desc">Study Streak · أيام</div></div>
-                <div class="dash-stat-card"><div class="dash-stat-icon"><i class="fa-solid fa-star"></i></div><div class="dash-stat-value" id="n2DashFocus">0</div><div class="dash-stat-label">دقائق التركيز</div><div class="dash-stat-desc">Focus minutes</div></div>
+                <div class="dash-stat-card"><div class="dash-stat-icon"><svg class="medix-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h12a3 3 0 0 1 3 3V20H7a3 3 0 0 1-3-3zM4 17a3 3 0 0 1 3-3h12M11 7v5m-2.5-2.5h5"/></svg></div><div class="dash-stat-value">B2 — CVS</div><div class="dash-stat-label">البلوك الحالي</div><div class="dash-stat-desc">Current Block</div></div>
+                <div class="dash-stat-card"><div class="dash-stat-icon"><svg class="medix-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15l4-5 3 3 6-8m-4 0h4v4"/></svg></div><div class="dash-stat-value" id="dashStatProgress">0%</div><div class="dash-stat-label">التقدم الأكاديمي</div><div class="dash-stat-desc">Academic Progress</div></div>
+                <div class="dash-stat-card"><div class="dash-stat-icon"><svg class="medix-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8 12 3 3 5-6"/></svg></div><div class="dash-stat-value" id="dashStatMemorized">0/0</div><div class="dash-stat-label">ملفات ذاكرتها</div><div class="dash-stat-desc">Memorized Files</div></div>
+                <div class="dash-stat-card"><div class="dash-stat-icon"><svg class="medix-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v5M6 3v17h7M14 3v5h5m-4 9 5-5 2 2-5 5-3 1z"/></svg></div><div class="dash-stat-value" id="dashExamValue">—</div><div class="dash-stat-label">الموعد القادم</div><div class="dash-stat-desc">Next Appointment</div></div>
+                <div class="dash-stat-card"><div class="dash-stat-icon"><svg class="medix-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-5 0-8-3-8-7 0-3 2-6 5-8 0 3 1 5 3 6 0-5 2-8 4-10 0 5 5 8 5 13 0 4-4 6-9 6zM12 21c-3-1-4-3-3-5 1-2 3-3 4-5 0 3 4 5 3 8"/></svg></div><div class="dash-stat-value" id="n2DashStreak">0</div><div class="dash-stat-label">سلسلة المذاكرة</div><div class="dash-stat-desc">Study Streak · أيام</div></div>
+                <div class="dash-stat-card"><div class="dash-stat-icon"><svg class="medix-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg></div><div class="dash-stat-value" id="n2DashFocus">0</div><div class="dash-stat-label">دقائق التركيز</div><div class="dash-stat-desc">Focus minutes</div></div>
             </div>
-            <details class="medix-feature-panel" id="medixWeeklyReport">
+            </div></div><div class="home-overview medix-home-activities"><details class="medix-feature-panel" id="medixWeeklyReport">
                 <summary><i class="fa-solid fa-chart-column"></i> تقريري الأسبوعي</summary>
                 <div id="medixWeeklyContent" class="medix-feature-grid"></div>
                 <button type="button" class="n2-btn" onclick="downloadMedixWeeklyReport()">تنزيل التقرير</button>
@@ -2223,8 +2227,8 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
 
             </div>
         </div>
+        </main>
     </div>
-
     <footer>
         <p>This website was created by MEDIX Founder <span>Dr. Amin</span> for <span>FOM-EPNU</span></p>
     </footer>
@@ -2482,7 +2486,10 @@ document.addEventListener('click', event => {
         function openTelegramRecord(url,title,subject,block,type,subType){if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;window.mxTelegramBlock=block;const post=telegramPostId(url);if(!post){window.open(url,'_blank','noopener,noreferrer');return;}document.getElementById('telegramRecordTitle').textContent=title||'تسجيل تيليجرام';const host=document.getElementById('telegramRecordEmbed');host.replaceChildren();const script=document.createElement('script');script.async=true;script.src='https://telegram.org/js/telegram-widget.js?22';script.setAttribute('data-telegram-post',post);script.setAttribute('data-width','100%');host.appendChild(script);document.getElementById('telegramRecordModal').style.display='flex';setLastOpened({url,name:title,subject,block,type,subType,fileType:'record'});}
         function openNOVARecord(url,title,subject,block,type,subType){if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;if(isTelegramPostUrl(url)){openTelegramRecord(url,title,subject,block,type,subType);return;}if(isAudioUrl(url)){openAudioPlayer(url,title,subject,block,type,subType);return;}window.open(url,'_blank','noopener,noreferrer');setLastOpened({url,name:title,subject,block,type,subType,fileType:'record'});}
         function esc(str) { return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
-        function enc(s) { return encodeURIComponent(String(s == null ? '' : s)); }
+        function enc(s) {
+            return encodeURIComponent(String(s == null ? '' : s))
+                .replace(/[!'()*]/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase());
+        }
         function dec(s) { return decodeURIComponent(String(s == null ? '' : s)); }
         function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -2712,24 +2719,28 @@ document.addEventListener('click', event => {
             if (!data) return [];
             const out = [];
             const d = data['Data'] || {};
-            ['Lectures', 'Prelabs', 'Book', 'Records'].forEach(k => (d[k] || []).forEach(f => out.push(f)));
-            (data['From Doctor'] || []).forEach(f => out.push(f));
-            (data['Past Exams'] || []).forEach(f => out.push(f));
-            (data['Question Bank'] || []).forEach(f => out.push(f));
+            const addFiles = files => {
+                if (Array.isArray(files)) files.forEach(file => {
+                    if (file && typeof file.url === 'string' && file.url) out.push(file);
+                });
+            };
+            ['Lectures', 'Prelabs', 'Book', 'Records'].forEach(k => addFiles(d[k]));
+            ['From Doctor', 'Past Exams', 'Question Bank'].forEach(k => addFiles(data[k]));
             return out;
         }
         function computeBlockStats(subjectName, blockNum) {
             const blockKey = 'B' + blockNum;
             const data = subjectFiles[subjectName] && subjectFiles[subjectName][blockKey];
             const d = (data && data['Data']) || {};
+            const count = files => Array.isArray(files) ? files.filter(f => f && typeof f.url === 'string' && f.url).length : 0;
             const base = {
-                lectures: (d['Lectures'] || []).length,
-                prelabs: (d['Prelabs'] || []).length,
-                books: (d['Book'] || []).length,
-                records: (d['Records'] || []).length,
-                pastExams: (data && data['Past Exams'] || []).length,
-                doctor: (data && data['From Doctor'] || []).length,
-                questionBank: (data && data['Question Bank'] || []).length,
+                lectures: count(d['Lectures']),
+                prelabs: count(d['Prelabs']),
+                books: count(d['Book']),
+                records: count(d['Records']),
+                pastExams: count(data?.['Past Exams']),
+                doctor: count(data?.['From Doctor']),
+                questionBank: count(data?.['Question Bank']),
                 memorized: 0, reviewed: 0, total: 0, progress: 0, status: 'not-started'
             };
             const files = collectBlockFiles(subjectName, blockKey);
@@ -3999,31 +4010,55 @@ document.addEventListener('click', event => {
             else openPDFViewer(url, title, subject, block || areaType, category, '');
         }
 
+        const medixSubjectMotifs = {
+            anatomy: '<path d="M80 36c-7-8-18-2-17 7 1 5 5 7 9 10l-28 35c-6-2-11-1-14 4-5 8 4 17 12 13 4-2 6-6 7-10l31-37c5 2 10 1 13-4 5-8-5-18-13-18z"/><path d="M48 91l30-37m-39 45 4 1m39-56 5 2"/>',
+            biochemistry: '<path d="M43 30c0 28 49 31 49 58 0 11-11 18-24 23M92 30c0 28-49 31-49 58 0 11 11 18 24 23"/><path d="M46 39h43M53 50h28M55 72h27M47 84h43M50 99h35"/>',
+            parasitology: '<path d="M30 76c8-23 29-29 40-18 13 13-13 24-8 35 7 16 33 3 42-16 5-11 4-25-3-36"/><path d="M33 70l8 5m-2-16 8 7m3-14 4 9m10-8-1 9m9-1-8 6m-3 19 8 2m-5 11 4-7m10 11-1-9m13 4-4-8m11-4-7-5m10-9-8-2"/>',
+            pathology: '<path d="M67 34c18-4 37 10 40 29 3 18-11 37-28 42-20 5-40-7-44-26-4-19 11-41 32-45z"/><circle cx="69" cy="69" r="15"/><path d="M62 69c6-9 14-8 20-1m-32-15 6-4m30 35 7-5M47 83l6 5m37-42 6 6"/><circle cx="85" cy="49" r="3"/><circle cx="49" cy="70" r="3"/>',
+            physiology: '<path d="M67 103C54 92 31 76 31 55c0-21 26-29 38-10 14-19 39-11 39 10 0 22-24 39-41 48z"/><path d="M24 70h25l8-15 10 30 12-35 10 20h25"/>',
+            pharmacology: '<g transform="rotate(39 69 70)"><rect x="49" y="29" width="40" height="80" rx="20"/><path d="M49 69h40m-34-20c0-8 6-14 14-15m-15 47v8"/></g><path d="M92 99l8 7m1-15 9 4"/>',
+            microbiology: '<g transform="rotate(-28 69 70)"><rect x="44" y="34" width="50" height="72" rx="25"/><path d="M44 48l-8-4m8 17-10-1m10 14-10 3m13 13-8 6m17 6-5 9m17-5-1 10m13-15 5 8m4-20 9 5m-3-20 10 2m-9-16 9-3m-17-11 6-8m-18 4 1-10m-14 12-4-9"/><path d="M58 49l9 8m12 12-7 8m-15 4 7 9"/></g>',
+            histology: '<path d="M49 33l16 8 3 17-13 12-17-6-5-17zM80 34l17 7 6 17-12 12-18-5-5-16zM44 74l16-5 13 12-3 18-16 8-16-10zM80 76l17-6 13 12-3 17-16 8-15-11z"/><circle cx="50" cy="51" r="5"/><circle cx="85" cy="52" r="5"/><circle cx="53" cy="88" r="5"/><circle cx="92" cy="88" r="5"/>',
+            community: '<circle cx="69" cy="45" r="10"/><circle cx="39" cy="66" r="8"/><circle cx="99" cy="66" r="8"/><path d="M52 74c0-12 7-19 17-19s17 7 17 19M26 91c0-11 5-17 13-17 7 0 11 4 13 10m34 0c2-6 7-10 13-10 8 0 14 6 14 17M43 101c8-8 17-12 26-12s19 4 27 12"/>',
+            family: '<path d="M28 63l41-31 42 31M39 58v43h60V58"/><circle cx="58" cy="68" r="8"/><circle cx="81" cy="68" r="8"/><path d="M45 94c0-12 5-18 13-18 5 0 8 2 11 6 3-4 7-6 12-6 8 0 13 6 13 18m-36-9v13m23-13v13"/>'
+        };
+        function medixSubjectArt(id) {
+            const motif = medixSubjectMotifs[id] || medixSubjectMotifs.physiology;
+            return '<svg viewBox="0 0 138 136" class="medix-subject-svg" aria-hidden="true" fill="none">' +
+                '<g class="medix-art-orbit" stroke="currentColor" stroke-width=".8"><circle cx="69" cy="69" r="54" opacity=".32"/><circle cx="69" cy="69" r="47" stroke-dasharray="1 4" opacity=".55"/><path d="M69 9v8m0 104v8M9 69h8m104 0h8" opacity=".65"/></g>' +
+                '<g class="medix-art-motif" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + motif + '</g></svg>';
+        }
         function renderCoreSubjects(filter = '') {
             const grid = document.getElementById('coreGrid');
             if (!grid) return;
-            grid.innerHTML = '';
+            grid.replaceChildren();
+            const status = getFileStatusMap();
             const filtered = coreSubjects.filter(s => s.name.toLowerCase().includes(filter.toLowerCase()));
-            filtered.forEach((sub, i) => {
+            filtered.forEach(sub => {
+                const files = ['B2','B3','B4','B5'].filter(mxBlockCanOpen).flatMap(n => collectBlockFiles(sub.name, n));
+                const done = files.reduce((sum, f) => sum + Number(!!status[f.url]?.memorized) + Number(!!status[f.url]?.reviewed), 0);
+                const progress = files.length ? Math.round(done / (files.length * 2) * 100) : 0;
                 const outer = document.createElement('div');
                 outer.className = 'nova-card-outer';
-                outer.style.setProperty('--i', i);
-
-                const card = document.createElement('div');
-                card.className = 'subject-card';
-                card.innerHTML = `
-                    <img src="${sub.cover}" alt="${sub.name}" class="subject-cover-img"
-                         onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-                    <i class="fa-solid ${sub.fallbackIcon}" style="display:none;"></i>
-                    <h3>${sub.name}</h3>`;
-                card.onclick = () => openSubject(sub.name);
-
+                const card = document.createElement('a');
+                card.href = '#subjectDetailSection';
+                card.dataset.medixSubject = sub.name;
+                card.setAttribute('aria-label', 'فتح مادة ' + sub.name);
+                card.className = 'subject-card medix-subject-card';
+                card.innerHTML = '<span class="medix-subject-cover"><span class="medix-cover-grid"></span>' +
+                    medixSubjectArt(sub.id) + '<span class="medix-cover-index">' + String(coreSubjects.indexOf(sub) + 1).padStart(2,'0') + '</span></span>' +
+                    '<span class="medix-subject-info"><span class="medix-subject-label">CORE SUBJECT</span><span class="medix-subject-name">' + sub.name + '</span>' +
+                    '<span class="medix-subject-meta"><span>التقدم</span><b>' + progress + '%</b></span>' +
+                    '<span class="medix-subject-track"><span style="width:' + progress + '%"></span></span></span>';
                 outer.appendChild(card);
                 grid.appendChild(outer);
             });
-
-            initCardTilt();
-
+            if (!filtered.length) {
+                const empty = document.createElement('p');
+                empty.className = 'medix-core-empty';
+                empty.textContent = 'لا توجد مواد مطابقة للبحث.';
+                grid.appendChild(empty);
+            }
         }
 
         function initCardTilt(){
@@ -4057,13 +4092,60 @@ document.addEventListener('click', event => {
             _coreFilterTimer = setTimeout(() => renderCoreSubjects(value), 120);
         }
 
-        function openSubject(subjectName) {
+        function openSubject(subjectName, options = {}) {
+            if (!coreSubjects.some(subject => subject.name === subjectName)) return;
             currentSubject = subjectName;
             document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
             document.getElementById('subjectDetailSection').classList.add('active');
             document.getElementById('subjectDetailTitle').innerText = subjectName;
             const container = document.getElementById('subjectBlocksContainer');
             container.innerHTML = '';
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.tab-btn[onclick*="core"]')?.classList.add('active');
+            if (!options.preserveScroll) medixScrollToSection('subjectDetailSection');
+            if (!window.medixBlockStates) {
+                const notice = document.createElement('div');
+                notice.className = 'block-dash-card medix-subject-notice';
+                const message = document.createElement('p');
+                message.setAttribute('role', 'status');
+                message.textContent = 'جارٍ تحميل البلوكات…';
+                const retry = document.createElement('button');
+                retry.type = 'button';
+                retry.className = 'n2-btn';
+                retry.textContent = 'إعادة المحاولة';
+                retry.addEventListener('click', async () => {
+                    retry.disabled = true;
+                    message.textContent = 'جارٍ تحميل البلوكات…';
+                    try {
+                        if (typeof loadNOVAAdminFiles === 'function') {
+                            const flight = mxContentFlight || loadNOVAAdminFiles();
+                            let timeout;
+                            try {
+                                await Promise.race([flight, new Promise(resolve => {
+                                    timeout = setTimeout(resolve, 12000);
+                                })]);
+                            } finally { clearTimeout(timeout); }
+                            if (!window.medixBlockStates) {
+                                flight.then(() => {
+                                    if (window.medixBlockStates && notice.isConnected && currentSubject === subjectName)
+                                        openSubject(subjectName, { preserveScroll: true });
+                                }).catch(error => console.warn('MEDIX blocks:', error));
+                            }
+                        }
+                        if (window.medixBlockStates) {
+                            if (currentSubject === subjectName && document.getElementById('subjectDetailSection').classList.contains('active'))
+                                openSubject(subjectName, { preserveScroll: true });
+                            return;
+                        }
+                    } catch (error) { console.warn('MEDIX blocks:', error); }
+                    message.textContent = 'تعذر تحميل البلوكات. تأكد من اتصال الإنترنت وحاول مجددًا.';
+                    retry.disabled = false;
+                });
+                notice.append(message, retry);
+                container.appendChild(notice);
+                retry.click();
+                return;
+            }
             for (let i = 2; i <= 5; i++) {
                 if(!mxBlockIsVisible('B'+i))continue;
                 const blockStatus=mxBlockStatus('B'+i);
@@ -4102,12 +4184,17 @@ document.addEventListener('click', event => {
                     </div>`;
                 container.appendChild(card);
             }
+            if (!container.children.length) {
+                const empty = document.createElement('p');
+                empty.className = 'no-files-msg';
+                empty.textContent = 'لا توجد بلوكات متاحة حاليًا لهذه المادة.';
+                container.appendChild(empty);
+            }
             setTimeout(() => {
                 container.querySelectorAll('.bd-progress-fill').forEach(fill => {
                     fill.style.width = (fill.dataset.target || '0') + '%';
                 });
             }, 120);
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
         }
 
         function renderSubjectFileSection(subject, bBlock, type, subType, label, icon, sectionClass) {
@@ -4116,6 +4203,7 @@ document.addEventListener('click', event => {
                 if (type === 'Data') files = subjectFiles[subject]?.[bBlock]?.['Data']?.[subType] || [];
                 else files = subjectFiles[subject]?.[bBlock]?.[type] || [];
             } catch (e) { files = []; }
+            files = Array.isArray(files) ? files.filter(file => file && typeof file.url === 'string' && file.url) : [];
             if(type==='Data'&&subType==='Book')files=files.slice(0,1);
             let itemsHTML = '';
             if (files.length === 0) {
@@ -4222,18 +4310,34 @@ document.addEventListener('click', event => {
             if (scroller) scroller.scrollTop = _scrollTop;
         }
 
+        function medixScrollToSection(sectionId, focus = true) {
+            const section = document.getElementById(sectionId);
+            const title = section?.querySelector('.section-title');
+            const scroll = () => {
+                if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+                window.scrollTo(0, 0);
+            };
+            scroll();
+            if (focus && title) {
+                title.setAttribute('tabindex', '-1');
+                try { title.focus({ preventScroll: true }); } catch (_) { title.focus(); }
+            }
+            requestAnimationFrame(scroll);
+        }
         function backToCore() {
             document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
             document.getElementById('coreSection').classList.add('active');
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             const coreTab = document.querySelector('.tab-btn[onclick*="core"]');
             if (coreTab) coreTab.classList.add('active');
+            medixScrollToSection('coreSection');
         }
 
         function showSection(section, btnElement) {
             const loader = document.getElementById('globalLoader');
             if (loader) loader.style.display = 'block';
             requestAnimationFrame(() => {
+              try {
                 document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
                 const sectionMap = {
                     'home': 'homeSection', 'core': 'coreSection',
@@ -4258,7 +4362,10 @@ document.addEventListener('click', event => {
                     const tab = document.querySelector(`.tab-btn[onclick*="${section}"]`);
                     if (tab) tab.classList.add('active');
                 }
+                medixScrollToSection(targetId);
+              } finally {
                 if (loader) loader.style.display = 'none';
+              }
             });
         }
 
@@ -4699,9 +4806,8 @@ document.addEventListener('click', event => {
         function toggleTheme() {
             const html = document.documentElement;
             const current = html.getAttribute("data-theme");
-            const btn = document.querySelector("#medixThemeToggle i");
-            if (current === "light") { html.removeAttribute("data-theme"); btn.className = "fa-solid fa-moon"; }
-            else { html.setAttribute("data-theme", "light"); btn.className = "fa-solid fa-sun"; }
+            if (current === "light") html.removeAttribute("data-theme");
+            else html.setAttribute("data-theme", "light");
         }
         document.addEventListener("click", function(e) {
             if (e.target.classList.contains("modal")) {
@@ -5002,7 +5108,38 @@ function n2Open(f){n2CloseSearch();if(!mxBlockCanOpen(f.block))return;if(f.subTy
 function n2Home(){renderHomeOverview();const name=naAdmin?'MINO':(naEditorProfile?.display_name||document.getElementById('userInfoDisplay').textContent||'Student').trim();document.getElementById('n2Welcome').textContent='Welcome, '+name+'.';}
 function n2Search(q=''){if(document.getElementById('authOverlay').style.display!=='none')return;const d=document.getElementById('n2SearchDialog');d.classList.add('open');const i=document.getElementById('n2SearchInput');i.value=q;n2Results(q);i.focus()}
 function n2CloseSearch(){document.getElementById('n2SearchDialog').classList.remove('open')}
-function n2Results(q){const wrap=document.getElementById('n2SearchResults');wrap.replaceChildren();let files=n2Files().filter(f=>[f.name,f.subject,f.block,f.type,bSubtitles[Number(f.block.slice(1))]].join(' ').toLowerCase().includes(q.trim().toLowerCase())).slice(0,60);if(!q.trim()){for(const [name,section] of [['Home','home'],['Academic','core'],['Saved resources','saved']]){const b=document.createElement('button');b.className='n2-search-result';b.textContent=name;b.onclick=()=>{n2CloseSearch();showSection(section)};wrap.append(b)}return}for(const f of files){const b=document.createElement('button');b.className='n2-search-result';b.textContent=f.name+' — '+f.subject+' / '+f.block;b.onclick=()=>n2Open(f);wrap.append(b)}if(!files.length)wrap.textContent='لا توجد نتائج.'}
+function n2Results(q){
+ const wrap=document.getElementById('n2SearchResults'),query=q.trim(),needle=query.toLowerCase();
+ wrap.replaceChildren();
+ const highlight=(element,value)=>{
+  const text=String(value),i=text.toLowerCase().indexOf(needle);
+  if(!needle||i<0){element.textContent=text;return;}
+  const mark=document.createElement('mark');mark.textContent=text.slice(i,i+query.length);
+  element.append(text.slice(0,i),mark,text.slice(i+query.length));
+ };
+ const group=title=>{
+  const section=document.createElement('section'),heading=document.createElement('h3');
+  section.className='medix-search-group';heading.textContent=title;section.append(heading);wrap.append(section);return section;
+ };
+ const result=(parent,title,meta,icon,action)=>{
+  const button=document.createElement('button'),glyph=document.createElement('i'),copy=document.createElement('span'),name=document.createElement('strong');
+  button.type='button';button.className='n2-search-result';glyph.className='fa-solid '+icon;glyph.setAttribute('aria-hidden','true');
+  highlight(name,title);copy.append(name);
+  if(meta){const sub=document.createElement('small');sub.textContent=meta;copy.append(sub);}
+  button.append(glyph,copy);button.onclick=action;parent.append(button);
+ };
+ if(!needle){
+  const section=group('اختصارات');
+  for(const [name,sectionName,icon] of [['الرئيسية','home','fa-house'],['المواد الأساسية','core','fa-book-open'],['المحفوظات','saved','fa-star']])
+   result(section,name,'',icon,()=>{n2CloseSearch();showSection(sectionName);});
+  return;
+ }
+ const subjects=coreSubjects.filter(s=>s.name.toLowerCase().includes(needle)).slice(0,20);
+ const files=n2Files().filter(f=>[f.name,f.subject,f.block,f.type,bSubtitles[Number(f.block.slice(1))]].join(' ').toLowerCase().includes(needle)).slice(0,60);
+ if(subjects.length){const section=group('المواد');for(const s of subjects)result(section,s.name,'مادة أساسية','fa-book-open',()=>{n2CloseSearch();openSubject(s.name);document.querySelector('.tab-btn[onclick*="core"]')?.classList.add('active');});}
+ if(files.length){const section=group('الملفات');for(const f of files)result(section,f.name,[f.subject,f.block,f.subType||f.type].join(' · '),'fa-file-lines',()=>n2Open(f));}
+ if(!subjects.length&&!files.length){const empty=document.createElement('p');empty.className='medix-search-empty';empty.textContent='لا توجد نتائج مطابقة. جرّب اسم مادة أو رقم بلوك أو كلمة من عنوان الملف.';wrap.append(empty);}
+}
 function n2NoteToggle(){const p=document.getElementById('n2NotePanel');p.classList.toggle('open');if(pdfCurrentFile){const notes=n2Get('notes',{});document.getElementById('n2LectureNote').value=(notes[medixResourceKey(pdfCurrentFile.url)]||notes[pdfCurrentFile.url]||medixFindLegacyNote(notes,pdfCurrentFile))?.text||''}}
 function n2SaveNote(){if(!pdfCurrentFile)return;const notes=n2Get('notes',{}),url=pdfCurrentFile.url,key=medixResourceKey(url),old=medixFindLegacyNote(notes,pdfCurrentFile);if(old)Object.keys(notes).forEach(k=>{if(k!==key&&notes[k]===old)delete notes[k];});notes[key]={...pdfCurrentFile,storagePath:medixDownloadSources.get(url)||'',text:document.getElementById('n2LectureNote').value};if(key!==url)delete notes[url];n2Set('notes',notes);n2MarkDay();if(window.novaToast)window.novaToast('تم حفظ الملاحظات','success',1800)}
 const n2OriginalLast=setLastOpened;setLastOpened=function(f){n2MarkDay();n2OriginalLast(f);const p=document.getElementById('n2NotePanel');if(p){p.classList.remove('open');document.getElementById('n2LectureNote').value=''}n2Home()};
@@ -5245,7 +5382,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 if(changed&&typeof medixLocalToolsChanged==='function')medixLocalToolsChanged();
                 const activeId=document.querySelector('.section-content.active')?.id;
                 if(activeId==='coreSection')renderCoreSubjects();
-                if(activeId==='subjectDetailSection'&&currentSubject)openSubject(currentSubject);
+                if(activeId==='subjectDetailSection'&&currentSubject)openSubject(currentSubject,{preserveScroll:true});
                 if(activeId==='homeSection')n2Home();
                 if(activeId==='savedSection')renderSavedSection();
                 if(activeId==='otherSection'&&typeof renderMedixResourceLibrary==='function')renderMedixResourceLibrary();
@@ -7484,5 +7621,644 @@ html[data-theme="light"][data-medix-color="rose"]{--gold-primary:#a93662;--gold-
   .medix-notifications-list{flex:0 1 auto;width:min(100%,560px);box-sizing:border-box;max-height:min(62dvh,520px);overflow:auto;border:1px solid var(--border-gold);border-top:0;border-radius:0 0 18px 18px;background:var(--card-black,#111);padding:8px;box-shadow:0 20px 55px #000b}
 }
 </style>
+<style id="medix-visual-system">
+/* Portal layout and surfaces */
+:root{
+ --mx-page:var(--bg-black);--mx-panel:var(--beige-card);--mx-raised:var(--card-black);
+ --mx-line:var(--border-gold);--mx-accent:var(--gold-primary);
+ --mx-shadow:0 12px 34px rgba(0,0,0,.22);--mx-radius:20px;
+}
+html[data-theme="light"]{
+ --mx-shadow:0 10px 28px rgba(78,63,36,.09);
+}
+body{background:var(--mx-page)}
+body>.bg-animation{opacity:.1}
+body>header{
+ position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+ gap:16px;min-height:72px;padding:10px clamp(16px,3vw,46px);
+ background:var(--mx-panel)!important;border-bottom:1px solid var(--mx-line);
+ box-shadow:0 4px 22px rgba(0,0,0,.13);backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body>header .logo-container{flex-shrink:0;gap:10px}
+body>header .site-logo{width:44px;height:44px;border-radius:13px;border:1px solid var(--border-gold)}
+.medix-brand-lockup{display:grid;gap:2px;line-height:1}
+.medix-brand-lockup .brand-title{font:800 1.45rem/1.1 var(--font-ui);letter-spacing:4px}
+.medix-brand-subtitle,.medix-nav-eyebrow,.medix-nav-foot,.medix-overline{
+ font:700 10px/1.3 var(--font-ui);letter-spacing:1.8px;color:var(--beige-light);
+}
+.medix-brand-subtitle{font-size:8px;letter-spacing:1.5px}
+body>header .user-control{gap:8px;justify-content:flex-end;min-width:0}
+body>header .theme-toggle,body>header .logout-btn,body>header .user-badge{
+ min-height:40px;border-radius:12px;border:1px solid var(--mx-line);
+}
+body>header .theme-toggle{padding:7px 11px}
+body>header .logout-btn{padding:7px 12px;border-color:rgba(231,76,60,.35)}
+body>header .user-badge{padding:4px 9px;box-shadow:none}
+body>header .user-info{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.medix-header-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+body>header .theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body>header .user-avatar .medix-header-icon{color:var(--gold-primary);position:relative;z-index:1}
+#medixThemeToggle .mx-sun,html[data-theme="light"] #medixThemeToggle .mx-moon{display:none}
+html[data-theme="light"] #medixThemeToggle .mx-sun{display:block}
+.container{
+ width:100%;max-width:1600px;margin:0 auto;padding:clamp(16px,2.6vw,38px);
+ display:grid;grid-template-columns:208px minmax(0,1fr);gap:clamp(18px,2.5vw,38px);
+ align-items:start;flex:1;
+}
+.medix-workspace{min-width:0;width:100%}
+.container>.nav-tabs{
+ position:sticky;top:92px;z-index:20;display:flex;flex-direction:column;align-items:stretch;
+ gap:5px;margin:0;padding:14px 10px;overflow:visible;
+ border:1px solid var(--mx-line);border-radius:var(--mx-radius);background:var(--mx-panel);
+ box-shadow:var(--mx-shadow);max-height:calc(100dvh - 108px);overflow-y:auto;
+}
+.medix-nav-heading{display:grid;gap:5px;padding:7px 10px 14px;margin-bottom:5px;border-bottom:1px solid var(--mx-line)}
+.medix-nav-eyebrow,.medix-overline{color:var(--mx-accent)}
+.medix-nav-heading strong{font-size:1.05rem;color:var(--beige-main)}
+.container>.nav-tabs .tab-btn{
+ display:flex;align-items:center;justify-content:flex-start;gap:10px;flex:none;min-width:0;
+ padding:11px 10px;border:1px solid transparent;border-radius:11px;text-align:right;
+ color:var(--beige-light);font:700 .86rem/1.5 var(--font-arabic);white-space:nowrap;
+}
+.container>.nav-tabs .tab-btn i{
+ width:30px;height:30px;display:grid;place-items:center;flex:0 0 30px;margin:0;
+ border-radius:9px;font-size:14px;background:var(--mx-raised);color:var(--beige-light);
+}
+.container>.nav-tabs .tab-btn.active,.container>.nav-tabs .tab-btn:hover{
+ background:rgba(217,185,108,.10);border-color:var(--border-gold);color:var(--mx-accent);
+}
+.container>.nav-tabs .tab-btn svg,.medix-section-heading>svg{
+ width:30px;height:30px;padding:6px;flex:0 0 30px;border-radius:9px;
+ background:var(--mx-raised);color:var(--beige-light);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+}
+.container>.nav-tabs .tab-btn.active svg{background:var(--mx-accent);color:#17130c}
+.medix-nav-foot{display:flex;align-items:center;gap:8px;margin:13px 10px 2px;font-size:9px}
+.medix-nav-foot span{height:1px;flex:1;background:var(--mx-line)}
+/* Home */
+#homeSection .n2-hero{
+ min-height:clamp(265px,27vw,365px);padding:clamp(25px,4vw,60px);
+ border:1px solid var(--border-gold);border-radius:26px;overflow:hidden;isolation:isolate;
+ background:linear-gradient(110deg,#171a20,#222119);
+ box-shadow:var(--mx-shadow);color:#f5f1e9;
+}
+#homeSection .n2-hero::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.19;
+ background-image:linear-gradient(rgba(217,185,108,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(217,185,108,.14) 1px,transparent 1px);
+ background-size:32px 32px;mask-image:linear-gradient(90deg,transparent 30%,#000);
+}
+#homeSection .n2-hero-copy{max-width:63%;z-index:1}
+#homeSection .n2-kicker{
+ display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid rgba(217,185,108,.3);
+ border-radius:30px;background:rgba(217,185,108,.07);font-size:10px;letter-spacing:1.7px;color:#e1c581;
+}
+#homeSection .n2-kicker::before{content:"";width:7px;height:7px;background:#e1c581;border-radius:50%;box-shadow:0 0 12px #d9b96c88}
+#homeSection .n2-hero h1{font:800 clamp(32px,3.7vw,54px)/1.07 var(--font-ui);letter-spacing:-.055em;margin:17px 0}
+#homeSection .n2-hero .n2-greeting{font-size:clamp(16px,1.5vw,23px)!important;line-height:1.35!important;margin:10px 0 4px!important;overflow-wrap:anywhere}
+#homeSection .n2-tagline{font-size:clamp(13px,1.2vw,17px);color:#b7b3aa}
+#homeSection .n2-hero-actions{margin-top:23px}
+#homeSection .n2-primary{
+ padding:12px 19px;border-radius:12px;background:linear-gradient(135deg,#f0d58d,#c9a250);
+ color:#18140b;border:1px solid #e7c57b;box-shadow:0 7px 18px rgba(0,0,0,.18);
+}
+#homeSection .n2-art{width:37%;max-width:380px;right:2%;opacity:1;z-index:0;pointer-events:none}
+html[data-theme="light"] #homeSection .n2-hero{
+ background:radial-gradient(ellipse at 83% 48%,rgba(189,143,60,.20),transparent 40%),linear-gradient(115deg,#fffcf5,#f1e7d1);
+ color:#29251e;
+}
+html[data-theme="light"] #homeSection .n2-hero .n2-greeting{color:#393127!important}
+html[data-theme="light"] #homeSection .n2-tagline{color:#625849}
+html[data-theme="light"] #homeSection .n2-kicker{color:#795617;border-color:#c8ae77;background:#e8d5a33d}
+.medix-section-heading,.home-overview .n2-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;direction:rtl}
+.medix-section-heading{margin:0 0 12px}
+.medix-section-heading h2,.home-overview .n2-heading h2{font-size:clamp(19px,2vw,27px);font-weight:800;line-height:1.5;color:var(--beige-main)}
+.medix-section-heading>i{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--mx-line);border-radius:11px;color:var(--mx-accent);background:var(--mx-panel)}
+.medix-section-heading>svg{width:36px;height:36px;flex-basis:36px;padding:8px;color:var(--mx-accent);border:1px solid var(--mx-line)}
+.n2-home-carousel{margin:27px 0}
+.n2-home-carousel .carousel-container{
+ margin:0;border:1px solid var(--border-gold);border-radius:18px;box-shadow:var(--mx-shadow);
+ background:var(--mx-panel);aspect-ratio:16/5;
+}
+.n2-home-carousel .carousel-slides img{width:100%;height:100%;object-fit:cover}
+.n2-home-carousel .medix-slide-missing{
+ background:radial-gradient(ellipse at 70% 50%,rgba(217,185,108,.12),transparent 45%),linear-gradient(110deg,#171a20,#222119);
+}
+.medix-slide-missing::after{content:"MEDIX / MEDICAL LEARNING";font:800 clamp(12px,2.2vw,26px) var(--font-ui);letter-spacing:.18em;color:#d9b96c}
+.n2-home-carousel .home-credit{margin:8px 0;color:var(--beige-light);letter-spacing:.05em}
+.home-overview .n2-heading{margin:25px 0 12px}
+.home-overview .dash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.home-overview .dash-stat-card{
+ display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto auto;
+ column-gap:11px;align-content:center;text-align:right;min-height:100px;padding:14px;
+ background:var(--mx-panel);border:1px solid var(--mx-line);border-radius:16px!important;box-shadow:none!important;
+}
+.home-overview .dash-stat-card::after{display:none}
+.home-overview .dash-stat-icon{grid-column:1;grid-row:1/4;width:42px;height:42px;margin:0;align-self:center;background:var(--mx-raised);border-radius:12px}
+.home-overview .dash-stat-value{grid-column:2;grid-row:1;font-size:clamp(17px,1.8vw,25px);overflow-wrap:anywhere}
+.home-overview .dash-stat-label{grid-column:2;grid-row:2;margin:3px 0 0;font-size:12px}
+.home-overview .dash-stat-desc{grid-column:2;grid-row:3;font-size:10px;margin:2px 0 0}
+.home-overview .dash-stat-card:hover{transform:translateY(-2px);border-color:var(--border-gold)}
+/* Academic pages and working tools */
+.medix-workspace .section-title{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+ padding:0 0 15px;margin:0 0 20px;border:0;border-bottom:1px solid var(--mx-line);
+ color:var(--beige-main);font-size:clamp(21px,2.3vw,32px);font-weight:800;
+}
+.medix-workspace .section-title>i,.medix-workspace .section-title span>i{color:var(--mx-accent)}
+.medix-workspace .search-bar{
+ min-height:42px;border:1px solid var(--mx-line);border-radius:12px;background:var(--mx-panel);
+ color:var(--beige-main);padding:9px 13px;font-size:14px;
+}
+.medix-workspace .grid-container{gap:14px}
+#coreSection .grid-container,#portfolioSection .grid-container,.extra-tab-content .grid-container{
+ grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+}
+.medix-workspace .subject-card{
+ aspect-ratio:1.22;min-height:125px;gap:8px;padding:13px;
+ border:1px solid var(--mx-line);border-radius:17px;background:var(--mx-panel);
+ box-shadow:var(--mx-shadow);transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.medix-workspace .subject-card:hover{border-color:var(--mx-accent);transform:translateY(-3px);box-shadow:var(--mx-shadow)}
+.medix-workspace .subject-card .subject-cover-img{width:100%;height:65%;border-radius:10px;margin:0;object-fit:cover}
+.medix-workspace .subject-card>i{font-size:clamp(24px,3vw,40px);margin:0;color:var(--mx-accent)}
+.medix-workspace .subject-card h3{font:700 clamp(13px,1.15vw,16px)/1.35 var(--font-ui);margin:0;overflow-wrap:anywhere}
+.medix-workspace .block-dash-card,.medix-workspace .tasks-card,.medix-workspace .countdown-section,
+.medix-workspace .focus-section,.medix-workspace .timer-section,.medix-workspace .student-card-shell{
+ border:1px solid var(--mx-line);border-radius:var(--mx-radius);background:var(--mx-panel);
+ box-shadow:var(--mx-shadow);
+}
+.medix-workspace .extra-tabs,.medix-workspace .timer-modes{gap:8px}
+.medix-workspace .extra-tab-btn,.medix-workspace .timer-mode-btn,.medix-workspace .timer-btn{
+ border-radius:11px;
+}
+.medix-workspace .medix-feature-panel,.medix-workspace .medix-alarm-settings,.medix-workspace .focus-settings{
+ border-radius:14px;
+}
+.medix-workspace .contact-btn-wrapper{margin:24px 0 4px!important}
+body>footer{margin-top:auto;border-top:1px solid var(--mx-line);background:var(--mx-panel);padding:18px 12px}
+.medix-workspace :focus-visible,body>header :focus-visible,.nav-tabs :focus-visible{outline:2px solid var(--mx-accent);outline-offset:3px}
+@media(max-width:1050px){
+ .container{grid-template-columns:174px minmax(0,1fr);gap:16px;padding:18px}
+ .container>.nav-tabs .tab-btn{font-size:12px;padding:9px 6px;gap:7px}
+ .home-overview .dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ body>header{position:relative;flex-wrap:wrap;gap:9px;padding:10px 14px;min-height:0}
+ body>header .user-control{gap:6px;justify-content:flex-start;width:100%}
+ body>header .user-info{max-width:120px}
+ body>header .theme-toggle,body>header .logout-btn,body>header .user-badge{min-height:36px;border-radius:10px}
+ .container{display:flex;flex-direction:column;gap:16px;padding:12px}
+ .container>.nav-tabs{
+  position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;
+  max-height:none;overflow:visible;padding:7px;gap:5px;border-radius:16px;
+ }
+ .medix-nav-heading,.medix-nav-foot{display:none}
+ .container>.nav-tabs .tab-btn{justify-content:center;gap:5px;padding:7px 4px;font-size:clamp(10px,2.8vw,13px)}
+ .container>.nav-tabs .tab-btn svg{width:23px;height:23px;flex-basis:23px;padding:4px;border-radius:7px}
+ #homeSection .n2-hero{min-height:235px;padding:22px;border-radius:19px}
+ #homeSection .n2-hero-copy{max-width:76%}
+ #homeSection .n2-hero h1{font-size:clamp(29px,7vw,44px)}
+ #homeSection .n2-art{width:38%;right:0;opacity:.35}
+ #homeSection .n2-hero-actions{margin-top:16px}
+ #homeSection .n2-primary{padding:9px 12px;font-size:12px}
+ .n2-home-carousel{margin:19px 0}
+ .home-overview .dash-stats{gap:8px}
+ .home-overview .dash-stat-card{padding:10px;min-height:84px;grid-template-columns:30px minmax(0,1fr);gap:2px 7px}
+ .home-overview .dash-stat-icon{width:30px;height:30px;font-size:13px;border-radius:9px}
+ .home-overview .dash-stat-desc{display:none}
+ .medix-workspace .section-title{margin-bottom:14px;padding-bottom:10px}
+ #coreSection .grid-container,#portfolioSection .grid-container,.extra-tab-content .grid-container{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+ }
+ .medix-workspace .subject-card{padding:9px;min-height:112px;border-radius:13px}
+ .medix-workspace .grid-container{gap:10px}
+}
+@media(max-width:360px){
+ .container>.nav-tabs .tab-btn{flex-direction:column}
+ #homeSection .n2-hero-copy{max-width:85%}
+}
+@media(prefers-reduced-motion:reduce){
+ .medix-workspace .subject-card,.home-overview .dash-stat-card{transition:none}
+}
+</style>
+<style id="medix-detail-design">
+/* Academic cards and file categories */
+#homeSection .n2-greeting{color:var(--gold-primary)!important}
+html[data-theme="light"] #homeSection .n2-greeting{color:#795617!important}
+.medix-workspace .subject-card>i,.extra-tab-content .subject-card>i{
+ width:52px;height:52px;line-height:52px;border-radius:15px;
+ background:rgba(217,185,108,.09);border:1px solid var(--border-gold);
+}
+.medix-workspace .subject-card h3{line-height:1.45}
+#subjectDetailSection .grid-container{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.block-dash-card{gap:16px;padding:clamp(16px,2vw,24px);border-radius:20px}
+.bd-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.bd-block-name{font:800 clamp(25px,3vw,38px)/1 var(--font-ui);letter-spacing:-.045em}
+.bd-block-subtitle{font-size:13px;line-height:1.5}
+.bd-stats-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px}
+.bd-stat{padding:5px 2px}.bd-stat-label{font-size:10px}
+.bd-actions .bd-action-btn{min-height:43px;letter-spacing:0}
+.block-card{--file-accent:var(--gold-primary);border-color:color-mix(in srgb,var(--file-accent) 30%,var(--border-gold));border-radius:18px}
+.file-section-lectures{--file-accent:#d9b96c}.file-section-prelabs{--file-accent:#68aee8}
+.file-section-book{--file-accent:#b294ed}.file-section-doctor{--file-accent:#e8a265}
+.file-section-exams{--file-accent:#e77972}.file-section-questionbank{--file-accent:#55c5b3}
+.file-section-records{--file-accent:#91a9e9}
+.n2-home-carousel .medix-slide-missing::before{
+ content:"";position:absolute;left:5%;top:8%;width:27%;height:84%;pointer-events:none;opacity:.65;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 160' fill='none' stroke='%23d9b96c'%3E%3Ccircle cx='100' cy='80' r='69' opacity='.35'/%3E%3Ccircle cx='100' cy='80' r='58' stroke-dasharray='2 5' opacity='.7'/%3E%3Cpath d='M100 124C77 106 58 91 58 70c0-22 26-29 42-9 16-20 42-13 42 9 0 21-19 36-42 54z' stroke-width='2'/%3E%3Cpath d='M46 80h36l8-12 9 24 11-34 10 29 6-7h28' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.n2-home-carousel .medix-slide-missing::after{position:relative;z-index:1}
+html[data-theme="light"] .file-section-lectures{--file-accent:#88601a}
+html[data-theme="light"] .file-section-prelabs{--file-accent:#25669e}
+html[data-theme="light"] .file-section-book{--file-accent:#7046a6}
+html[data-theme="light"] .file-section-doctor{--file-accent:#9a511b}
+html[data-theme="light"] .file-section-exams{--file-accent:#a23932}
+html[data-theme="light"] .file-section-questionbank{--file-accent:#087564}
+html[data-theme="light"] .file-section-records{--file-accent:#485e9b}
+.block-card .file-section-title{
+ color:var(--file-accent);border-bottom:1px solid color-mix(in srgb,var(--file-accent) 25%,transparent);
+ display:flex;align-items:center;gap:9px;padding-bottom:10px;margin-bottom:10px;
+}
+.block-card .file-section-title i{
+ display:grid;place-items:center;width:32px;height:32px;border-radius:9px;
+ background:color-mix(in srgb,var(--file-accent) 12%,transparent);color:var(--file-accent);
+}
+.block-card .file-item{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;
+ padding:11px 10px;margin:7px 0;border:1px solid var(--border-gold);border-radius:12px;
+ background:rgba(120,110,90,.045);
+}
+.file-item .file-name{display:flex;align-items:center;gap:10px;min-width:0;overflow-wrap:anywhere;line-height:1.55}
+.file-item .file-name>i{
+ width:35px;height:39px;display:grid;place-items:center;flex:none;border-radius:9px;
+ color:var(--file-accent,var(--gold-primary));background:color-mix(in srgb,var(--file-accent,var(--gold-primary)) 12%,transparent);
+}
+.file-item .file-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.file-item .file-actions button,.file-item .file-actions a{min-height:34px;border-radius:9px}
+.no-files-msg,.medix-search-empty{
+ display:flex;align-items:center;justify-content:center;gap:9px;padding:18px 10px;
+ color:var(--beige-light);font-size:13px;line-height:1.7;text-align:center;
+ border:1px dashed var(--border-gold);border-radius:12px;background:rgba(130,120,100,.035);
+}
+.no-files-msg::before,.medix-search-empty::before{
+ content:"";width:22px;height:22px;flex:none;background:var(--gold-primary);opacity:.7;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M3 7h7l2 2h9v10H3zM3 7V5h7l2 2h7v2'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M3 7h7l2 2h9v10H3zM3 7V5h7l2 2h7v2'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+/* Search */
+.n2-search.open{align-items:flex-start;justify-content:center;padding:clamp(20px,10vh,100px) 14px}
+.n2-search .n2-search-panel{
+ width:min(690px,100%);max-height:78dvh;padding:clamp(16px,3vw,26px);border-radius:23px;
+ border-color:var(--border-gold);box-shadow:0 24px 80px #0008;direction:rtl;
+}
+.n2-search .n2-heading h2{font:800 22px/1.5 var(--font-ui);color:var(--beige-main)}
+#n2SearchInput{min-height:48px;margin:14px 0 4px;border-radius:13px;padding:12px 15px;font-size:15px}
+#n2SearchInput:focus{border-color:var(--gold-primary);box-shadow:0 0 0 3px rgba(217,185,108,.13)}
+.medix-search-group{margin:12px 0}.medix-search-group h3{font-size:12px;color:var(--gold-primary);margin:8px 4px;letter-spacing:.02em}
+.n2-search-group .n2-search-result,#n2SearchResults .n2-search-result{
+ display:flex;align-items:center;gap:12px;border:1px solid transparent;border-bottom-color:var(--border-gold);
+ padding:9px 8px;border-radius:9px;text-align:right;
+}
+#n2SearchResults .n2-search-result:hover,#n2SearchResults .n2-search-result:focus-visible{border-color:var(--border-gold);background:rgba(217,185,108,.09)}
+#n2SearchResults .n2-search-result>i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:rgba(217,185,108,.10);color:var(--gold-primary);flex:none}
+#n2SearchResults .n2-search-result strong,#n2SearchResults .n2-search-result small{display:block;overflow-wrap:anywhere}
+#n2SearchResults .n2-search-result small{font-size:11px;color:var(--beige-light);margin-top:3px}
+#n2SearchResults mark{background:rgba(217,185,108,.22);color:var(--gold-primary);border-radius:3px;padding:0 1px}
+/* Focus and reminders */
+.study-timer-section{--focus-accent:var(--gold-primary);border-radius:22px;padding:clamp(16px,3vw,30px)}
+.study-timer-section:has(.timer-mode-btn.break-mode.active){--focus-accent:#58bc9e}
+.study-timer-section:has(.timer-mode-btn.long-mode.active){--focus-accent:#ac94dc}
+.study-timer-section .timer-display-wrap{width:clamp(190px,24vw,270px);height:clamp(190px,24vw,270px);margin:22px auto}
+.study-timer-section .timer-ring-fill{stroke:var(--focus-accent);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--focus-accent) 40%,transparent))}
+.study-timer-section #timerTime{font:800 clamp(35px,5vw,64px)/1 var(--font-ui);font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.timer-modes,.timer-controls,.focus-adjust{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.timer-controls .timer-btn{min-height:42px;min-width:78px}.timer-stat{border-radius:12px}
+.countdown-section .countdown-timer{gap:8px}
+.countdown-section .time-unit{border:1px solid var(--border-gold);border-radius:13px;padding:10px 7px;background:rgba(217,185,108,.055)}
+.countdown-section .time-unit span{font:800 clamp(22px,3vw,34px)/1 var(--font-ui);font-variant-numeric:tabular-nums}
+.appt-list li,.medix-library-list>article{border-radius:13px;border-color:var(--border-gold);margin-bottom:8px}
+.medix-alarm-settings,.focus-settings{border:1px solid var(--border-gold);padding:11px 14px;background:rgba(130,115,85,.045)}
+/* Reading and annotation */
+#pdfViewerModal .pdf-viewer-toolbar{gap:8px;padding:10px 12px;background:var(--card-black)}
+#pdfViewerModal .pdf-tool-btn,#mxLaunchEditor{min-height:36px;border-radius:10px}
+#pdfViewerModal .pdf-title-bar{font-weight:800;overflow-wrap:anywhere}
+#mxPdfEditor,#mxTextEditor{
+ --mx-bg:#101010;--mx-panel:#191713;--mx-line:#453923;--mx-text:#f3ebdc;--mx-muted:#b5a994;--mx-accent:#e3bd67;
+}
+#mxPdfEditor .mx-btn,#mxTextEditor .mx-btn{background:#211d16;border-color:#453923;color:#eee4d1}
+#mxPdfEditor .mx-btn:hover:not(:disabled),#mxTextEditor .mx-btn:hover:not(:disabled){background:#302719;border-color:#9d8047}
+#mxPdfEditor .mx-tool{background:#181611;border-radius:12px}
+#mxPdfEditor .mx-tool[aria-pressed="true"]{background:#49391e;border-color:#e3bd67;color:#ffe5a3}
+#mxPdfEditor .mx-primary,#mxTextEditor .mx-primary{background:linear-gradient(135deg,#f5d58a,#cb9938);color:#1c160c;border-color:#e8bb61}
+#mxPdfEditor .mx-options,#mxPdfEditor .mx-toolbar{background:#191713}
+#mxPdfEditor .mx-workspace{background-color:#100f0d;background-image:radial-gradient(#493b24 1px,transparent 1px)}
+/* Account and notifications */
+.student-card-shell{border-radius:22px}
+.student-card-field input:focus,.medix-workspace input:focus-visible,.medix-workspace select:focus-visible{border-color:var(--gold-primary)}
+.medix-notifications-panel{border-color:var(--border-gold)}
+.medix-notification-item{border-radius:12px;line-height:1.65}
+.medix-notification-item.unread{border-inline-start:3px solid var(--gold-primary)}
+.medix-notification-item small{color:var(--beige-light)}
+/* Mobile navigation */
+@media(max-width:760px){
+ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+ body:has(.modal[style*="flex"],.modal[style*="block"],dialog[open],.n2-search.open,#novaWeeklyModal[style*="flex"]) .container>.nav-tabs,
+ body:has(.modal[style*="flex"],.modal[style*="block"],dialog[open],.n2-search.open,#novaWeeklyModal[style*="flex"]) #novaWeeklyOpen,
+ body:has(.modal[style*="flex"],.modal[style*="block"],dialog[open],.n2-search.open,#novaWeeklyModal[style*="flex"]) .medix-notifications-wrap,
+ body:has(.modal[style*="flex"],.modal[style*="block"],dialog[open],.n2-search.open,#novaWeeklyModal[style*="flex"]) #novaBackTop{visibility:hidden}
+ .container>.nav-tabs{
+  position:fixed;top:auto;right:0;left:0;bottom:0;z-index:900;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
+  padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0;
+  border:1px solid var(--border-gold);border-bottom:0;background:var(--card-black);
+  box-shadow:0 -6px 24px rgba(0,0,0,.22);width:100%;height:auto;
+ }
+ .container>.nav-tabs .tab-btn{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+  padding:5px 1px;min-height:53px;min-width:0;border:0;border-radius:10px;font-size:11px;line-height:1.2;
+ }
+ .container>.nav-tabs .tab-btn span{display:none}
+ .container>.nav-tabs .tab-btn::after{content:attr(data-mobile-label);white-space:nowrap}
+ .container>.nav-tabs .tab-btn svg{width:25px;height:25px;flex-basis:25px;padding:5px;border-radius:8px}
+ .n2-home-carousel .medix-slide-missing::before{opacity:.25}
+ .container>.nav-tabs .tab-btn.active{background:rgba(217,185,108,.10);color:var(--gold-primary)}
+ #novaWeeklyOpen{right:auto;left:12px;bottom:calc(77px + env(safe-area-inset-bottom,0px));padding:10px 13px}
+ .medix-notifications-wrap{right:12px;bottom:calc(77px + env(safe-area-inset-bottom,0px))}
+ #novaBackTop{left:12px;bottom:calc(135px + env(safe-area-inset-bottom,0px))}
+ #subjectDetailSection .grid-container{grid-template-columns:1fr}
+ .block-card .file-item{grid-template-columns:1fr}
+ .file-item .file-actions{justify-content:flex-start}
+ .file-item .file-actions button,.file-item .file-actions a{min-height:38px}
+ #pdfViewerModal .pdf-viewer-toolbar{padding:7px;gap:5px}
+ #pdfViewerModal .pdf-tool-btn{min-height:34px}
+ .n2-search .n2-search-panel{max-height:80dvh}
+}
+@media(max-width:360px){.container>.nav-tabs .tab-btn{font-size:9px}}
+@media(min-width:761px) and (max-width:1120px){
+ #subjectDetailSection .grid-container{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .n2-search-result,.block-dash-card,.file-item{transition:none!important}
+}
+</style>
+<style id="medix-atelier">
+/* Home */
+.medix-workspace .medix-home-grid{
+ display:grid;grid-template-columns:minmax(0,1.3fr) minmax(285px,.9fr);
+ gap:18px;align-items:stretch;direction:ltr;
+}
+.medix-workspace #homeSection .medix-home-grid .n2-hero{
+ grid-column:1/-1;min-height:clamp(245px,24vw,330px);
+ padding:clamp(26px,3.7vw,54px);border-radius:25px;
+ background:radial-gradient(ellipse at 80% 45%,#39301e 0%,transparent 38%),
+ linear-gradient(115deg,#171715,#211d15 65%,#171511);
+ border-color:#6c5732;box-shadow:0 16px 38px #0003,inset 0 1px 0 #e4c67c20;
+}
+#homeSection .n2-hero::after{
+ content:"";position:absolute;inset:8px;border:1px solid #d9b96c18;
+ border-radius:19px;pointer-events:none;z-index:-1;
+}
+#homeSection .n2-hero .n2-hero-copy{max-width:72%}
+#homeSection .n2-hero .n2-primary{
+ border-radius:11px;box-shadow:0 5px 20px #b886292e;
+ background:linear-gradient(125deg,#f3dc9a,#c69b45);
+}
+#homeSection .n2-hero .n2-primary:hover{filter:brightness(1.08);transform:translateY(-2px)}
+#homeSection .medix-atlas-art{
+ width:clamp(210px,37%,380px);height:auto;right:2%;top:50%;
+ transform:translateY(-50%);opacity:1;overflow:visible;
+}
+.medix-home-grid .n2-home-carousel,.medix-home-grid .medix-home-summary{direction:rtl;margin:0}
+.medix-home-grid .n2-home-carousel{
+ min-width:0;display:flex;flex-direction:column;padding:16px;
+ background:var(--mx-panel);border:1px solid var(--mx-line);border-radius:20px;
+}
+.medix-home-grid .n2-home-carousel .medix-section-heading{margin:0 0 14px}
+.medix-home-grid .n2-home-carousel .carousel-container{
+ width:100%;aspect-ratio:16/8;flex:1;min-height:160px;
+ box-shadow:none;border-radius:13px;background:#14120e;
+}
+.medix-home-grid .n2-home-carousel .carousel-slides img{object-fit:contain}
+.medix-home-grid .home-credit{margin:10px 2px 0;font-size:11px}
+.medix-home-grid .medix-slide-missing::before{
+ left:35%;top:10%;width:30%;height:45%;opacity:.75;
+}
+.medix-home-grid .medix-slide-missing::after{
+ font-size:clamp(12px,1.45vw,20px);letter-spacing:.12em;
+ transform:translateY(30%);text-align:center;
+}
+.medix-home-grid .medix-home-summary{
+ min-width:0;padding:16px;background:var(--mx-panel);
+ border:1px solid var(--mx-line);border-radius:20px;display:flex;flex-direction:column;
+}
+.medix-home-summary .n2-heading{margin:0 0 13px!important}
+.medix-home-summary .n2-heading h2{font-size:clamp(17px,1.65vw,24px)!important}
+.medix-home-summary .dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0!important;flex:1;grid-auto-rows:1fr}
+.medix-home-summary .dash-stat-card{
+ min-height:75px!important;padding:9px!important;grid-template-columns:32px minmax(0,1fr)!important;
+ column-gap:7px!important;background:var(--mx-raised)!important;border-radius:12px!important;
+}
+.medix-home-summary .dash-stat-icon{width:32px!important;height:32px!important;border-radius:9px!important;font-size:14px}
+.medix-stat-svg{width:19px;height:19px;color:var(--gold-primary)}
+.medix-home-summary .dash-stat-value{font-size:clamp(17px,1.8vw,25px)!important}
+.medix-home-summary .dash-stat-label{font-size:12px!important}
+.medix-home-summary .dash-stat-desc{display:none}
+.medix-home-activities{margin-top:18px}
+.medix-home-activities .medix-feature-panel,.medix-home-activities .tasks-card{
+ border-radius:17px;border:1px solid var(--mx-line);background:var(--mx-panel);
+}
+/* Academic covers */
+.medix-workspace #coreSection .grid-container{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:15px;align-items:stretch;
+}
+#coreSection .nova-card-outer{min-width:0;perspective:900px}
+#coreSection .nova-card-outer{
+ opacity:1;animation:none;will-change:auto;transform:none;
+}
+#coreSection .nova-card-outer::before,#coreSection .nova-card-outer::after,
+#coreSection .medix-subject-card::before,#coreSection .medix-subject-card::after{display:none!important}
+.medix-workspace #coreSection .subject-card.medix-subject-card{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ width:100%;height:100%;min-height:0;aspect-ratio:auto;gap:0;padding:0;overflow:hidden;
+ border:1px solid var(--mx-line);border-radius:17px;background:var(--mx-panel);
+ text-align:initial;color:var(--beige-main);box-shadow:0 8px 20px #0002;
+ transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+ transition:border-color .2s,box-shadow .2s;
+}
+.medix-workspace #coreSection .subject-card.medix-subject-card:hover,
+.medix-workspace #coreSection .subject-card.medix-subject-card:focus-visible{
+ border-color:var(--gold-primary);box-shadow:0 10px 28px #0004;outline:2px solid transparent;
+}
+.medix-subject-cover{
+ position:relative;display:grid;place-items:center;isolation:isolate;
+ width:100%;aspect-ratio:1.7;overflow:hidden;color:#e3c17a;
+ background:radial-gradient(ellipse at 50% 55%,#4a3920 0%,#292218 42%,#191713 85%);
+ border-bottom:1px solid #715832;
+}
+.medix-cover-grid{
+ position:absolute;inset:0;z-index:-1;opacity:.38;
+ background-image:linear-gradient(#b99a5d24 1px,transparent 1px),linear-gradient(90deg,#b99a5d24 1px,transparent 1px);
+ background-size:18px 18px;mask-image:linear-gradient(135deg,transparent,#000);
+}
+.medix-subject-svg{height:88%;width:auto;max-width:75%;filter:drop-shadow(0 2px 7px #d9b96c26)}
+.medix-art-motif{stroke:#f0d28a}
+.medix-cover-index{
+ position:absolute;top:9px;inset-inline-start:10px;font:700 10px/1.2 var(--font-ui);
+ letter-spacing:.12em;color:#d9b96c;border:1px solid #d9b96c42;border-radius:6px;padding:4px 6px;
+}
+.medix-subject-info{display:flex;flex-direction:column;gap:7px;padding:15px;direction:rtl}
+.medix-subject-label{font:700 9px/1.3 var(--font-ui);letter-spacing:.17em;color:var(--gold-primary)}
+.medix-subject-name{
+ font:700 clamp(13px,1.15vw,16px)/1.35 var(--font-ui);
+ direction:ltr;text-align:right;overflow-wrap:anywhere;
+}
+#coreSection a.medix-subject-card{
+ position:relative;z-index:2;pointer-events:auto!important;cursor:pointer;
+ text-decoration:none;touch-action:manipulation;transform:none!important;
+ opacity:1!important;visibility:visible!important;
+ -webkit-tap-highlight-color:rgba(217,185,108,.18);
+}
+#coreSection a.medix-subject-card>span,#coreSection a.medix-subject-card svg{pointer-events:auto}
+.medix-subject-notice{grid-column:1/-1;align-items:flex-start}
+.medix-subject-meta{display:flex;justify-content:space-between;align-items:center;color:var(--beige-light);font-size:12px;margin-top:4px}
+.medix-subject-meta b{font:700 13px var(--font-ui);color:var(--gold-primary)}
+.medix-subject-track{height:4px;background:var(--mx-line);border-radius:6px;overflow:hidden}
+.medix-subject-track>span{display:block;height:100%;background:linear-gradient(90deg,#a37b30,#eed18b);border-radius:6px}
+.medix-core-empty{grid-column:1/-1;padding:22px;border:1px dashed var(--mx-line);border-radius:14px;color:var(--beige-light)}
+/* Blocks */
+#subjectDetailSection .block-dash-card{
+ position:relative;overflow:hidden;border:1px solid var(--mx-line);border-radius:20px;
+ background:linear-gradient(135deg,var(--mx-panel),var(--mx-raised));
+}
+#subjectDetailSection .block-dash-card::before{
+ content:"";position:absolute;inset-block-start:0;inset-inline-start:0;width:38%;height:2px;
+ background:linear-gradient(90deg,transparent,var(--gold-primary));pointer-events:none;
+}
+#subjectDetailSection .mx-block-locked{
+ background:repeating-linear-gradient(135deg,#ffffff03 0 1px,transparent 1px 9px),var(--mx-panel);
+}
+.block-dash-card .bd-progress-track,.block-dash-card .bd-progress-fill{border-radius:20px}
+.block-dash-card .bd-stats-row{border-radius:13px;background:var(--mx-panel)}
+.block-dash-card .bd-action-btn{border-radius:10px}
+/* Study tools and reader */
+.study-timer-section .timer-display-wrap{
+ position:relative;isolation:isolate;border-radius:50%;
+ background:radial-gradient(circle,#d9b96c0e 0%,transparent 66%);
+ box-shadow:0 0 0 8px #d9b96c08,0 0 0 9px #d9b96c22;
+}
+.study-timer-section .timer-controls .timer-btn,.timer-modes .timer-mode-btn,.focus-adjust button{
+ border-radius:11px;
+}
+.study-timer-section .timer-mode-btn.active{border-color:var(--focus-accent);box-shadow:0 0 0 2px #d9b96c16}
+.medix-calendar-grid{gap:6px}
+.medix-calendar-grid button{
+ min-height:38px;border-radius:10px;transition:border-color .15s,background .15s;
+}
+.medix-calendar-grid button.has-events{box-shadow:inset 0 -2px 0 var(--gold-primary)}
+.medix-calendar-grid button.selected{box-shadow:0 3px 12px #ad80252b}
+.appt-list li{background:var(--mx-panel);border-inline-start:3px solid var(--gold-primary)}
+.countdown-section .time-unit{box-shadow:inset 0 1px 0 #d9b96c18}
+.medix-alarm-settings,.focus-settings{border-radius:14px}
+#mxPdfEditor .mx-toolbar{gap:7px;padding:10px 14px;border-bottom:1px solid #453923}
+#mxPdfEditor .mx-tool{border:1px solid #453923;border-radius:11px;min-width:40px;min-height:40px}
+#mxPdfEditor .mx-tool[aria-pressed="true"]{box-shadow:inset 0 -2px 0 #e3bd67}
+#mxPdfEditor .mx-options{gap:10px;border-bottom:1px solid #453923}
+#pdfViewerModal .pdf-viewer-toolbar{border-bottom:1px solid var(--mx-line)}
+.medix-notification-item{box-shadow:inset 0 1px 0 #d9b96c0c}
+.student-card-shell{box-shadow:0 12px 32px #0003}
+.student-card-shell{
+ background:linear-gradient(145deg,var(--mx-panel),var(--mx-raised));
+ border:1px solid var(--mx-line);position:relative;
+}
+.student-card-shell::before{
+ content:"";position:absolute;top:0;inset-inline-start:18px;width:50px;height:2px;
+ background:var(--gold-primary);pointer-events:none;
+}
+/* MEDIX loading mark */
+#globalLoader{
+ position:relative;width:42px;height:42px;animation:none;border:1px solid var(--border-gold);
+ background:var(--mx-panel);border-radius:50%;
+}
+#globalLoader::before{
+ content:"M";position:absolute;inset:0;display:grid;place-items:center;
+ color:var(--gold-primary);font:800 19px/1 var(--font-ui);
+}
+#globalLoader::after{
+ content:"";position:absolute;inset:-2px;border-radius:50%;
+ border:2px solid transparent;border-top-color:var(--gold-primary);
+ animation:medix-boot-spin .8s linear infinite;
+}
+@keyframes medix-boot-spin{to{transform:rotate(360deg)}}
+/* Navigation */
+.container>.nav-tabs .tab-btn{transition:background .2s,color .2s,border-color .2s}
+.container>.nav-tabs .tab-btn.active{box-shadow:inset 0 0 0 1px #d9b96c38}
+@media(min-width:761px){
+ .container>.nav-tabs .tab-btn{position:relative}
+ .container>.nav-tabs .tab-btn.active::before{
+  content:"";position:absolute;inset-inline-start:-1px;top:25%;height:50%;width:3px;
+  border-radius:4px;background:var(--gold-primary);pointer-events:none;
+ }
+}
+.container>.nav-tabs .tab-btn:focus-visible,.medix-subject-card:focus-visible{
+ outline:2px solid var(--gold-primary)!important;outline-offset:3px;
+}
+html[data-theme="light"] #homeSection .medix-home-grid .n2-hero{
+ background:radial-gradient(ellipse at 80% 45%,#e7d2a3 0%,transparent 38%),linear-gradient(115deg,#fffaf0,#f4e8d0);
+ border-color:#c8ae77;
+}
+html[data-theme="light"] .medix-subject-cover{background:radial-gradient(ellipse at 50% 55%,#514025,#272016 65%,#191713)}
+@media(max-width:1100px){
+ .medix-workspace .medix-home-grid{grid-template-columns:minmax(0,1fr) minmax(245px,.95fr);gap:12px}
+ .medix-home-grid .n2-home-carousel,.medix-home-grid .medix-home-summary{padding:12px}
+}
+@media(max-width:760px){
+ .medix-workspace .medix-home-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .medix-workspace #homeSection .medix-home-grid .n2-hero{min-height:225px;padding:22px;border-radius:19px}
+ #homeSection .n2-hero .n2-hero-copy{max-width:75%}
+ #homeSection .medix-atlas-art{width:42%;right:-5%;opacity:.52}
+ #homeSection .n2-hero-actions{margin-top:15px}
+ .medix-home-grid .n2-home-carousel .carousel-container{aspect-ratio:16/6;min-height:110px}
+ .medix-workspace #coreSection .grid-container{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .medix-subject-info{padding:10px;gap:5px}
+ .medix-subject-cover{aspect-ratio:1.45}
+ .medix-cover-index{top:5px;inset-inline-start:5px;font-size:9px;padding:3px 4px}
+ .medix-home-activities{margin-top:12px}
+ #mxPdfEditor .mx-tool{min-width:36px;min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){
+ .medix-workspace #coreSection .subject-card.medix-subject-card,.container>.nav-tabs .tab-btn{transition:none!important;transform:none!important}
+ #globalLoader::after{animation:none}
+}
+</style>
+
+<script id="medix-core-card-navigation">
+(function () {
+    function openCard(name) {
+        try {
+            openSubject(name);
+        } catch (error) {
+            console.error('MEDIX subject navigation:', error);
+            document.querySelectorAll('.section-content').forEach(section => section.classList.remove('active'));
+            document.getElementById('subjectDetailSection')?.classList.add('active');
+            const title = document.getElementById('subjectDetailTitle');
+            if (title) title.textContent = name;
+            const content = document.getElementById('subjectBlocksContainer');
+            if (content) {
+                const message = document.createElement('p');
+                message.className = 'no-files-msg';
+                message.textContent = 'تعذر عرض البلوكات. حاول فتح المادة مجددًا.';
+                content.replaceChildren(message);
+            }
+            window.scrollTo(0, 0);
+        }
+    }
+    document.addEventListener('click', function (event) {
+        const target = event.target instanceof Element ? event.target.closest('a[data-medix-subject]') : null;
+        if (!target || !target.closest('#coreGrid')) return;
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openCard(target.dataset.medixSubject);
+    }, true);
+})();
+</script>
 </body>
 </html>
