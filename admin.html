@@ -116,14 +116,14 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
         </section>
 
         <section class="view" id="view-progress">
-          <div class="maincard">
-            <div class="sectionhead"><div><h3>متابعة تقدم الطلاب</h3><p>يعرض الملفات التي وضع الطالب عليها «ذاكرته» أو «راجعه»، وآخر تحديث لها.</p></div><button class="btn" id="refreshProgressBtn" type="button"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
-            <div class="notice" id="progressNotice">يُحفظ التقدم بعد تشغيل إعداد Supabase الخاص بالميزة. كل طالب يرى بياناته فقط؛ عرض جميع الطلاب متاح للمالك.</div>
-            <div class="toolbar" style="margin-top:14px"><input class="field" id="progressSearch" placeholder="ابحث باسم الطالب أو البريد..." oninput="renderStudentProgress()"></div>
-            <div class="tablewrap"><table style="min-width:760px"><thead><tr><th>الطالب</th><th>البريد</th><th>ملفات مسجلة</th><th>ذاكرته</th><th>راجعه</th><th>آخر نشاط</th><th>التفاصيل</th></tr></thead><tbody id="progressBody"><tr><td colspan="7">اضغط تحديث لتحميل تقدم الطلاب.</td></tr></tbody></table></div>
-            <div class="msg" id="progressMsg"></div>
-          </div>
-        </section>
+ <div class="maincard">
+  <div class="sectionhead"><div><h3>متابعة تقدم الطلاب</h3><p>اختر طالبًا لعرض تقدمه حسب البلوك والمادة.</p></div><button class="btn" id="refreshProgressBtn" type="button">تحديث</button></div>
+  <div class="notice">تظهر حالات المذاكرة والمراجعة المحفوظة في قاعدة البيانات.</div>
+  <div class="toolbar" style="margin-top:14px"><input class="field" id="progressSearch" placeholder="ابحث باسم الطالب أو البريد..." oninput="renderStudentProgress()"></div>
+  <div class="tablewrap"><table><thead><tr><th>الطالب</th><th>البريد</th><th>التفاصيل</th></tr></thead><tbody id="progressBody"><tr><td colspan="3">جارٍ التحميل...</td></tr></tbody></table></div>
+  <div class="msg" id="progressMsg" role="status"></div>
+ </div>
+</section>
 
         <section class="view" id="view-content">
           <div class="maincard">
@@ -544,53 +544,87 @@ async function loadUsers(){
     renderUsers();updateStats();message('usersMsg','تم تحديث البيانات.');
   }catch(e){message('usersMsg','تعذر تحميل المستخدمين: '+e.message);}
 }
+
+let progressStudents = [];
+let progressRequest = 0;
 async function loadStudentProgress(){
-  message('progressMsg','جارٍ تحميل تقدم الطلاب...');
-  $('progressNotice').textContent='يتم تحميل السجلات المحفوظة في Supabase.';
+  const request = ++progressRequest;
+  message('progressMsg','جارٍ تحميل قائمة الطلاب...');
   try{
-    await verifyOwner();
-    const rows=[];const pageSize=1000;
-    for(let from=0;from<100000;from+=pageSize){
-      const {data,error}=await supabaseClient.from('nova_student_progress').select('user_id,resource_url,resource_title,subject_name,block_code,memorized,reviewed,updated_at').order('updated_at',{ascending:false}).range(from,from+pageSize-1);
-      if(error)throw error;
-      rows.push(...(data||[]));
-      if(!data||data.length<pageSize)break;
-    }
-    studentProgressRows=rows;
+    if(!await verifyOwner()) throw new Error('سجّل الدخول بحساب المالك.');
+    const {data,error}=await supabaseClient.rpc('nova_admin_list');
+    if(error) throw error;
+    if(request!==progressRequest)return;
+    progressStudents=(Array.isArray(data)?data:[]).filter(u=>!u.is_admin && u.user_id);
     renderStudentProgress();
-    $('progressNotice').textContent='تم تحميل تقدم الطلاب من قاعدة البيانات. تظهر هنا الملفات التي حدّد الطالب حالتها.';
-    message('progressMsg',`تم تحميل ${rows.length} سجل تقدم.`);
+    message('progressMsg','اختر «عرض التقدم» بجوار الطالب.');
   }catch(e){
-    studentProgressRows=[];renderStudentProgress();
-    $('progressNotice').textContent='إذا كان الجدول غير موجود، شغّل ملف nova-student-progress.sql في Supabase SQL Editor.';
-    message('progressMsg','تعذر تحميل التقدم: '+e.message);
+    if(request!==progressRequest)return;
+    progressStudents=[];renderStudentProgress();
+    message('progressMsg','تعذر تحميل الطلاب: '+e.message);
   }
 }
 function renderStudentProgress(){
-  const body=$('progressBody');if(!body)return;body.replaceChildren();
-  const query=$('progressSearch').value.trim().toLowerCase();
-  const byUser=new Map();
-  for(const row of studentProgressRows){if(!byUser.has(row.user_id))byUser.set(row.user_id,[]);byUser.get(row.user_id).push(row);}
-  const students=users.filter(u=>!u.is_admin&&(!query||`${u.full_name||u.name||''} ${u.email||''}`.toLowerCase().includes(query)));
+  const body=$('progressBody'); if(!body)return;
+  body.replaceChildren();
+  const q=$('progressSearch').value.trim().toLowerCase();
+  const students=progressStudents.filter(u=>!q || [u.full_name,u.name,u.email].some(v=>String(v||'').toLowerCase().includes(q)));
   for(const student of students){
-    const rows=byUser.get(student.user_id)||[];
     const tr=document.createElement('tr');
-    const latest=rows.reduce((max,r)=>!max||new Date(r.updated_at)>new Date(max)?r.updated_at:max,null);
-    const name=esc(student.full_name||student.name||'طالب');
-    tr.innerHTML=`<td>${name}</td><td dir="ltr">${esc(student.email||'—')}</td><td>${rows.length}</td><td>${rows.filter(r=>r.memorized).length}</td><td>${rows.filter(r=>r.reviewed).length}</td><td>${latest?new Date(latest).toLocaleString('ar-EG'):'—'}</td><td><button type="button" class="btn" data-progress-details="${esc(student.user_id)}">عرض</button></td>`;
-    body.append(tr);
-    const detail=document.createElement('tr');detail.hidden=true;detail.dataset.progressDetail=student.user_id;
-    const cell=document.createElement('td');cell.colSpan=7;
-    cell.innerHTML=rows.length?`<div class="notice"><strong>تفاصيل التقدم — ${name}</strong><div style="margin-top:10px;display:grid;gap:8px">${rows.map(r=>`<div style="padding:9px;border-bottom:1px solid #30291c"><strong>${esc(r.resource_title||'مورد دراسي')}</strong><br><small>${esc(r.subject_name||'—')} · ${esc(r.block_code||'—')} · ${r.memorized?'ذاكرته':''}${r.memorized&&r.reviewed?'، ':''}${r.reviewed?'راجعه':''}</small></div>`).join('')}</div></div>`:'<div class="notice">لا توجد حالات مذاكرة مسجلة لهذا الطالب حتى الآن.</div>';
-    detail.append(cell);body.append(detail);
+    const name=student.full_name||student.name||'طالب';
+    tr.innerHTML='<td>'+esc(name)+'</td><td dir="ltr">'+esc(student.email||'—')+'</td><td><button type="button" class="btn">عرض التقدم</button></td>';
+    const detail=document.createElement('tr');detail.hidden=true;
+    const cell=document.createElement('td');cell.colSpan=3;detail.append(cell);
+    const button=tr.querySelector('button');button.setAttribute('aria-expanded','false');
+    button.addEventListener('click',async()=>{
+      if(!detail.hidden){detail.hidden=true;button.textContent='عرض التقدم';button.setAttribute('aria-expanded','false');return;}
+      detail.hidden=false;button.textContent='إخفاء التفاصيل';button.setAttribute('aria-expanded','true');
+      cell.textContent='جارٍ تحميل تقدم الطالب...';
+      try{
+        if(!await verifyOwner())throw new Error('سجّل الدخول بحساب المالك.');
+        const rows=[];
+        for(let offset=0;;offset+=500){
+          const {data,error}=await supabaseClient.rpc('medix_owner_student_progress',{p_user_id:student.user_id,p_offset:offset});
+          if(error)throw error;
+          rows.push(...(data||[]));
+          if(!data || data.length<500)break;
+        }
+        const memorized=rows.filter(r=>r.memorized).length, reviewed=rows.filter(r=>r.reviewed).length;
+        cell.replaceChildren();
+        const box=document.createElement('div');box.className='notice';
+        const heading=document.createElement('h3');heading.textContent='تقدم '+name;box.append(heading);
+        const summary=document.createElement('p');
+        summary.textContent='السجلات: '+rows.length+' · ذاكرته: '+memorized+' · راجعه: '+reviewed;
+        box.append(summary);
+        if(!rows.length){const empty=document.createElement('p');empty.textContent='لا يوجد تقدم محفوظ لهذا الطالب حتى الآن.';box.append(empty);}
+        const groups=new Map();
+        for(const row of rows){
+          const key=(row.block_code||'—')+' · '+(row.subject_name||'غير محدد');
+          if(!groups.has(key))groups.set(key,[]);
+          groups.get(key).push(row);
+        }
+        for(const [key,items] of groups){
+          const group=document.createElement('details');group.style.marginTop='12px';
+          const title=document.createElement('summary');
+          title.textContent=key+' — ذاكرته '+items.filter(r=>r.memorized).length+' / راجعه '+items.filter(r=>r.reviewed).length;
+          group.append(title);
+          for(const r of items){
+            const line=document.createElement('p');
+            const date=r.updated_at?new Date(r.updated_at).toLocaleString('ar-EG'):'—';
+            line.textContent=(r.resource_title||'مورد دراسي')+' · '+(r.memorized?'ذاكره':'لم يسجل المذاكرة')+' · '+(r.reviewed?'راجعه':'لم يسجل المراجعة')+' · '+date;
+            group.append(line);
+          }
+          box.append(group);
+        }
+        cell.append(box);
+      }catch(e){
+        cell.textContent='تعذر تحميل التقدم. تأكد من تشغيل ملف SQL في Supabase ثم أعد المحاولة. '+e.message;
+      }
+    });
+    body.append(tr,detail);
   }
-  if(!students.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="7">لا توجد نتائج مطابقة.</td>';body.append(tr);}
+  if(!students.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="3">لا توجد نتائج مطابقة.</td>';body.append(tr);}
 }
-document.getElementById('progressBody').addEventListener('click',event=>{
-  const button=event.target.closest('[data-progress-details]');if(!button)return;
-  const row=document.querySelector(`[data-progress-detail="${CSS.escape(button.dataset.progressDetails)}"]`);
-  if(row)row.hidden=!row.hidden;
-});
 document.getElementById('refreshProgressBtn').addEventListener('click',loadStudentProgress);
 function updateStats(){
   $('totalUsers').textContent=users.length;
