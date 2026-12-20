@@ -8541,5 +8541,90 @@ html[data-theme="light"] .medix-subject-cover{background:radial-gradient(ellipse
 })();
 </script>
 
+<script>
+// Progress snapshots for the MEDIX schema (user_id, device_id, snapshot, updated_at).
+(()=>{
+ const deviceKey='medix_progress_device_v1';
+ function device(){
+  let id=localStorage.getItem(deviceKey);
+  if(!id){id=crypto.randomUUID();localStorage.setItem(deviceKey,id);}
+  return id;
+ }
+ const localKey=u=>'medix_progress_snapshot_v1:'+u;
+ function read(u){try{return JSON.parse(localStorage.getItem(localKey(u))||'{}');}catch{return {};}}
+ function save(u,s){localStorage.setItem(localKey(u),JSON.stringify(s));}
+ function merge(target,source){
+  for(const [id,row] of Object.entries(source||{})){
+   if(!row||typeof row!=='object')continue;
+   if(!target[id]||String(row.changed_at||'')>String(target[id].changed_at||''))target[id]=row;
+  }
+ }
+ function message(text){
+  let el=document.getElementById('medixProgressSyncState');
+  if(!el){const card=document.getElementById('dashStatMemorized')?.closest('.dash-stat-card');if(!card)return;el=document.createElement('small');el.id='medixProgressSyncState';card.append(el);}
+  el.textContent=text;el.hidden=!text;
+ }
+ let flight=null, again=false;
+ async function synchronize(){
+  if(flight){again=true;return flight;}
+  const job=(async()=>{
+   do{
+    again=false;
+    const {data:session,error:se}=await supabaseClient.auth.getSession();
+    if(se)throw se;
+    const u=session?.session?.user?.id;
+    if(!u||getUserKey()!==u)return;
+    const {data:rows,error}=await supabaseClient.from('nova_student_progress')
+     .select('device_id,snapshot,updated_at').eq('user_id',u);
+    if(error)throw error;
+    if(getUserKey()!==u)return;
+    const cloud={};
+    for(const row of rows||[])merge(cloud,row.snapshot?.files);
+    const local=read(u), files={...cloud};
+    merge(files,local.files);
+    // Import pre-snapshot progress stored on this device without overwriting cloud entries.
+    for(const [id,status] of Object.entries(getFileStatusMap())){
+     if(!status||typeof status!=='object'||files[id])continue;
+     const meta=window.getProgressMetadata(id)||{};
+     files[id]={...meta,memorized:!!status.memorized,reviewed:!!status.reviewed,changed_at:new Date().toISOString()};
+    }
+    const current=read(u);
+    merge(files,current.files);
+    save(u,{files});
+    const map={};
+    for(const [id,row] of Object.entries(files))map[id]={memorized:!!row.memorized,reviewed:!!row.reviewed};
+    saveFileStatusMap(map);
+    const own=(rows||[]).find(r=>r.device_id===device());
+    if((Object.keys(files).length || own) && JSON.stringify(own?.snapshot?.files||{})!==JSON.stringify(files)){
+     const {error:writeError}=await supabaseClient.from('nova_student_progress').upsert({
+      user_id:u,device_id:device(),snapshot:{version:1,files},updated_at:new Date().toISOString()
+     },{onConflict:'user_id,device_id'});
+     if(writeError)throw writeError;
+    }
+    message('');
+    updateDashboardStats();refreshBlockCards();updatePdfStatusButtons();updateAudioStatusButtons();
+    if(currentSubjectModal.subject&&document.getElementById('dynamicSubjectModal'))refreshSubjectModal();
+    if(typeof n2Home==='function')n2Home();
+   }while(again);
+  })();
+  flight=job;
+  try{await job;}catch(e){message('التقدم محفوظ على الجهاز، تعذرت المزامنة');console.warn('MEDIX snapshot:',e.message);}
+  finally{if(flight===job)flight=null;}
+ }
+ window.persistStudentProgress=(url,status)=>{
+  const u=getUserKey();if(!u||u==='guest')return;
+  const id=window.medixProgressKey?window.medixProgressKey(url):url;
+  const state=read(u);state.files=state.files||{};
+  state.files[id]={...(window.getProgressMetadata(id)||{}),memorized:!!status.memorized,reviewed:!!status.reviewed,changed_at:new Date().toISOString()};
+  save(u,state);message('جارٍ المزامنة…');void synchronize();
+ };
+ window.syncStudentProgressFromCloud=synchronize;
+ window.addEventListener('online',()=>void synchronize());
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void synchronize();});
+ // Also retry after sign-in or a temporary network failure.
+ setInterval(()=>{if(!document.hidden && getUserKey()!=='guest' && navigator.onLine)void synchronize();},60000);
+})();
+</script>
+
 </body>
 </html>
