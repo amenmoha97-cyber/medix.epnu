@@ -1984,7 +1984,7 @@ html[data-theme="light"] .bd-action-btn.summary-action-btn{color:#6745a2}html[da
             <div class="home-credit"><strong>MEDIX</strong> — FOM-EPNU</div>
         </div>
         <div class="home-overview medix-home-summary" aria-label="نظرة عامة على الدراسة">
-            <div class="n2-heading"><h2>نظرة عامة على الدراسة</h2></div>
+            <div class="n2-heading"><h2>نظرة عامة على الدراسة</h2></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12px"><span role="status" id="mxSyncLabel" style="overflow-wrap:anywhere">في انتظار المزامنة</span><button type="button" class="n2-btn" onclick="syncStudentProgressFromCloud()">مزامنة الآن</button></div>
             <div class="dash-stats">
                 <div class="dash-stat-card"><div class="dash-stat-icon"><svg class="medix-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h12a3 3 0 0 1 3 3V20H7a3 3 0 0 1-3-3zM4 17a3 3 0 0 1 3-3h12M11 7v5m-2.5-2.5h5"/></svg></div><div class="dash-stat-value">B2 — CVS</div><div class="dash-stat-label">البلوك الحالي</div><div class="dash-stat-desc">Current Block</div></div>
                 <div class="dash-stat-card"><div class="dash-stat-icon"><svg class="medix-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15l4-5 3 3 6-8m-4 0h4v4"/></svg></div><div class="dash-stat-value" id="dashStatProgress">0%</div><div class="dash-stat-label">التقدم الأكاديمي</div><div class="dash-stat-desc">Academic Progress</div></div>
@@ -2676,50 +2676,6 @@ document.addEventListener('click', event => {
                 }
             }
             return { subject_name: '', block_code: '', resource_title: String(url).split('/').pop() || 'مورد دراسي' };
-        }
-        async function persistStudentProgress(url, status) {
-            try {
-                const { data, error } = await supabaseClient.auth.getSession();
-                if (error) throw error;
-                const user = data?.session?.user;
-                if (!user?.id) return;
-                const meta = getProgressMetadata(url);
-                const { error: saveError } = await supabaseClient.from('nova_student_progress').upsert({
-                    user_id: user.id, resource_url: url, subject_name: meta.subject_name, block_code: meta.block_code,
-                    resource_title: meta.resource_title, memorized: !!status.memorized, reviewed: !!status.reviewed,
-                    updated_at: new Date().toISOString()
-                }, { onConflict: 'user_id,resource_url' });
-                if (saveError) throw saveError;
-            } catch (error) { console.warn('Student progress was saved locally but cloud sync failed:', error.message); }
-        }
-        async function syncStudentProgressFromCloud() {
-            try {
-                const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-                if (sessionError) throw sessionError;
-                const userId = sessionData?.session?.user?.id;
-                if (!userId) return;
-                const { data: rows, error } = await supabaseClient.from('nova_student_progress').select('resource_url,subject_name,block_code,resource_title,memorized,reviewed').eq('user_id', userId);
-                if (error) throw error;
-                const map = getFileStatusMap();
-                const cloudUrls = new Set();
-                for (const row of rows || []) {
-                    cloudUrls.add(row.resource_url);
-                    map[row.resource_url] = { memorized: !!row.memorized, reviewed: !!row.reviewed };
-                }
-                saveFileStatusMap(map);
-                const pending = Object.entries(map).filter(([url, status]) => !cloudUrls.has(url) && (status.memorized || status.reviewed)).map(([url, status]) => {
-                    const meta = getProgressMetadata(url);
-                    return { user_id: userId, resource_url: url, subject_name: meta.subject_name, block_code: meta.block_code, resource_title: meta.resource_title, memorized: !!status.memorized, reviewed: !!status.reviewed, updated_at: new Date().toISOString() };
-                });
-                if (pending.length) {
-                    const { error: saveError } = await supabaseClient.from('nova_student_progress').upsert(pending, { onConflict: 'user_id,resource_url' });
-                    if (saveError) throw saveError;
-                }
-                updateDashboardStats();
-                refreshBlockCards();
-                if (currentSubjectModal.subject && document.getElementById('dynamicSubjectModal')) refreshSubjectModal();
-                if (typeof n2Home === 'function') n2Home();
-            } catch (error) { console.warn('Student progress cloud sync is unavailable:', error.message); }
         }
         function getFileStatus(url) {
             const m = getFileStatusMap();
@@ -5659,7 +5615,7 @@ async function showMainApp(name){if(naBusy)return;naBusy=true;try{const {data:s,
 // Maintenance check: owners may enter; students see the maintenance screen.
 try{const {data:maintenance,error:maintenanceError}=await supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message').eq('id',1).single();if(maintenanceError)throw maintenanceError;if(maintenance?.maintenance_mode===true&&!(await supabaseClient.rpc('nova_is_super_admin')).data){novaGate('MEDIX تحت الصيانة',maintenance.maintenance_message||'المنصة تحت الصيانة مؤقتًا. يرجى المحاولة لاحقًا.');return;}}catch(maintenanceReadError){console.warn('MEDIX maintenance setting could not be read; access remains available:',maintenanceReadError.message);}
 novaAnnouncementLoadForStudent();
-document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');if(!naActive){naActive=true;novaEnterApprovedApp(naAdmin?'MINO':(naEditorProfile?.display_name||name||s.session.user.email||'Student'));medixTrackSiteEvent('page_view');medixNotificationsRefresh();}document.getElementById('authOverlay').removeAttribute('aria-busy');loadNOVAAdminFiles().then(()=>{novaSubscribeContentRealtime();novaRefreshVisibleContent();syncStudentProgressFromCloud();}).catch(error=>console.warn('Content loaded after sign-in:',error));}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات MEDIX Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
+document.getElementById('novaAccessGate').hidden=true;document.body.classList.remove('nova-locked');if(!naActive){localStorage.setItem('nova_active_user',JSON.stringify({name:name||s.session.user.email,email:s.session.user.email,supabaseId:s.session.user.id}));naActive=true;novaEnterApprovedApp(naAdmin?'MINO':(naEditorProfile?.display_name||name||s.session.user.email||'Student'));medixTrackSiteEvent('page_view');medixNotificationsRefresh();}document.getElementById('authOverlay').removeAttribute('aria-busy');loadNOVAAdminFiles().then(()=>{novaSubscribeContentRealtime();novaRefreshVisibleContent();syncStudentProgressFromCloud();}).catch(error=>(console.warn('Content loaded after sign-in:',error),syncStudentProgressFromCloud()));}catch(e){console.error('Access check',e);novaGate('تعذر التحقق من الصلاحيات','تحقق من الاتصال ومن تثبيت إعدادات MEDIX Access في Supabase ثم أعد المحاولة.');}finally{naBusy=false;}}
 function novaEditorOpen(){if(!naEditorProfile)return;location.href=new URL('editor.html',document.baseURI).href;}
 async function novaOwnerConsoleOpen(){
  const trigger=document.getElementById('novaOwnerConsoleButton');if(trigger.hidden)return;
@@ -7655,14 +7611,7 @@ async function importMedixBackup(input) {
    try {
     const {data:session,error}=await supabaseClient.auth.getSession();
     if(error||session?.session?.user?.id!==user)throw Error('Session unavailable');
-    const rows=Object.entries(data.maps.nova_file_status).filter(([url,v])=>typeof url==='string'&&medixPlainObject(v)).map(([url,v])=>{
-     const meta=getProgressMetadata(url);
-     return {user_id:user,resource_url:url,subject_name:meta.subject_name,block_code:meta.block_code,resource_title:meta.resource_title,memorized:!!v.memorized,reviewed:!!v.reviewed,updated_at:new Date().toISOString()};
-    });
-    for(let i=0;i<rows.length;i+=100){
-     const {error}=await supabaseClient.from('nova_student_progress').upsert(rows.slice(i,i+100),{onConflict:'user_id,resource_url'});
-     if(error)throw error;
-    }
+    for(const [url,s] of Object.entries(data.maps.nova_file_status))if(s)window.persistStudentProgress(url,s);
    } catch(e){medixBackupStatus('تم الاسترجاع محليًا. تعذرت مزامنة التقدم مع السحابة.');}
   }
  } catch(e){console.warn('Backup import failed',e);medixBackupStatus('تعذر الاسترجاع. تأكد أن الملف نسخة MEDIX لنفس الحساب وأن مساحة التخزين كافية.');}
@@ -8458,57 +8407,72 @@ html[data-theme="light"] .medix-subject-cover{background:radial-gradient(ellipse
   const pending=readPending();pending[id]={status:{memorized:!!status.memorized,reviewed:!!status.reviewed},meta,token:Date.now()+':'+Math.random()};
   writePending(pending);
  }
- async function flush(){
-  const user=getUserKey();if(user==='guest')return;
-  if(flight){await flight;if(getUserKey()===user&&Object.keys(readPending()).length)return flush();return;}
-  const job=(async()=>{
-   try{
-    const {data,error}=await supabaseClient.auth.getSession();if(error||data?.session?.user?.id!==user)throw Error('Session unavailable');
-    while(getUserKey()===user){
-     const pending=readPending(),entries=Object.entries(pending);if(!entries.length){statusMessage('');return;}
-     const batch=entries.slice(0,100);
-     const rows=batch.map(([id,p])=>({user_id:user,resource_url:id,subject_name:p.meta?.subject_name||'',block_code:p.meta?.block_code||'',resource_title:p.meta?.resource_title||id,memorized:!!p.status.memorized,reviewed:!!p.status.reviewed,updated_at:new Date().toISOString()}));
-     const result=await supabaseClient.from('nova_student_progress').upsert(rows,{onConflict:'user_id,resource_url'});
-     if(result.error)throw result.error;
-     if(getUserKey()!==user)return;
-     const latest=readPending();for(const [id,p] of batch)if(latest[id]?.token===p.token)delete latest[id];writePending(latest);
-    }
-   }catch(error){statusMessage('محفوظ على الجهاز، المزامنة معلّقة');console.warn('MEDIX progress sync:',error.message);}
-  })();
-  flight=job;try{await job;}finally{if(flight===job)flight=null;}
+ let busy=false, repeat=false, retry=false;
+ function report(text){
+  const el=document.getElementById('mxSyncLabel');
+  if(el)el.textContent=text;
+ }
+ function row(id,s,meta){
+  const m=metadata.get(id)||meta||window.getProgressMetadata(id)||{};
+  return {resource_title:m.resource_title||'ملف دراسي',subject_name:m.subject_name||'',block_code:m.block_code||'',memorized:!!s.memorized,reviewed:!!s.reviewed};
  }
  window.persistStudentProgress=(url,status)=>{
-  const user=getUserKey(),id=key(url);if(user==='guest'||!id)return;
-  queue(user,id,status,window.getProgressMetadata(id));statusMessage('جارٍ المزامنة…');void flush();
+  const u=getUserKey(),id=key(url);
+  if(u==='guest'||!id){report('تعذّر تحديد الحساب. سجّل الدخول مجددًا.');return;}
+  try{queue(u,id,status,window.getProgressMetadata(id));void flush();}
+  catch(e){report('تعذر حفظ التعديل على الجهاز. راجع مساحة التخزين.');}
  };
- window.syncStudentProgressFromCloud=async()=>{
-  const user=getUserKey();if(user==='guest')return;
-  if(syncFlight)return syncFlight;
-  const job=(async()=>{
-   normalize();await flush();if(getUserKey()!==user)return;
-   const rev=revision;
-   try{
-    const {data:session,error:se}=await supabaseClient.auth.getSession();if(se||session?.session?.user?.id!==user)throw Error('Session unavailable');
-    const {data,error}=await supabaseClient.from('nova_student_progress').select('resource_url,subject_name,block_code,resource_title,memorized,reviewed,updated_at').eq('user_id',user);
-    if(error)throw error;if(getUserKey()!==user||revision!==rev)return;
-    const map=normalize(),winners=new Map(),pending=readPending();
-    for(const row of data||[]){
-     const id=key(row.resource_url,row),prev=winners.get(id);
-     if(!prev||String(row.updated_at||'')>String(prev.updated_at||'')||(row.updated_at===prev.updated_at&&row.resource_url===id))winners.set(id,row);
+ window.syncStudentProgressFromCloud=flush;
+ async function flush(){
+  if(busy){repeat=true;return;}
+  busy=true;
+  try{
+   do{
+    repeat=false;
+    const u=getUserKey();
+    if(u==='guest'){report('سجّل الدخول لمزامنة التقدم');return;}
+    report('جارٍ حفظ التقدم…');
+    const {data:session,error:se}=await supabaseClient.auth.getSession();
+    if(se||session?.session?.user?.id!==u||getUserKey()!==u)throw Error('الجلسة لا تطابق الحساب. سجّل الدخول مجددًا.');
+    const pending=readPending(), changes=Object.create(null), initial=Object.create(null);
+    const marker='medix_v3_import:'+u, first=!localStorage.getItem(marker);
+    if(first){
+     for(const [url,s] of Object.entries(normalize())){
+      if(s&&(s.memorized||s.reviewed))initial[key(url)]=row(key(url),s);
+     }
     }
-    for(const [id,row] of winners){
-     if(pending[id])continue;
-     map[id]={memorized:!!row.memorized,reviewed:!!row.reviewed};
-     if(row.resource_url!==id&&id.startsWith('medix:file:'))queue(user,id,map[id],metadata.get(id)||row);
+    for(const [url,p] of Object.entries(pending)){
+     const id=key(url,p.meta);
+     changes[id]=row(id,p.status,p.meta);
     }
-    for(const [id,p] of Object.entries(readPending()))map[key(id)]=p.status;
-    saveFileStatusMap(map);updateDashboardStats();refreshBlockCards();updatePdfStatusButtons();updateAudioStatusButtons();
-    if(currentSubjectModal.subject&&document.getElementById('dynamicSubjectModal'))refreshSubjectModal();
-    if(typeof n2Home==='function')n2Home();await flush();
-   }catch(error){statusMessage('تعذر تحديث التقدم من السحابة حاليًا');console.warn('MEDIX progress:',error.message);}
-  })();
-  syncFlight=job;try{await job;}finally{if(syncFlight===job)syncFlight=null;}
- };
+    const {data,error}=await supabaseClient.rpc('medix_sync_v3',{p_user:u,p_changes:changes,p_import:initial});
+    if(error)throw error;
+    if(getUserKey()!==u)continue;
+    if(!data?.synced_at||!data.files)throw Error('لم يصل تأكيد الحفظ');
+    for(const [id,s] of Object.entries(changes)){
+     const r=data.files[id];
+     if(!r||r.memorized!==s.memorized||r.reviewed!==s.reviewed)throw Error('تعذّر تأكيد حالة الملف');
+    }
+    const latest=readPending();
+    for(const [id,p] of Object.entries(pending))if(latest[id]?.token===p.token)delete latest[id];
+    const map=Object.create(null);
+    for(const [id,s] of Object.entries(data.files)){
+     if(s&&typeof s==='object')map[key(id,s)]={memorized:s.memorized===true,reviewed:s.reviewed===true};
+    }
+    for(const [url,p] of Object.entries(latest))map[key(url,p.meta)]=p.status;
+    saveFileStatusMap(map);writePending(latest);localStorage.setItem(marker,'1');
+    retry=false;
+    report('تمت المزامنة · '+new Date(data.synced_at).toLocaleTimeString('ar-EG')+' · ملفات عليها علامات '+Object.values(map).filter(s=>s.memorized||s.reviewed).length);
+    try{updateDashboardStats();refreshBlockCards();updatePdfStatusButtons();updateAudioStatusButtons();
+     if(currentSubjectModal.subject&&document.getElementById('dynamicSubjectModal'))refreshSubjectModal();
+     if(typeof n2Home==='function')n2Home();
+    }catch(e){console.warn('Progress display',e);}
+   }while(repeat);
+  }catch(e){retry=true;report('تعذرت المزامنة · '+(e.code||'')+' '+String(e.message||'تحقق من الاتصال').slice(0,170));}
+  finally{busy=false;}
+ }
+ setInterval(()=>{if(retry&&!document.hidden&&getUserKey()!=='guest')void flush();},30000);
+
  window.toggleFileStatus=(url,field,event)=>{
   if(event){event.preventDefault();event.stopPropagation();}
   if(!['memorized','reviewed'].includes(field)||!url)return;
@@ -8538,91 +8502,6 @@ html[data-theme="light"] .medix-subject-cover{background:radial-gradient(ellipse
  window.addEventListener('online',()=>{if(getUserKey()!=='guest')void window.syncStudentProgressFromCloud();});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&getUserKey()!=='guest')void window.syncStudentProgressFromCloud();});
  setInterval(()=>{if(!document.hidden&&getUserKey()!=='guest'&&Object.keys(readPending()).length)void flush();},30000);
-})();
-</script>
-
-<script>
-// Progress snapshots for the MEDIX schema (user_id, device_id, snapshot, updated_at).
-(()=>{
- const deviceKey='medix_progress_device_v1';
- function device(){
-  let id=localStorage.getItem(deviceKey);
-  if(!id){id=crypto.randomUUID();localStorage.setItem(deviceKey,id);}
-  return id;
- }
- const localKey=u=>'medix_progress_snapshot_v1:'+u;
- function read(u){try{return JSON.parse(localStorage.getItem(localKey(u))||'{}');}catch{return {};}}
- function save(u,s){localStorage.setItem(localKey(u),JSON.stringify(s));}
- function merge(target,source){
-  for(const [id,row] of Object.entries(source||{})){
-   if(!row||typeof row!=='object')continue;
-   if(!target[id]||String(row.changed_at||'')>String(target[id].changed_at||''))target[id]=row;
-  }
- }
- function message(text){
-  let el=document.getElementById('medixProgressSyncState');
-  if(!el){const card=document.getElementById('dashStatMemorized')?.closest('.dash-stat-card');if(!card)return;el=document.createElement('small');el.id='medixProgressSyncState';card.append(el);}
-  el.textContent=text;el.hidden=!text;
- }
- let flight=null, again=false;
- async function synchronize(){
-  if(flight){again=true;return flight;}
-  const job=(async()=>{
-   do{
-    again=false;
-    const {data:session,error:se}=await supabaseClient.auth.getSession();
-    if(se)throw se;
-    const u=session?.session?.user?.id;
-    if(!u||getUserKey()!==u)return;
-    const {data:rows,error}=await supabaseClient.from('nova_student_progress')
-     .select('device_id,snapshot,updated_at').eq('user_id',u);
-    if(error)throw error;
-    if(getUserKey()!==u)return;
-    const cloud={};
-    for(const row of rows||[])merge(cloud,row.snapshot?.files);
-    const local=read(u), files={...cloud};
-    merge(files,local.files);
-    // Import pre-snapshot progress stored on this device without overwriting cloud entries.
-    for(const [id,status] of Object.entries(getFileStatusMap())){
-     if(!status||typeof status!=='object'||files[id])continue;
-     const meta=window.getProgressMetadata(id)||{};
-     files[id]={...meta,memorized:!!status.memorized,reviewed:!!status.reviewed,changed_at:new Date().toISOString()};
-    }
-    const current=read(u);
-    merge(files,current.files);
-    save(u,{files});
-    const map={};
-    for(const [id,row] of Object.entries(files))map[id]={memorized:!!row.memorized,reviewed:!!row.reviewed};
-    saveFileStatusMap(map);
-    const own=(rows||[]).find(r=>r.device_id===device());
-    if((Object.keys(files).length || own) && JSON.stringify(own?.snapshot?.files||{})!==JSON.stringify(files)){
-     const {error:writeError}=await supabaseClient.from('nova_student_progress').upsert({
-      user_id:u,device_id:device(),snapshot:{version:1,files},updated_at:new Date().toISOString()
-     },{onConflict:'user_id,device_id'});
-     if(writeError)throw writeError;
-    }
-    message('');
-    updateDashboardStats();refreshBlockCards();updatePdfStatusButtons();updateAudioStatusButtons();
-    if(currentSubjectModal.subject&&document.getElementById('dynamicSubjectModal'))refreshSubjectModal();
-    if(typeof n2Home==='function')n2Home();
-   }while(again);
-  })();
-  flight=job;
-  try{await job;}catch(e){message('التقدم محفوظ على الجهاز، تعذرت المزامنة');console.warn('MEDIX snapshot:',e.message);}
-  finally{if(flight===job)flight=null;}
- }
- window.persistStudentProgress=(url,status)=>{
-  const u=getUserKey();if(!u||u==='guest')return;
-  const id=window.medixProgressKey?window.medixProgressKey(url):url;
-  const state=read(u);state.files=state.files||{};
-  state.files[id]={...(window.getProgressMetadata(id)||{}),memorized:!!status.memorized,reviewed:!!status.reviewed,changed_at:new Date().toISOString()};
-  save(u,state);message('جارٍ المزامنة…');void synchronize();
- };
- window.syncStudentProgressFromCloud=synchronize;
- window.addEventListener('online',()=>void synchronize());
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)void synchronize();});
- // Also retry after sign-in or a temporary network failure.
- setInterval(()=>{if(!document.hidden && getUserKey()!=='guest' && navigator.onLine)void synchronize();},60000);
 })();
 </script>
 
