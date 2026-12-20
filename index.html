@@ -3378,7 +3378,7 @@ document.addEventListener('click', event => {
             pdfCurrentList = list && list.length ? list : [{ name, url }];
             pdfCurrentIndex = pdfCurrentList.findIndex(f => f.url === url);
             if (pdfCurrentIndex < 0) { pdfCurrentList = [{ name, url }]; pdfCurrentIndex = 0; }
-            pdfCurrentFile = { url, name, subject, block, type, subType };
+            pdfCurrentFile = { url, name, subject, block, type, subType }; window.mxSetTest?.(pdfCurrentFile);
             pdfZoomLevel = 1;
             document.getElementById('pdfViewerModal').style.display = 'flex';
             document.getElementById('pdfTitle').innerText = name;
@@ -8505,5 +8505,121 @@ html[data-theme="light"] .medix-subject-cover{background:radial-gradient(ellipse
 })();
 </script>
 
+<script>
+(()=>{
+const css=document.createElement('style');
+css.textContent=`
+#mxQ{width:min(630px,94vw);max-height:88dvh;overflow:auto;background:#101d2b;color:#f4f6fb;border:1px solid #435168;border-radius:22px;padding:20px;font:16px/1.7 system-ui;box-sizing:border-box}
+#mxQ::backdrop{background:#030811cc}
+#mxQ button,#mxTest{background:#f4cc72;color:#181e29;border:0;border-radius:12px;padding:10px 15px;font:700 15px system-ui;cursor:pointer}
+#mxTest{white-space:nowrap;padding:8px}
+#mxQ button:disabled{opacity:.48;cursor:default}
+#mxQ .line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#mxQ .choice{display:block;text-align:left;width:100%;margin:9px 0;padding:14px;color:#eff5ff;background:#1d3046;border:2px solid transparent;font-weight:500}
+#mxQ .choice[aria-pressed=true]{border-color:#f4cc72;background:#374051}
+#mxQ progress{accent-color:#f4cc72;width:100%}
+#mxQ small{color:#c6d2df}
+#mxQ article{border-top:1px solid #41536a;padding:15px 0}
+#mxQ h3{line-height:1.5}
+#mxQ .good{color:#83edc0}
+#mxQ .bad{color:#ffaaaa}`;
+document.head.append(css);
+const dialog=document.createElement('dialog');
+dialog.id='mxQ';dialog.dir='rtl';dialog.setAttribute('aria-label','اختبر نفسك');document.body.append(dialog);
+const add=(parent,tag,label,cls='')=>{
+ const el=document.createElement(tag);el.className=cls;el.textContent=label;parent.append(el);return el;
+};
+const button=(p,t,fn,c)=>{const b=add(p,'button',t,c);b.type='button';b.onclick=fn;return b};
+const shuffle=n=>{
+ const a=Array.from({length:n},(_,i)=>i);
+ for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+};
+let epoch=0;
+dialog.onclose=()=>{epoch++;dialog.replaceChildren()};
+const launch=button(document.body,'اختبر نفسك',start);
+launch.id='mxTest';launch.hidden=true;
+document.getElementById('mxLaunchEditor').before(launch);
+window.mxSetTest=async file=>{
+ if(dialog.open)dialog.close();
+ launch.hidden=true;
+ if(!file||!medixDownloadSources.has(file.url)||!/[.]pdf$/i.test(medixResourceKey(file.url)))return;
+ try{
+ const {data,error}=await supabaseClient.rpc('mx_practice',{file_path:medixResourceKey(file.url),expected_version:'status'});
+ if(file===pdfCurrentFile&&!error&&data?.status==='ready')launch.hidden=false;
+ }catch{}
+};
+async function start(){
+ const file=pdfCurrentFile;
+ if(!file||!mxBlockCanOpen(file.block)||!mxResourceCanOpen(file.url))return;
+ const path=medixResourceKey(file.url),id=++epoch;
+ dialog.showModal();
+ const live=()=>dialog.open&&id===epoch;
+ function header(title){
+ dialog.replaceChildren();dialog.scrollTop=0;
+ const bar=add(dialog,'div','','line');
+ add(bar,'strong',title);button(bar,'إغلاق',()=>dialog.close());
+ add(dialog,'small',file.name);
+ }
+ async function rpc(params){
+ const {data,error}=await supabaseClient.rpc('mx_practice',{file_path:path,...params});
+ if(error||!data)throw Error();return data;
+ }
+ let quiz,order,options,answers,index;
+ async function load(){
+ header('جاري فتح الاختبار…');
+ try{
+ quiz=await rpc({});
+ if(!live())return;
+ if(quiz.status!=='ready'){
+ header(quiz.status==='failed'?'تعذّر إعداد الاختبار. راجع إدارة المنصة.':'الاختبار قيد التحضير. جرّب لاحقًا.');
+ return;
+ }
+ header('اختبر نفسك · 20 سؤال');
+ add(dialog,'p','اختر إجابة واحدة لكل سؤال. بعد التسليم هتشوف نتيجتك وشرح كل إجابة بالعربي.');
+ add(dialog,'small','الأسئلة مولّدة بالذكاء الاصطناعي وقد تخطئ. راجع المحاضرة للتأكد.');
+ if(quiz.last!=null)add(dialog,'p','آخر نتيجة '+quiz.last*5+'٪');
+ button(add(dialog,'p',''),'ابدأ الاختبار',begin);
+ }catch{if(live()){header('تعذّر فتح الاختبار. تحقق من الاتصال وصلاحية الحساب.');button(dialog,'حاول تاني',load)}}
+ }
+ function begin(){
+ order=shuffle(20);options=order.map(()=>shuffle(4));answers=Array(20).fill(null);index=0;render();
+ }
+ function render(){
+ const i=order[index],q=quiz.items[i];
+ header('سؤال '+(index+1)+' من 20');
+ const progress=add(dialog,'progress','');progress.max=20;progress.value=answers.filter(x=>x!==null).length;
+ const body=add(dialog,'section','');body.dir='ltr';body.lang='en';
+ add(body,'h3',q.question);
+ options[i].forEach((k,j)=>{
+ const choice=button(body,'ABCD'[j]+'. '+q.options[k],()=>{answers[i]=k;render()},'choice');
+ choice.setAttribute('aria-pressed',String(answers[i]===k));
+ });
+ const nav=add(dialog,'div','','line');
+ button(nav,'السابق',()=>{index--;render()}).disabled=!index;
+ button(nav,index===19?'تسليم الإجابات':'التالي',()=>{if(index===19)submit();else{index++;render()}}).disabled=answers[i]===null;
+ }
+ async function submit(){
+ header('جاري التصحيح…');
+ try{
+ const r=await rpc({answers,expected_version:quiz.version});
+ if(!live())return;
+ if(r.status!=='graded')throw Error();
+ header('نتيجتك '+r.score*5+'٪ · '+r.score+' من 20');
+ button(add(dialog,'p',''),'إعادة الاختبار',begin);
+ for(const [j,i] of order.entries()){
+ const a=add(dialog,'article',''),q=quiz.items[i],key=r.items[i],ok=answers[i]===key.correct;
+ add(a,'strong',(j+1)+' · '+(ok?'إجابة صحيحة':'إجابة غير صحيحة'),ok?'good':'bad');
+ add(a,'h3',q.question).dir='ltr';
+ if(!ok)add(a,'div','Your answer — '+q.options[answers[i]],'bad').dir='ltr';
+ add(a,'div','Correct answer — '+q.options[key.correct],'good').dir='ltr';
+ add(a,'p',key.explanation);add(a,'small','راجع صفحة '+key.page+' في الملف');
+ }
+ }catch{if(live()){header('تعذّر التصحيح. تحقق من الاتصال أو أعد فتح الملف لو اتحدّث.');button(dialog,'الرجوع للإجابات',render)}}
+ }
+ await load();
+}
+})();
+</script>
 </body>
 </html>
