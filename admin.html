@@ -118,7 +118,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
         <section class="view" id="view-progress">
  <div class="maincard">
   <div class="sectionhead"><div><h3>متابعة تقدم الطلاب</h3><p>اختر طالبًا لعرض تقدمه حسب البلوك والمادة.</p></div><button class="btn" id="refreshProgressBtn" type="button">تحديث</button></div>
-  <div class="notice">تظهر حالات المذاكرة والمراجعة المحفوظة في قاعدة البيانات.</div>
+  <div class="notice">تقرير المزامنة V3 · الأعداد حسب علامات الطالب. قد يُعرض وقت الاستيراد للملفات القديمة.</div>
   <div class="toolbar" style="margin-top:14px"><input class="field" id="progressSearch" placeholder="ابحث باسم الطالب أو البريد..." oninput="renderStudentProgress()"></div>
   <div class="tablewrap"><table><thead><tr><th>الطالب</th><th>البريد</th><th>التفاصيل</th></tr></thead><tbody id="progressBody"><tr><td colspan="3">جارٍ التحميل...</td></tr></tbody></table></div>
   <div class="msg" id="progressMsg" role="status"></div>
@@ -582,21 +582,21 @@ function renderStudentProgress(){
       cell.textContent='جارٍ تحميل تقدم الطالب...';
       try{
         if(!await verifyOwner())throw new Error('سجّل الدخول بحساب المالك.');
-        const rows=[];
-        for(let offset=0;;offset+=500){
-          const {data,error}=await supabaseClient.rpc('medix_owner_student_progress',{p_user_id:student.user_id,p_offset:offset});
-          if(error)throw error;
-          rows.push(...(data||[]));
-          if(!data || data.length<500)break;
-        }
+
+        const {data,error}=await supabaseClient.rpc('medix_report_v3',{p_user:student.user_id});
+        if(error)throw error;
+        if(!data){cell.textContent='لم تصل مزامنة لهذا الحساب بعد. افتح صفحة الطالب واضغط «مزامنة الآن»، ثم أعد فتح التفاصيل.';return;}
+        const rows=Object.values(data.files||{}).filter(r=>r&&typeof r==='object').map(r=>({
+          ...r,memorized:r.memorized===true,reviewed:r.reviewed===true,updated_at:r.changed_at
+        })).sort((a,b)=>Date.parse(b.updated_at||0)-Date.parse(a.updated_at||0));
         const memorized=rows.filter(r=>r.memorized).length, reviewed=rows.filter(r=>r.reviewed).length;
         cell.replaceChildren();
         const box=document.createElement('div');box.className='notice';
         const heading=document.createElement('h3');heading.textContent='تقدم '+name;box.append(heading);
         const summary=document.createElement('p');
-        summary.textContent='السجلات: '+rows.length+' · ذاكرته: '+memorized+' · راجعه: '+reviewed;
+        summary.textContent='آخر مزامنة أو استيراد '+new Date(data.synced_at).toLocaleString('ar-EG')+' · ذاكر '+memorized+' · راجع '+reviewed+' · ذاكر وراجع '+rows.filter(r=>r.memorized&&r.reviewed).length+' · مذاكرة فقط '+rows.filter(r=>r.memorized&&!r.reviewed).length;
         box.append(summary);
-        if(!rows.length){const empty=document.createElement('p');empty.textContent='لا يوجد تقدم محفوظ لهذا الطالب حتى الآن.';box.append(empty);}
+        if(!rows.length){const empty=document.createElement('p');empty.textContent='وصلت المزامنة ولم يسجّل الطالب أي علامات على الملفات.';box.append(empty);}
         const groups=new Map();
         for(const row of rows){
           const key=(row.block_code||'—')+' · '+(row.subject_name||'غير محدد');
@@ -604,14 +604,14 @@ function renderStudentProgress(){
           groups.get(key).push(row);
         }
         for(const [key,items] of groups){
-          const group=document.createElement('details');group.style.marginTop='12px';
+          const group=document.createElement('details');group.style.marginTop='12px';group.open=groups.size<=3;
           const title=document.createElement('summary');
           title.textContent=key+' — ذاكرته '+items.filter(r=>r.memorized).length+' / راجعه '+items.filter(r=>r.reviewed).length;
           group.append(title);
           for(const r of items){
             const line=document.createElement('p');
             const date=r.updated_at?new Date(r.updated_at).toLocaleString('ar-EG'):'—';
-            line.textContent=(r.resource_title||'مورد دراسي')+' · '+(r.memorized?'ذاكره':'لم يسجل المذاكرة')+' · '+(r.reviewed?'راجعه':'لم يسجل المراجعة')+' · '+date;
+            line.style.whiteSpace='normal';line.style.overflowWrap='anywhere';line.textContent=(r.resource_title||'مورد دراسي')+' · '+(r.memorized?'ذاكره':'لم يسجل المذاكرة')+' · '+(r.reviewed?'راجعه':'لم يسجل المراجعة')+' · آخر تعديل '+date;
             group.append(line);
           }
           box.append(group);
