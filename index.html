@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-<meta name="nova-build" content="20261216-06">
+<meta name="nova-build" content="20261223-01">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MEDIX - Academic Portal</title>
     <meta name="theme-color" content="#D4AF37">
@@ -1788,8 +1788,7 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
 <style id="medix-summary-records-style">
 .summary-action-btn,.file-section-summary{--file-accent:#b49aff}.records-action-btn,.file-section-lecture-records{--file-accent:#67c8ed}
 .bd-action-btn.summary-action-btn{color:#c4b5fd;border-color:#8066b5}.bd-action-btn.records-action-btn{color:#7dd3fc;border-color:#3d829c}
-.file-section-mindmaps{--file-accent:#f0a9d7}.file-section-prelab-records{--file-accent:#5ee0b1}
-.medix-map-dot{display:inline-block;width:12px;height:12px;margin-inline-end:8px;border-radius:50%;background:var(--map-color);box-shadow:0 0 10px var(--map-color)}
+.file-section-prelab-records{--file-accent:#5ee0b1}
 .medix-image-viewer{position:fixed;inset:0;z-index:100000;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
 .medix-image-panel{width:min(1100px,100%);height:min(90vh,900px);display:flex;flex-direction:column;background:#17191e;color:#f5f2ea;border:1px solid #65552e;border-radius:18px;overflow:hidden}
 .medix-image-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;background:#24211a}.medix-image-bar strong{flex:1;min-width:100px}
@@ -2022,7 +2021,7 @@ html[data-theme="light"] .bd-action-btn.summary-action-btn{color:#6745a2}html[da
         <div class="section-content" id="coreSection">
             <h2 class="section-title">
                 <span>المواد الأساسية (Core Subjects)</span>
-                <input type="text" class="search-bar" id="coreSearch" placeholder="🔍 بحث في المواد..." oninput="filterCoreSubjects(this.value)">
+                <input type="text" class="search-bar" id="coreSearch" placeholder="بحث في المواد..." oninput="filterCoreSubjects(this.value)">
             </h2>
             <div class="grid-container" id="coreGrid"></div>
         </div>
@@ -2153,9 +2152,9 @@ html[data-theme="light"] .bd-action-btn.summary-action-btn{color:#6745a2}html[da
                     <details class="medix-alarm-settings">
                         <summary><i class="fa-solid fa-volume-high"></i> صوت المنبه</summary>
                         <div class="medix-alarm-controls">
-                            <label>الصوت <select id="apptSound" onchange="saveAlarmPreferences()"><option value="pulse">Pulse 💓</option><option value="chime">Soft Chime</option><option value="beep">Digital Beep</option><option value="marimba">Marimba</option></select></label>
+                            <label>الصوت <select id="apptSound" onchange="saveAlarmPreferences()"><option value="pulse">Pulse</option><option value="chime">Soft Chime</option><option value="beep">Digital Beep</option><option value="marimba">Marimba</option></select></label>
                             <label>مستوى الصوت <input id="apptVolume" type="range" min="0" max="100" value="65" oninput="saveAlarmPreferences()"></label>
-                            <button type="button" id="apptPreview" onclick="previewAppointmentSound()">▶ سماع الصوت</button>
+                            <button type="button" id="apptPreview" onclick="previewAppointmentSound()">سماع الصوت</button>
                         </div>
                     </details>
                     <details class="medix-alarm-settings">
@@ -2209,9 +2208,9 @@ html[data-theme="light"] .bd-action-btn.summary-action-btn{color:#6745a2}html[da
                         <p id="focusSettingsStatus" role="status" aria-live="polite"></p>
                     </details>
                     <div class="timer-modes">
-                        <button class="timer-mode-btn active" data-mode="focus" onclick="setTimerMode('focus', this)">🎯 تركيز 50د</button>
-                        <button class="timer-mode-btn break-mode" data-mode="short" onclick="setTimerMode('short', this)">☕ راحة 10د</button>
-                        <button class="timer-mode-btn long-mode" data-mode="long" onclick="setTimerMode('long', this)">🛋️ راحة طويلة 30د</button>
+                        <button class="timer-mode-btn active" data-mode="focus" onclick="setTimerMode('focus', this)">تركيز 50د</button>
+                        <button class="timer-mode-btn break-mode" data-mode="short" onclick="setTimerMode('short', this)">راحة 10د</button>
+                        <button class="timer-mode-btn long-mode" data-mode="long" onclick="setTimerMode('long', this)">راحة طويلة 30د</button>
                     </div>
                     <div class="timer-display-wrap">
                         <svg class="timer-ring" viewBox="0 0 200 200" aria-hidden="true">
@@ -2340,7 +2339,7 @@ html[data-theme="light"] .bd-action-btn.summary-action-btn{color:#6745a2}html[da
                 <button class="btn-gold" onclick="verifyForgotIdentity()">متابعة</button>
             </div>
             <div id="forgotStep2" style="display:none;">
-                <p style="color:var(--success-green); font-size:0.9rem; margin-bottom:1rem;">✅ تم التحقق. أدخل كلمة السر الجديدة.</p>
+                <p style="color:var(--success-green); font-size:0.9rem; margin-bottom:1rem;">تم التحقق. أدخل كلمة السر الجديدة.</p>
                 <div class="input-group"><label>كلمة السر الجديدة</label><input type="password" id="newPassword" placeholder="6 أحرف على الأقل"></div>
                 <button class="btn-gold" onclick="resetPassword()">حفظ كلمة السر</button>
             </div>
@@ -2668,7 +2667,7 @@ document.addEventListener('click', event => {
         function getProgressMetadata(url) {
             for (const [subject, blocks] of Object.entries(subjectFiles || {})) {
                 for (const [blockCode, block] of Object.entries(blocks || {})) {
-                    const groups = [block?.Data?.Lectures, block?.Data?.Prelabs, block?.Data?.Book, block?.Data?.Records, block?.['Summary'], block?.['Mind Maps'], block?.['Lecture Records'], block?.['Prelab Records'], block?.['From Doctor'], block?.['Past Exams'], block?.['Question Bank']];
+                    const groups = [block?.Data?.Lectures, block?.Data?.Prelabs, block?.Data?.Book, block?.Data?.Records, block?.['Summary'], block?.['Prelab Summary'], block?.['Lecture Records'], block?.['Prelab Records'], block?.['From Doctor'], block?.['Past Exams'], block?.['Question Bank']];
                     for (const files of groups) {
                         const file = (files || []).find(item => item?.url === url);
                         if (file) return { subject_name: subject, block_code: blockCode, resource_title: file.name || file.title || url };
@@ -2708,7 +2707,7 @@ document.addEventListener('click', event => {
                 });
             };
             ['Lectures', 'Prelabs', 'Book', 'Records'].forEach(k => addFiles(d[k]));
-            ['Summary', 'Mind Maps', 'Lecture Records', 'Prelab Records', 'From Doctor', 'Past Exams', 'Question Bank'].forEach(k => addFiles(data[k]));
+            ['Summary', 'Prelab Summary', 'Lecture Records', 'Prelab Records', 'From Doctor', 'Past Exams', 'Question Bank'].forEach(k => addFiles(data[k]));
             return out;
         }
         function computeBlockStats(subjectName, blockNum) {
@@ -3042,7 +3041,7 @@ document.addEventListener('click', event => {
                     saveAppointments(list);
                     occurrences.forEach(a => {
                         recordAlarmHistory(a, 'ringing');
-                        if (window.novaToast) window.novaToast('⏰ حان موعد: ' + a.title, 'warn', 9000);
+                        if (window.novaToast) window.novaToast('حان موعد: ' + a.title, 'warn', 9000);
                     });
                     ringAppointmentPulse(occurrences);
                     renderAppointments();
@@ -3072,7 +3071,7 @@ document.addEventListener('click', event => {
                 if (cdHours) cdHours.innerText = String(h).padStart(2,'0');
                 if (cdMinutes) cdMinutes.innerText = String(m).padStart(2,'0');
                 if (cdSeconds) cdSeconds.innerText = String(s).padStart(2,'0');
-                if (label) label.innerText = '⏳ الموعد القادم: ' + next.title;
+                if (label) label.innerText = 'الموعد القادم: ' + next.title;
             }
             syncAppointmentPulse();
             tick();
@@ -3340,11 +3339,6 @@ document.addEventListener('click', event => {
         }
         function setMedixPdfSource(url) { window.mxPdfReader.open(url||'',pdfCurrentFile?.name||''); }
         function isMedixImageUrl(url) { return /\.(png|jpe?g|webp)(?:[?#]|$)/i.test(String(url || '')); }
-        function medixMapColor(file) {
-            if (/^#[0-9a-f]{6}$/i.test(file?.__medixAccent || '')) return file.__medixAccent;
-            const colors=['#a78bfa','#38bdf8','#34d399','#fb923c','#f472b6'];
-            return colors[Array.from(String(file?.name || '')).reduce((n,c)=>n+c.charCodeAt(0),0)%colors.length];
-        }
         function openMedixImage(url,name,subject,block,type,subType) {
             if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;
             document.getElementById('medixImageViewer')?.remove();
@@ -3624,7 +3618,7 @@ document.addEventListener('click', event => {
             }
             if (appointmentPreviewGain) { appointmentPreviewGain.disconnect(); appointmentPreviewGain = null; }
             const button = document.getElementById('apptPreview');
-            if (button) button.textContent = '▶ سماع الصوت';
+            if (button) button.textContent = 'سماع الصوت';
         }
         function previewAppointmentSound() {
             if (appointmentPreviewSource) { stopAppointmentPreview(); return; }
@@ -3851,8 +3845,8 @@ document.addEventListener('click', event => {
         function updateFocusLabels() {
             const f = TIMER_DURATIONS.focus / 60, s = TIMER_DURATIONS.short / 60, l = TIMER_DURATIONS.long / 60;
             const info = document.getElementById('focusCycleInfo');
-            if (info) info.textContent = '🎯 ' + f + ' دقيقة تركيز · ☕ ' + s + ' دقيقة راحة · 🛋️ ' + l + ' دقيقة راحة طويلة بعد ' + LONG_BREAK_EVERY + ' جلسات';
-            const labels = {focus:'🎯 تركيز ' + f + 'د',short:'☕ راحة ' + s + 'د',long:'🛋️ راحة طويلة ' + l + 'د'};
+            if (info) info.textContent = '' + f + ' دقيقة تركيز · ' + s + ' دقيقة راحة · ' + l + ' دقيقة راحة طويلة بعد ' + LONG_BREAK_EVERY + ' جلسات';
+            const labels = {focus:'تركيز ' + f + 'د',short:'راحة ' + s + 'د',long:'راحة طويلة ' + l + 'د'};
             document.querySelectorAll('.timer-mode-btn').forEach(b => { b.textContent = labels[b.dataset.mode]; });
         }
         function fillFocusSettings(settings) {
@@ -4047,10 +4041,16 @@ document.addEventListener('click', event => {
             document.getElementById('extraTitle').textContent = title;
             const areaType = ['Elective 2','Elective 3'].includes(title) ? 'extra_unadded' : 'extra_added';
             const files = (window.novaSiteAssets || []).filter(f => f.area_type === areaType && f.item_name === title);
-            const labels = {Lectures:'محاضرات',Prelabs:'ملفات المعمل',Assignments:'تكليفات',Handouts:'مذكرات',Other:'ملفات أخرى'};
+            const labels = {Lectures:'محاضرات',Summary:'ملخصات',Prelabs:'ملفات المعمل',Assignments:'تكليفات',Handouts:'مذكرات',Other:'ملفات أخرى'};
             const container = document.getElementById('extraContentContainer');
-            if (!files.length) container.innerHTML = `<div class="block-card"><h4>📄 محتوى ${escapeHtml(title)}</h4><p>لا توجد ملفات مضافة لهذه المادة حتى الآن.</p></div>`;
-            else container.innerHTML = `<div class="saved-grid">${files.map(f => `<article class="saved-item"><div class="saved-item-head"><div class="saved-item-icon"><i class="fa-solid ${isAudioUrl(f.url)?'fa-headphones':'fa-file-pdf'}"></i></div><div class="saved-item-info"><div class="saved-item-title">${escapeHtml(f.title)} ${typeof medixFileBadge==='function'?medixFileBadge(f):''}</div><div class="saved-item-meta">${escapeHtml(labels[f.category]||f.category||'ملف')}</div></div></div><div class="saved-item-actions"><button type="button" onclick="openSiteAsset(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),decodeURIComponent('${enc(title)}'),'','${esc(f.category)}','${areaType}')">${isAudioUrl(f.url)?'تشغيل':'فتح الملف'}</button><button type="button" onclick="toggleSave(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),decodeURIComponent('${enc(title)}'),'','${esc(f.category)}','',null,'${areaType}')"><i class="fa-regular fa-star"></i> حفظ</button>${medixDownloadLink(f.url,f.title)}<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener">فتح مباشر</a></div></article>`).join('')}</div>`;
+            const isSummary = file => file.category === 'Summary';
+            const renderSection = (label, icon, sectionFiles) => {
+                const content = sectionFiles.length ? `<div class="saved-grid">${sectionFiles.map(f => `<article class="saved-item"><div class="saved-item-head"><div class="saved-item-icon"><i class="fa-solid ${isAudioUrl(f.url)?'fa-headphones':'fa-file-pdf'}"></i></div><div class="saved-item-info"><div class="saved-item-title">${escapeHtml(f.title)} ${typeof medixFileBadge==='function'?medixFileBadge(f):''}</div><div class="saved-item-meta">${escapeHtml(labels[f.category]||f.category||'ملف')}</div></div></div><div class="saved-item-actions"><button type="button" onclick="openSiteAsset(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),decodeURIComponent('${enc(title)}'),'','${esc(f.category)}','${areaType}')">${isAudioUrl(f.url)?'تشغيل':'فتح الملف'}</button><button type="button" onclick="toggleSave(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),decodeURIComponent('${enc(title)}'),'','${esc(f.category)}','',null,'${areaType}')"><i class="fa-regular fa-star"></i> حفظ</button>${medixDownloadLink(f.url,f.title)}<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener">فتح مباشر</a></div></article>`).join('')}</div>` : '<div class="no-files-msg">لا توجد ملفات</div>';
+                return `<section class="block-card"><h3 class="file-section-title"><i class="fa-solid ${icon}" aria-hidden="true"></i> ${label}</h3>${content}</section>`;
+            };
+            container.innerHTML = '<div class="medix-category-sections">' +
+                renderSection('المحاضرات', 'fa-chalkboard-user', files.filter(file => !isSummary(file))) +
+                renderSection('الملخصات', 'fa-layer-group', files.filter(isSummary)) + '</div>';
             modal.style.display = 'flex';
         }
         function openSiteAsset(url, title, subject, block, category, areaType) {
@@ -4219,13 +4219,13 @@ document.addEventListener('click', event => {
                         <div class="bd-stat"><i class="fa-solid fa-book-bookmark"></i><span class="bd-stat-value">${stats.books}</span><span class="bd-stat-label">Book</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-headphones"></i><span class="bd-stat-value">${stats.records}</span><span class="bd-stat-label">Records</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-file-pen"></i><span class="bd-stat-value">${stats.pastExams}</span><span class="bd-stat-label">Past Exams</span></div>
-                        <div class="bd-stat"><i class="fa-solid fa-user-md"></i><span class="bd-stat-value">${stats.doctor}</span><span class="bd-stat-label">Doctor</span></div>
+                        <div class="bd-stat"><i class="fa-solid fa-user-md"></i><span class="bd-stat-value">${stats.doctor}</span><span class="bd-stat-label">أسئلة الدكتور</span></div>
                     </div>
                     <div class="bd-actions">
                         <a href="#" class="bd-action-btn data-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Data'); return false;"><i class="fa-solid fa-database"></i> Data</a>
                         <a href="#" class="bd-action-btn summary-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Summary'); return false;"><i class="fa-solid fa-layer-group"></i> Summary</a>
                         <a href="#" class="bd-action-btn records-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Records'); return false;"><i class="fa-solid fa-headphones"></i> Records</a>
-                        <a href="#" class="bd-action-btn doctor-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','From Doctor'); return false;"><i class="fa-solid fa-user-md"></i> Doctor</a>
+                        <a href="#" class="bd-action-btn doctor-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','From Doctor'); return false;"><i class="fa-solid fa-user-md"></i> أسئلة الدكتور</a>
                         <a href="#" class="bd-action-btn exams-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Past Exams'); return false;"><i class="fa-solid fa-file-pen"></i> Past Exams</a>
                         <a href="#" class="bd-action-btn qb-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Question Bank'); return false;"><i class="fa-solid fa-clipboard-question"></i> Question Bank</a>
                     </div>`;
@@ -4266,7 +4266,7 @@ document.addEventListener('click', event => {
                     const st = getFileStatus(file.url);
                     itemsHTML += `
                         <div class="file-item">
-                            <span class="file-name">${type === 'Mind Maps' ? '<span class="medix-map-dot" style="--map-color:' + medixMapColor(file) + '"></span>' : ''}<i class="${isTelegram ? '' : 'fa-solid '}${fileIcon}"></i> ${escapeHtml(file.name)} ${typeof medixFileBadge === 'function' ? medixFileBadge(file) : ''}</span>
+                            <span class="file-name"><i class="${isTelegram ? '' : 'fa-solid '}${fileIcon}"></i> ${escapeHtml(file.name)} ${typeof medixFileBadge === 'function' ? medixFileBadge(file) : ''}</span>
                             <span class="file-actions">
                                 <button class="status-btn memorized ${st.memorized ? 'active' : ''}" onclick="toggleFileStatus(decodeURIComponent('${enc(file.url)}'),'memorized',event)" title="ذاكرته؟">
                                     <i class="fa-${st.memorized ? 'solid' : 'regular'} fa-square-check"></i><span>ذاكرته</span>
@@ -4292,6 +4292,31 @@ document.addEventListener('click', event => {
             return `<div class="block-card ${cls}" style="margin-bottom:1rem;"><div class="file-section-title"><i class="fa-solid ${icon}"></i> ${label}</div>${itemsHTML}</div>`;
         }
 
+        function renderSubjectModalContent(subject, b, type) {
+            let contentHTML = '';
+            if (type === 'Data') {
+                contentHTML = `<div style="margin-bottom:1rem;">
+                    ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', 'Lectures', 'fa-chalkboard-user', 'lectures')}
+                    ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', 'Prelabs', 'fa-flask', 'prelabs')}
+                    ${renderSubjectFileSection(subject, b, 'Data', 'Book', 'Book', 'fa-book-bookmark', 'book')}
+                </div>`;
+            } else if (type === 'Summary') {
+                contentHTML = '<div class="medix-category-sections">' +
+                    renderSubjectFileSection(subject, b, 'Summary', null, 'Lecture sum.', 'fa-layer-group', 'summary') +
+                    renderSubjectFileSection(subject, b, 'Prelab Summary', null, 'Prelab sum.', 'fa-flask', 'prelabs') + '</div>';
+            } else if (type === 'Records') {
+                contentHTML = '<div class="medix-category-sections">' + renderSubjectFileSection(subject,b,'Lecture Records',null,'تسجيلات المحاضرات · Lectures Records','fa-headphones','lecture-records') + renderSubjectFileSection(subject,b,'Prelab Records',null,'تسجيلات البريلاب · Prelabs Records','fa-microphone','prelab-records') + '</div>';
+            } else if (type === 'Question Bank') {
+                contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, 'Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
+            } else {
+                const icon = type === 'From Doctor' ? 'fa-user-md' : 'fa-file-pen';
+                const label = type === 'From Doctor' ? 'أسئلة الدكتور' : 'امتحانات سابقة';
+                const sectionClass = type === 'From Doctor' ? 'doctor' : 'exams';
+                contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, type, null, label, icon, sectionClass)}</div>`;
+            }
+            return contentHTML;
+        }
+
         function handleIconClick(subject, b, type) {
             if(!mxBlockCanOpen(b))return false;
             document.querySelectorAll('.modal').forEach(m => { if (m.id !== 'audioPlayerModal' && m.id !== 'pdfViewerModal') m.style.display = 'none'; });
@@ -4301,25 +4326,7 @@ document.addEventListener('click', event => {
             modal.style.display = 'flex';
             modal.id = 'dynamicSubjectModal';
             const title = `${subject} - ${b} - ${type}`;
-            let contentHTML = '';
-            if (type === 'Data') {
-                contentHTML = `<div style="margin-bottom:1rem;">
-                    ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', '📘 Lectures', 'fa-chalkboard-user', 'lectures')}
-                    ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', '🧪 Prelabs', 'fa-flask', 'prelabs')}
-                    ${renderSubjectFileSection(subject, b, 'Data', 'Book', 'Book', 'fa-book-bookmark', 'book')}
-                </div>`;
-            } else if (type === 'Summary') {
-                contentHTML = '<div class="medix-category-sections">' + renderSubjectFileSection(subject,b,'Summary',null,'ملخصات · Summary','fa-layer-group','summary') + renderSubjectFileSection(subject,b,'Mind Maps',null,'خرائط ذهنية · Mind Maps','fa-diagram-project','mindmaps') + '</div>';
-            } else if (type === 'Records') {
-                contentHTML = '<div class="medix-category-sections">' + renderSubjectFileSection(subject,b,'Lecture Records',null,'تسجيلات المحاضرات · Lectures Records','fa-headphones','lecture-records') + renderSubjectFileSection(subject,b,'Prelab Records',null,'تسجيلات البريلاب · Prelabs Records','fa-microphone','prelab-records') + '</div>';
-            } else if (type === 'Question Bank') {
-                contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, '❓ Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
-            } else {
-                const icon = type === 'From Doctor' ? 'fa-user-md' : 'fa-file-pen';
-                const label = type === 'From Doctor' ? '📄 محاضرات الدكتور' : '📝 امتحانات سابقة';
-                const sectionClass = type === 'From Doctor' ? 'doctor' : 'exams';
-                contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, type, null, label, icon, sectionClass)}</div>`;
-            }
+            const contentHTML = renderSubjectModalContent(subject, b, type);
             modal.innerHTML = `<div class="modal-content">
                 <button class="close-btn" onclick="this.closest('.modal').remove()">إغلاق</button>
                 <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:0.5rem;">
@@ -4340,25 +4347,7 @@ document.addEventListener('click', event => {
             const _scrollTop = scroller ? scroller.scrollTop : 0;
             const { subject, b, type } = currentSubjectModal;
             if (!subject || !b || !type) return;
-            let contentHTML = '';
-            if (type === 'Data') {
-                contentHTML = `<div style="margin-bottom:1rem;">
-                    ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', '📘 Lectures', 'fa-chalkboard-user', 'lectures')}
-                    ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', '🧪 Prelabs', 'fa-flask', 'prelabs')}
-                    ${renderSubjectFileSection(subject, b, 'Data', 'Book', 'Book', 'fa-book-bookmark', 'book')}
-                </div>`;
-            } else if (type === 'Summary') {
-                contentHTML = '<div class="medix-category-sections">' + renderSubjectFileSection(subject,b,'Summary',null,'ملخصات · Summary','fa-layer-group','summary') + renderSubjectFileSection(subject,b,'Mind Maps',null,'خرائط ذهنية · Mind Maps','fa-diagram-project','mindmaps') + '</div>';
-            } else if (type === 'Records') {
-                contentHTML = '<div class="medix-category-sections">' + renderSubjectFileSection(subject,b,'Lecture Records',null,'تسجيلات المحاضرات · Lectures Records','fa-headphones','lecture-records') + renderSubjectFileSection(subject,b,'Prelab Records',null,'تسجيلات البريلاب · Prelabs Records','fa-microphone','prelab-records') + '</div>';
-            } else if (type === 'Question Bank') {
-                contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, '❓ Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
-            } else {
-                const icon = type === 'From Doctor' ? 'fa-user-md' : 'fa-file-pen';
-                const label = type === 'From Doctor' ? '📄 محاضرات الدكتور' : '📝 امتحانات سابقة';
-                const sectionClass = type === 'From Doctor' ? 'doctor' : 'exams';
-                contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, type, null, label, icon, sectionClass)}</div>`;
-            }
+            const contentHTML = renderSubjectModalContent(subject, b, type);
             const contentDiv = modal.querySelector('.modal-content > div:last-child');
             if (contentDiv) contentDiv.innerHTML = contentHTML;
             if (scroller) scroller.scrollTop = _scrollTop;
@@ -4701,7 +4690,7 @@ document.addEventListener('click', event => {
             if (!isValidEmail(email)) { shakeField(emailField); return showErr("أدخل بريدًا إلكترونيًا صحيحًا."); }
             if (!/^0?\d{10,11}$/.test(phone.replace(/\D/g, ""))) { shakeField(phoneField); return showErr("رقم الهاتف غير صحيح."); }
             if (password.length < 6) { shakeField(pwdField); return showErr("كلمة السر 6 أحرف على الأقل."); }
-            showErr("⏳ جارٍ إنشاء الحساب...");
+            showErr("جارٍ إنشاء الحساب...");
             alertBox.className = "alert-msg";
             setBtnLoading(btn, true);
             try {
@@ -4715,12 +4704,12 @@ document.addEventListener('click', event => {
                 if (!authData.user) { setBtnLoading(btn, false); return showErr("فشل إنشاء الحساب."); }
                 setBtnLoading(btn, false);
                 if (!authData.session) {
-                    showErr("✅ تم إنشاء الحساب. أكد بريدك الإلكتروني ثم سجل الدخول؛ وسيُفعّل الحساب حسب وضع التسجيل الحالي.", true);
+                    showErr("تم إنشاء الحساب. أكد بريدك الإلكتروني ثم سجل الدخول؛ وسيُفعّل الحساب حسب وضع التسجيل الحالي.", true);
                     return;
                 }
                 localStorage.setItem("nova_active_user", JSON.stringify({name, email, supabaseId: authData.user.id}));
                 setBtnSuccess(btn);
-                showErr("✅ تم إنشاء الحساب. جارٍ تفعيل الحساب حسب وضع التسجيل الحالي...", true);
+                showErr("تم إنشاء الحساب. جارٍ تفعيل الحساب حسب وضع التسجيل الحالي...", true);
                 setTimeout(() => { showMainApp(name); }, 900);
             } catch (err) {
                 console.error(err);
@@ -4746,7 +4735,7 @@ document.addEventListener('click', event => {
                 return showErr("أدخل البريد الإلكتروني وكلمة السر.");
             }
             if (!isValidEmail(email)) return showErr("أدخل بريدًا إلكترونيًا صحيحًا.");
-            showErr("⏳ جارٍ التحقق...");
+            showErr("جارٍ التحقق...");
             alertBox.className = "alert-msg";
             setBtnLoading(btn, true);
             try {
@@ -4786,13 +4775,13 @@ document.addEventListener('click', event => {
         async function verifyForgotIdentity() {
             const email = document.getElementById("forgotEmail").value.trim();
             if (!email) return forgotShow("اكتب البريد الإلكتروني.");
-            forgotShow("⏳ جارٍ إرسال رابط استعادة كلمة السر...");
+            forgotShow("جارٍ إرسال رابط استعادة كلمة السر...");
             try {
                 const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
                     redirectTo: window.location.origin + window.location.pathname
                 });
                 if (error) { return forgotShow("فشل إرسال رابط الاستعادة: " + error.message); }
-                forgotShow("✅ تم إرسال رابط استعادة كلمة السر إلى بريدك الإلكتروني.", true);
+                forgotShow("تم إرسال رابط استعادة كلمة السر إلى بريدك الإلكتروني.", true);
             } catch (err) {
                 console.error(err);
                 forgotShow("خطأ في الاتصال بـ Supabase.");
@@ -4802,11 +4791,11 @@ document.addEventListener('click', event => {
             const newPass = document.getElementById("newPassword").value;
             if (!forgotStudentId) return forgotShow("أعد التحقق.");
             if (newPass.length < 6) return forgotShow("كلمة السر 6 أحرف على الأقل.");
-            forgotShow("⏳ جارٍ تحديث كلمة السر...");
+            forgotShow("جارٍ تحديث كلمة السر...");
             try {
                 const { error } = await supabaseClient.auth.updateUser({ password: newPass });
                 if (error) return forgotShow("فشل تحديث كلمة السر: " + error.message);
-                forgotShow("✅ تم تحديث كلمة السر بنجاح.", true);
+                forgotShow("تم تحديث كلمة السر بنجاح.", true);
                 setTimeout(() => { closeForgot(); switchAuthMode("login"); }, 1500);
             } catch (err) {
                 console.error(err);
@@ -5127,7 +5116,7 @@ document.addEventListener('click', event => {
                     await original(userName);
                     const visibleName = naAdmin ? 'MINO' : (naEditorProfile?.display_name || document.getElementById('userInfoDisplay').textContent || userName);
                     setTimeout(() => {
-                        window.novaToast(`أهلاً بك يا ${visibleName} 👋 — نورت MEDIX`, 'success', 3600);
+                        window.novaToast(`أهلاً بك يا ${visibleName} — نورت MEDIX`, 'success', 3600);
                     }, 700);
                 };
             }
@@ -5140,7 +5129,7 @@ document.addEventListener('click', event => {
                     const wasSaved = isSaved(url);
                     original(url, name, subject, block, type, subType, event);
                     window.novaToast(
-                        wasSaved ? 'تمت الإزالة من المحفوظات' : 'تم حفظ الملف في ⭐ المحفوظات',
+                        wasSaved ? 'تمت الإزالة من المحفوظات' : 'تم حفظ الملف في المحفوظات',
                         wasSaved ? 'info' : 'success',
                         2200
                     );
@@ -5389,7 +5378,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
             const signature=JSON.stringify([rows,visible,extra]);
             if(signature===mxContentSignature)return false;
             const allowed=new Set(visible.filter(b=>!b.is_locked).map(b=>b.block_code));
-            const categories=['Lectures','Prelabs','Book','Records','Summary','Mind Maps','Lecture Records','Prelab Records','From Doctor','Past Exams','Question Bank'];
+            const categories=['Lectures','Prelabs','Book','Records','Summary','Prelab Summary','Lecture Records','Prelab Records','From Doctor','Past Exams','Question Bank'];
             const valid=rows.filter(r=>/^B[2-5]$/.test(r.block_code)&&allowed.has(r.block_code)&&categories.includes(r.category)&&String(r.subject_name||'').trim()&&r.storage_path);
             const validExtra=extra.filter(r=>r.storage_path&&['extra_added','extra_unadded','portfolio'].includes(r.area_type)&&(r.area_type!=='portfolio'||allowed.has(r.block_code)));
             for(const row of [...valid,...validExtra]){
@@ -5404,7 +5393,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
             // Keep built-in resources and replace only rows supplied by the content feed.
             Object.values(subjectFiles).forEach(subject=>Object.values(subject||{}).forEach(block=>{
                 ['Lectures','Prelabs','Book','Records'].forEach(c=>{if(Array.isArray(block?.Data?.[c]))block.Data[c]=block.Data[c].filter(f=>!f.__novaAdminFile);});
-                ['Summary','Mind Maps','Lecture Records','Prelab Records','From Doctor','Past Exams','Question Bank'].forEach(c=>{if(Array.isArray(block?.[c]))block[c]=block[c].filter(f=>!f.__novaAdminFile);});
+                ['Summary','Prelab Summary','Lecture Records','Prelab Records','From Doctor','Past Exams','Question Bank'].forEach(c=>{if(Array.isArray(block?.[c]))block[c]=block[c].filter(f=>!f.__novaAdminFile);});
             }));
             window.novaRecordAudioUrls=new Set();
             for(const row of valid){
