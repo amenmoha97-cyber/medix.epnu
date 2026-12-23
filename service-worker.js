@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medix-app-shell-v9';
+const CACHE_NAME = 'medix-app-shell-v10';
 const APP_ROOT = new URL('./', self.registration.scope);
 const APP_SHELL = new URL('index.html', APP_ROOT).href;
 const APP_ROOT_PATH = APP_ROOT.pathname;
