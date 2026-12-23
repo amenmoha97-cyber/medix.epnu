@@ -1796,6 +1796,63 @@ body.nova-locked > header,body.nova-locked > .container,body.nova-locked > foote
 .medix-image-viewport{flex:1;overflow:auto;direction:ltr;overscroll-behavior:contain;padding:12px}.medix-image-viewport img{display:block;height:auto;margin:auto}
 html[data-theme="light"] .bd-action-btn.summary-action-btn{color:#6745a2}html[data-theme="light"] .bd-action-btn.records-action-btn{color:#086787}
 </style>
+
+<style id="medix-requested-color-adjustments">
+/* Summary popup: lecture summary red, prelab summary blue */
+.block-card.file-section-summary {
+    --file-accent: #e35b62;
+    border-color: rgba(227,91,98,.72);
+    border-right: 4px solid #e35b62;
+}
+.block-card.file-section-summary .file-section-title {
+    color: #f0787e;
+    border-bottom-color: rgba(227,91,98,.55);
+}
+.block-card.file-section-prelabs {
+    --file-accent: #4da9e8;
+    border-color: rgba(77,169,232,.72);
+    border-right: 4px solid #4da9e8;
+}
+.block-card.file-section-prelabs .file-section-title {
+    color: #69baf0;
+    border-bottom-color: rgba(77,169,232,.55);
+}
+/* Dashboard: deep-red Summary action */
+.bd-action-btn.summary-action-btn {
+    color: #f08a91;
+    border-color: rgba(173,35,54,.82);
+    background: linear-gradient(135deg, rgba(126,18,38,.42), rgba(80,10,25,.16));
+}
+.bd-action-btn.summary-action-btn i { color: #f08a91; }
+.bd-action-btn.summary-action-btn:hover {
+    color: #fff;
+    border-color: #a91f38;
+    background: linear-gradient(135deg, #a91f38, #701326);
+    box-shadow: 0 8px 22px rgba(169,31,56,.35);
+}
+html[data-theme="light"] .bd-action-btn.summary-action-btn {
+    color: #8e1d32;
+    border-color: #a94458;
+    background: linear-gradient(135deg, rgba(169,31,56,.12), rgba(112,19,38,.04));
+}
+html[data-theme="light"] .bd-action-btn.summary-action-btn i { color: #8e1d32; }
+/* Extra content modal: lectures red, summaries purple */
+.extra-library-section.extra-library-lectures {
+    --file-accent: #e35b62;
+    border-color: rgba(227,91,98,.72);
+    border-right: 4px solid #e35b62;
+}
+.extra-library-section.extra-library-lectures .file-section-title { color: #f0787e; }
+.extra-library-section.extra-library-summaries {
+    --file-accent: #ad83ee;
+    border-color: rgba(173,131,238,.72);
+    border-right: 4px solid #ad83ee;
+}
+.extra-library-section.extra-library-summaries .file-section-title { color: #c3a2ff; }
+html[data-theme="light"] .extra-library-section.extra-library-lectures .file-section-title { color: #b52f3a; }
+html[data-theme="light"] .extra-library-section.extra-library-summaries .file-section-title { color: #7044ad; }
+</style>
+
 </head>
 <body class="nova-locked">
 
@@ -4044,13 +4101,13 @@ document.addEventListener('click', event => {
             const labels = {Lectures:'محاضرات',Summary:'ملخصات',Prelabs:'ملفات المعمل',Assignments:'تكليفات',Handouts:'مذكرات',Other:'ملفات أخرى'};
             const container = document.getElementById('extraContentContainer');
             const isSummary = file => file.category === 'Summary';
-            const renderSection = (label, icon, sectionFiles) => {
+            const renderSection = (label, icon, sectionFiles, sectionClass) => {
                 const content = sectionFiles.length ? `<div class="saved-grid">${sectionFiles.map(f => `<article class="saved-item"><div class="saved-item-head"><div class="saved-item-icon"><i class="fa-solid ${isAudioUrl(f.url)?'fa-headphones':'fa-file-pdf'}"></i></div><div class="saved-item-info"><div class="saved-item-title">${escapeHtml(f.title)} ${typeof medixFileBadge==='function'?medixFileBadge(f):''}</div><div class="saved-item-meta">${escapeHtml(labels[f.category]||f.category||'ملف')}</div></div></div><div class="saved-item-actions"><button type="button" onclick="openSiteAsset(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),decodeURIComponent('${enc(title)}'),'','${esc(f.category)}','${areaType}')">${isAudioUrl(f.url)?'تشغيل':'فتح الملف'}</button><button type="button" onclick="toggleSave(decodeURIComponent('${enc(f.url)}'),decodeURIComponent('${enc(f.title)}'),decodeURIComponent('${enc(title)}'),'','${esc(f.category)}','',null,'${areaType}')"><i class="fa-regular fa-star"></i> حفظ</button>${medixDownloadLink(f.url,f.title)}<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener">فتح مباشر</a></div></article>`).join('')}</div>` : '<div class="no-files-msg">لا توجد ملفات</div>';
-                return `<section class="block-card"><h3 class="file-section-title"><i class="fa-solid ${icon}" aria-hidden="true"></i> ${label}</h3>${content}</section>`;
+                return `<section class="block-card extra-library-section ${sectionClass}"><h3 class="file-section-title"><i class="fa-solid ${icon}" aria-hidden="true"></i> ${label}</h3>${content}</section>`;
             };
             container.innerHTML = '<div class="medix-category-sections">' +
-                renderSection('المحاضرات', 'fa-chalkboard-user', files.filter(file => !isSummary(file))) +
-                renderSection('الملخصات', 'fa-layer-group', files.filter(isSummary)) + '</div>';
+                renderSection('المحاضرات', 'fa-chalkboard-user', files.filter(file => !isSummary(file)), 'extra-library-lectures') +
+                renderSection('الملخصات', 'fa-layer-group', files.filter(isSummary), 'extra-library-summaries') + '</div>';
             modal.style.display = 'flex';
         }
         function openSiteAsset(url, title, subject, block, category, areaType) {
@@ -4219,13 +4276,13 @@ document.addEventListener('click', event => {
                         <div class="bd-stat"><i class="fa-solid fa-book-bookmark"></i><span class="bd-stat-value">${stats.books}</span><span class="bd-stat-label">Book</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-headphones"></i><span class="bd-stat-value">${stats.records}</span><span class="bd-stat-label">Records</span></div>
                         <div class="bd-stat"><i class="fa-solid fa-file-pen"></i><span class="bd-stat-value">${stats.pastExams}</span><span class="bd-stat-label">Past Exams</span></div>
-                        <div class="bd-stat"><i class="fa-solid fa-user-md"></i><span class="bd-stat-value">${stats.doctor}</span><span class="bd-stat-label">أسئلة الدكتور</span></div>
+                        <div class="bd-stat"><i class="fa-solid fa-user-md"></i><span class="bd-stat-value">${stats.doctor}</span><span class="bd-stat-label">Doctors&#39; Quistions</span></div>
                     </div>
                     <div class="bd-actions">
                         <a href="#" class="bd-action-btn data-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Data'); return false;"><i class="fa-solid fa-database"></i> Data</a>
                         <a href="#" class="bd-action-btn summary-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Summary'); return false;"><i class="fa-solid fa-layer-group"></i> Summary</a>
                         <a href="#" class="bd-action-btn records-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Records'); return false;"><i class="fa-solid fa-headphones"></i> Records</a>
-                        <a href="#" class="bd-action-btn doctor-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','From Doctor'); return false;"><i class="fa-solid fa-user-md"></i> أسئلة الدكتور</a>
+                        <a href="#" class="bd-action-btn doctor-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','From Doctor'); return false;"><i class="fa-solid fa-user-md"></i> Doctors&#39; Quistions</a>
                         <a href="#" class="bd-action-btn exams-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Past Exams'); return false;"><i class="fa-solid fa-file-pen"></i> Past Exams</a>
                         <a href="#" class="bd-action-btn qb-action-btn" onclick="handleIconClick('${esc(subjectName)}','B${i}','Question Bank'); return false;"><i class="fa-solid fa-clipboard-question"></i> Question Bank</a>
                     </div>`;
@@ -4302,15 +4359,15 @@ document.addEventListener('click', event => {
                 </div>`;
             } else if (type === 'Summary') {
                 contentHTML = '<div class="medix-category-sections">' +
-                    renderSubjectFileSection(subject, b, 'Summary', null, 'Lecture sum.', 'fa-layer-group', 'summary') +
-                    renderSubjectFileSection(subject, b, 'Prelab Summary', null, 'Prelab sum.', 'fa-flask', 'prelabs') + '</div>';
+                    renderSubjectFileSection(subject, b, 'Summary', null, 'Lecture summary', 'fa-layer-group', 'summary') +
+                    renderSubjectFileSection(subject, b, 'Prelab Summary', null, 'Prelab summary', 'fa-flask', 'prelabs') + '</div>';
             } else if (type === 'Records') {
                 contentHTML = '<div class="medix-category-sections">' + renderSubjectFileSection(subject,b,'Lecture Records',null,'تسجيلات المحاضرات · Lectures Records','fa-headphones','lecture-records') + renderSubjectFileSection(subject,b,'Prelab Records',null,'تسجيلات البريلاب · Prelabs Records','fa-microphone','prelab-records') + '</div>';
             } else if (type === 'Question Bank') {
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, 'Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
             } else {
                 const icon = type === 'From Doctor' ? 'fa-user-md' : 'fa-file-pen';
-                const label = type === 'From Doctor' ? 'أسئلة الدكتور' : 'امتحانات سابقة';
+                const label = type === 'From Doctor' ? 'Doctors\' Quistions' : 'امتحانات سابقة';
                 const sectionClass = type === 'From Doctor' ? 'doctor' : 'exams';
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, type, null, label, icon, sectionClass)}</div>`;
             }
