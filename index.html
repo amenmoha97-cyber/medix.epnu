@@ -2106,8 +2106,6 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
             </div>
             <div class="extra-tab-content" id="tab2">
                 <div class="grid-container">
-                    <div class="subject-card" onclick="openExtraContent('Elective 2')"><i class="fa-solid fa-book-open"></i><h3>Elective 2</h3></div>
-                    <div class="subject-card" onclick="openExtraContent('Elective 3')"><i class="fa-solid fa-book-open"></i><h3>Elective 3</h3></div>
                 </div>
             </div>
         </div>
@@ -2234,9 +2232,9 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                     <h3><i class="fa-solid fa-layer-group"></i> مكتبة الملفات</h3>
                     <p>فلتر الملفات وحدد مجموعة لتنزيلها أو حفظها أوفلاين.</p>
                     <div class="medix-feature-controls">
-                        <label>النوع <select id="medixFileType" onchange="renderMedixResourceLibrary()"><option value="all">الكل</option><option value="pdf">PDF</option><option value="audio">صوت</option><option value="other">أخرى</option></select></label>
-                        <label>الحالة <select id="medixFileStatus" onchange="renderMedixResourceLibrary()"><option value="all">الكل</option><option value="new">لم أذاكره</option><option value="memorized">ذاكرته</option><option value="reviewed">راجعته</option></select></label>
-                        <input id="medixFileQuery" type="search" placeholder="ابحث في المكتبة" oninput="renderMedixResourceLibrary()">
+                        <label>النوع <select id="medixFileType" onchange="rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63()"><option value="all">الكل</option><option value="pdf">PDF</option><option value="audio">صوت</option><option value="other">أخرى</option></select></label>
+                        <label>الحالة <select id="medixFileStatus" onchange="rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63()"><option value="all">الكل</option><option value="new">لم أذاكره</option><option value="memorized">ذاكرته</option><option value="reviewed">راجعته</option></select></label>
+                        <input id="medixFileQuery" type="search" placeholder="ابحث في المكتبة" oninput="rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63()">
                         <button type="button" class="n2-btn" onclick="selectMedixVisibleFiles()">تحديد الظاهر</button>
                     </div>
                     <div class="medix-feature-controls">
@@ -2828,7 +2826,7 @@ document.addEventListener('click', event => {
             }, 0);
             return files.length ? Math.round(done / (files.length * 2) * 100) : 0;
         }
-        function refreshCoreSubjectProgress() {
+        function rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63() {
             document.querySelectorAll('#coreGrid [data-medix-subject]').forEach(card => {
                 const progress = computeSubjectProgress(card.dataset.medixSubject);
                 const label = card.querySelector('.medix-subject-meta b');
@@ -2838,7 +2836,7 @@ document.addEventListener('click', event => {
             });
         }
         function refreshBlockCards() {
-            refreshCoreSubjectProgress();
+            rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63();
             const container = document.getElementById('subjectBlocksContainer');
             if (!container || !currentSubject) return;
             const cards = container.querySelectorAll('.block-dash-card');
@@ -3962,7 +3960,7 @@ document.addEventListener('click', event => {
             renderTimer();
         }
         function resetFocusSettings() { saveFocusSettings(true); }
-        function refreshRestoredFocusSettings() {
+        function rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63() {
             let raw = {};
             try { raw = JSON.parse(localStorage.getItem(focusSettingsKey()) || '{}'); } catch (e) {}
             const settings = validFocusSettings(raw);
@@ -4453,7 +4451,7 @@ document.addEventListener('click', event => {
                 if (section === 'home') n2Home();
                 if (section === 'saved') renderSavedSection();
                 if (section === 'other') renderTimer();
-                if (section === 'other' && typeof renderMedixResourceLibrary === 'function') { renderMedixResourceLibrary(); renderMedixCalendar(); renderMedixRecent(); }
+                if (section === 'other' && typeof rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63 === 'function') { rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63(); renderMedixCalendar(); renderMedixRecent(); }
                 if (section === 'studentCard') loadStudentCard();
                 document.querySelector('.user-badge')?.setAttribute('aria-current', section === 'studentCard' ? 'page' : 'false');
                 document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -5505,7 +5503,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
                 if(activeId==='subjectDetailSection'&&currentSubject)openSubject(currentSubject,{preserveScroll:true});
                 if(activeId==='homeSection')n2Home();
                 if(activeId==='savedSection')renderSavedSection();
-                if(activeId==='otherSection'&&typeof renderMedixResourceLibrary==='function')renderMedixResourceLibrary();
+                if(activeId==='otherSection'&&typeof rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63==='function')rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63();
                 if(document.getElementById('dynamicSubjectModal'))refreshSubjectModal();
                 const extra=document.getElementById('extraModal');
                 if(extra?.style.display==='flex')openExtraContent(document.getElementById('extraTitle')?.textContent||'');
@@ -7344,7 +7342,7 @@ function medixAvailableFiles(){
  });
  return [...unique.values()];
 }
-function renderMedixResourceLibrary(){
+function rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63(){
  const host=document.getElementById('medixLibraryList');if(!host)return;
  const type=document.getElementById('medixFileType').value,status=document.getElementById('medixFileStatus').value;
  const q=document.getElementById('medixFileQuery').value.trim().toLowerCase();
@@ -7372,7 +7370,7 @@ function selectMedixVisibleFiles(){
  const all=rows.every(f=>medixFeatureState.selection.has(f.key));
  rows.forEach(f=>all?medixFeatureState.selection.delete(f.key):medixFeatureState.selection.add(f.key));
  medixLibraryStatus('المحدد: '+medixFeatureState.selection.size);
- renderMedixResourceLibrary();
+ rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63();
 }
 function medixSelectedFiles(){
  const selected=medixFeatureState.selection;
@@ -7648,7 +7646,7 @@ async function importMedixBackup(input) {
    if(data.entries[name]!==undefined)localStorage.setItem(key,JSON.stringify(medixMergeBackupValue(medixReadJson(key,null),data.entries[name])));
   });
   appointmentPulseBuffer=null;
-  if(data.entries.focusSettings!==undefined)refreshRestoredFocusSettings();
+  if(data.entries.focusSettings!==undefined)rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63();
   loadPdfCompleted();loadStudentCard(true);loadAlarmPreferences();medixApplyColor();renderMedixColorChoices();renderAppointments();renderAlarmHistory();renderDashTasks();n2Home();updateDashboardStats();startAppointmentsCountdown();
   medixLocalToolsChanged();
   medixBackupStatus('تم استرجاع البيانات المحلية.');
