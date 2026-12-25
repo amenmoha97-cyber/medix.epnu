@@ -61,7 +61,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
   <div id="adminApp" class="hidden">
     <div class="layout">
       <nav class="side">
-        <button class="active" data-view="overview"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0H4zm8-3 4-5"/></svg> Overview</button><button data-view="notifications"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> مركز الإشعارات</button>
+        <button class="active" data-view="overview"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0H4zm8-3 4-5"/></svg> Overview</button><button data-view="notifications"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> مركز الإشعارات</button><button data-view="media"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg> مكتبة الوسائط</button>
         <button data-view="users"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2zM16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5h-4"/></svg> إدارة المستخدمين</button>
         <button data-view="editors"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 11-3m2 1 4-4 2 2-4 4-3 1z"/></svg> فريق المحررين</button>
         <button data-view="progress"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 15l5-5 4 3 6-8m-5 0h5v5"/></svg> تقدم الطلاب</button>
@@ -112,6 +112,16 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
           <div class="maincard">
             <div class="sectionhead"><div><h3>سجل الإشعارات</h3><p>آخر 50 إشعارًا، مع إحصاءات القراءة والإخفاء.</p></div></div>
             <div class="tablewrap"><table><thead><tr><th>العنوان والرسالة</th><th>التاريخ</th><th>مقروء</th><th>تم إخفاؤه</th></tr></thead><tbody id="notificationsBody"><tr><td colspan="4">اضغط تحديث لعرض الإشعارات.</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-media">
+          <div class="maincard">
+            <div class="sectionhead"><div><h3>مكتبة الوسائط</h3><p>عرض ملفات أصول الموقع المسجلة مع معاينة آمنة بروابط مؤقتة.</p></div><button class="btn" type="button" id="refreshMediaBtn">تحديث</button></div>
+            <div class="stats" style="margin-top:14px"><div class="stat"><strong id="mediaTotal">—</strong><span>ملفات مسجلة</span></div><div class="stat"><strong id="mediaVisible">—</strong><span>ملفات ظاهرة</span></div><div class="stat"><strong id="mediaHidden">—</strong><span>ملفات مخفية</span></div></div>
+            <label style="display:block;margin-top:16px">بحث في المكتبة<input class="field" id="mediaSearch" type="search" placeholder="ابحث بالعنوان أو التصنيف أو اسم العنصر"></label>
+            <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>الملف</th><th>القسم</th><th>التصنيف</th><th>البلوك</th><th>الحالة</th><th>معاينة</th></tr></thead><tbody id="mediaBody"><tr><td colspan="6">اضغط تحديث لعرض المكتبة.</td></tr></tbody></table></div>
+            <div class="msg" id="mediaMsg" role="status" style="margin-top:12px"></div>
           </div>
         </section>
 
@@ -514,7 +524,7 @@ document.getElementById('editorContentForm').addEventListener('submit',async eve
  }catch(error){message('editorContentMsg','تعذر حفظ الملف: '+error.message);}
  finally{save.disabled=false;}
 });
-document.querySelectorAll('.side button').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.view==='editors')loadEditors();if(button.dataset.view==='analytics')loadSiteAnalytics();if(button.dataset.view==='notifications')loadNotifications();}));
+document.querySelectorAll('.side button').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.view==='editors')loadEditors();if(button.dataset.view==='analytics')loadSiteAnalytics();if(button.dataset.view==='notifications')loadNotifications();if(button.dataset.view==='media')loadMediaLibrary();}));
 async function loadSiteAnalytics(){
  if(!$('mxTopResources')){const box=document.createElement('div');box.className='mx-mgmt-panel';const h=document.createElement('strong');h.textContent='الأكثر فتحًا وتنزيلًا';const list=document.createElement('div');list.id='mxTopResources';box.append(h,list);$('analyticsMsg').after(box);}
  message('analyticsMsg','جارٍ تحميل إحصائيات الموقع...');
@@ -605,6 +615,51 @@ $('notificationAudience').addEventListener('change',async()=>{
 $('notificationForm').addEventListener('submit',sendAdminNotification);
 $('refreshNotificationsBtn').addEventListener('click',loadNotifications);
 
+let medixMediaRows=[];
+function renderMediaLibrary(){
+ const body=$('mediaBody');if(!body)return;
+ const term=($('mediaSearch').value||'').trim().toLocaleLowerCase();
+ const rows=medixMediaRows.filter(row=>[row.title,row.item_name,row.area_type,row.category,row.block_code,row.storage_path].some(value=>String(value||'').toLocaleLowerCase().includes(term)));
+ body.replaceChildren();
+ for(const row of rows){
+  const tr=document.createElement('tr'),name=document.createElement('td'),title=document.createElement('strong'),path=document.createElement('small');
+  title.textContent=row.title||row.item_name||'ملف بدون عنوان';path.textContent=row.storage_path||'';path.style.display='block';path.style.direction='ltr';path.style.textAlign='right';path.style.maxWidth='360px';path.style.overflowWrap='anywhere';name.append(title,path);
+  const area=document.createElement('td');area.textContent=row.area_type||'—';
+  const category=document.createElement('td');category.textContent=row.category||'—';
+  const block=document.createElement('td');block.textContent=row.block_code||'عام';
+  const status=document.createElement('td');status.textContent=row.is_visible?'ظاهر':'مخفي';
+  const action=document.createElement('td'),preview=document.createElement('button');preview.type='button';preview.className='btn';preview.textContent='معاينة';
+  preview.addEventListener('click',()=>previewMediaAsset(row,preview));action.append(preview);
+  tr.append(name,area,category,block,status,action);body.append(tr);
+ }
+ if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent=term?'لا توجد نتائج مطابقة.':'لا توجد ملفات مسجلة.';tr.append(td);body.append(tr);}
+}
+async function loadMediaLibrary(){
+ message('mediaMsg','جارٍ تحميل مكتبة الوسائط...');
+ try{
+  await verifyOwner();
+  const {data,error}=await supabaseClient.from('nova_site_assets').select('id,area_type,item_name,block_code,category,title,storage_path,is_visible,sort_order,created_at').order('created_at',{ascending:false}).limit(500);
+  if(error)throw error;
+  medixMediaRows=data||[];
+  $('mediaTotal').textContent=medixMediaRows.length.toLocaleString('ar-EG');
+  $('mediaVisible').textContent=medixMediaRows.filter(row=>row.is_visible).length.toLocaleString('ar-EG');
+  $('mediaHidden').textContent=medixMediaRows.filter(row=>!row.is_visible).length.toLocaleString('ar-EG');
+  renderMediaLibrary();message('mediaMsg','تم تحميل مكتبة الوسائط. المعاينة تستخدم رابطًا مؤقتًا ولا تغيّر الملف الأصلي.');
+ }catch(error){message('mediaMsg','تعذر تحميل مكتبة الوسائط: '+error.message);}
+}
+async function previewMediaAsset(row,button){
+ const previous=button.textContent;button.disabled=true;button.textContent='جارٍ التجهيز...';
+ try{
+  await verifyOwner();
+  const {data,error}=await supabaseClient.storage.from('nova-academic-files').createSignedUrl(row.storage_path,300);
+  if(error)throw error;
+  const opened=window.open(data.signedUrl,'_blank','noopener,noreferrer');
+  if(!opened)message('mediaMsg','تم إنشاء رابط المعاينة؛ اسمح بالنوافذ المنبثقة لفتح الملف.');
+ }catch(error){message('mediaMsg','تعذرت معاينة الملف: '+error.message);}
+ finally{button.disabled=false;button.textContent=previous;}
+}
+$('refreshMediaBtn').addEventListener('click',loadMediaLibrary);
+$('mediaSearch').addEventListener('input',renderMediaLibrary);
 async function loadSystemStatus(){
   const set=(id,value,color)=>{const el=$(id);if(el){el.textContent=value;if(color)el.style.color=color;}};
   set('sysDbStatus','جارٍ الفحص');set('sysOwnerStatus','جارٍ الفحص');set('sysAccountsStatus','جارٍ التحميل');
