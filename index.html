@@ -2518,9 +2518,7 @@ async function downloadMedixFile(url, name) {
                 return;
             }
         } else if (source.startsWith('r2:')) {
-            const { data, error } = await supabaseClient.functions.invoke('nova-r2-files', { body: { action: 'download-ticket', objectKey: source.slice(3) } });
-            if (error || !data?.url || !safeMedixFileUrl(data.url)) throw error || new Error('Download ticket unavailable');
-            target = safeMedixFileUrl(data.url);
+            throw new Error('هذا الملف محفوظ في تخزين R2 القديم، والتكامل غير مفعل. يلزم ترحيله إلى Supabase Storage.');
         } else if (source) {
             let bucket = 'nova-academic-files', path = source;
             if (source.startsWith('bucket:')) {
@@ -5405,15 +5403,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
             // Request a signed stream only when a student opens a recording.
             drive.forEach(path=>result.set(path,'https://drive.google.com/file/d/'+path.slice(7)+'/view'));
             const r2=missing.filter(p=>p.startsWith('r2:'));
-            let cursor=0;
-            await Promise.all(Array.from({length:Math.min(6,r2.length)},async()=>{
-                while(cursor<r2.length){
-                    const path=r2[cursor++];
-                    const {data,error}=await supabaseClient.functions.invoke('nova-r2-files',{body:{action:'download-ticket',objectKey:path.slice(3)}});
-                    if(error||!data?.url){console.warn('MEDIX R2 file unavailable:',path,error);continue;}
-                    store(path,data.url);
-                }
-            }));
+            if(r2.length) console.warn('Legacy R2 files require migration to Supabase Storage:',r2.length);
             return result;
         }
         async function mxFetchContent(){
@@ -5944,11 +5934,7 @@ document.addEventListener('DOMContentLoaded',loadStudentCard);
    const direct=safeMedixFileUrl(source?source.slice(4):url);
    if(!direct)throw new Error('Invalid file URL');return direct;
   }
-  if(source.startsWith('r2:')){
-   const {data,error}=await supabaseClient.functions.invoke('nova-r2-files',{body:{action:'download-ticket',objectKey:source.slice(3)}});
-   if(error||!safeMedixFileUrl(data?.url))throw error||new Error('File unavailable');
-   return data.url;
-  }
+  if(source.startsWith('r2:')) throw new Error('ملف قديم مخزن في R2؛ يلزم ترحيله إلى Supabase Storage.');
   let bucket='nova-academic-files',path=source;
   if(source.startsWith('bucket:')){
    const i=source.indexOf(':',7);if(i<0)throw new Error('Invalid storage path');
@@ -8665,5 +8651,47 @@ async function start(){
 }
 })();
 </script>
+
+<!-- MEDIX CMS PUBLIC CONTENT LOADER | reads published snapshots only -->
+<script>
+(()=>{
+ 'use strict';
+ async function loadMedixPublishedCMS(){
+  if(typeof supabaseClient==='undefined')return;
+  const {data,error}=await supabaseClient.from('medix_cms_published_content').select('entity_type,entity_id,revision_id,revision_number,snapshot,published_at');
+  if(error){console.info('MEDIX CMS not deployed yet:',error.message);return;}
+  const rows=data||[];
+  const banners=rows.filter(x=>x.entity_type==='banner').sort((a,b)=>(a.snapshot.sort_order||0)-(b.snapshot.sort_order||0));
+  const settings=rows.find(x=>x.entity_type==='settings');
+  const root=document.createElement('section');root.id='medixCmsPublishedRoot';root.dir='rtl';
+  root.style.cssText='max-width:1200px;margin:18px auto;padding:0 14px;display:grid;gap:14px';
+  if(banners.length){
+   const wrap=document.createElement('div');wrap.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px';
+   banners.forEach(row=>{
+    const d=row.snapshot||{},card=document.createElement('article');
+    card.style.cssText='overflow:hidden;border:1px solid #8d713544;border-radius:16px;background:#151515;color:#f5ebdf';
+    if(d.desktop_image){const img=document.createElement('img');img.src=d.desktop_image;img.alt=d.alt_text||d.title||'MEDIX';img.loading='lazy';img.style.cssText='width:100%;height:auto;display:block';card.append(img);}
+    const body=document.createElement('div');body.style.padding='14px';
+    const h=document.createElement('h3');h.textContent=d.title||'';body.append(h);
+    const p=document.createElement('p');p.textContent=d.subtitle||'';body.append(p);
+    if(d.button_text&&d.button_url){const a=document.createElement('a');a.textContent=d.button_text;a.href=d.button_url;a.rel='noopener';a.style.cssText='display:inline-block;padding:9px 13px;border-radius:9px;background:#d4af37;color:#17130b;text-decoration:none';if(d.open_new_tab)a.target='_blank';body.append(a);}
+    card.append(body);wrap.append(card);
+   });root.append(wrap);
+  }
+  const sections=rows.filter(x=>x.entity_type==='section').sort((a,b)=>(a.snapshot.sort_order||0)-(b.snapshot.sort_order||0));
+  sections.forEach(row=>{
+   const d=row.snapshot||{},section=document.createElement('section');section.style.cssText='padding:18px;border:1px solid #8d713544;border-radius:15px;background:#151515;color:#f5ebdf';
+   if(d.title){const h=document.createElement('h2');h.textContent=d.title;section.append(h);}
+   if(d.body||d.description){const p=document.createElement('p');p.textContent=d.body||d.description;section.append(p);}
+   root.append(section);
+  });
+  if(settings?.snapshot?.site_name)document.title=settings.snapshot.site_name+' | MEDIX';
+  const header=document.querySelector('header')||document.body.firstElementChild;
+  if(header?.parentNode)header.parentNode.insertBefore(root,header.nextSibling);else document.body.prepend(root);
+ }
+ document.addEventListener('DOMContentLoaded',loadMedixPublishedCMS);
+})();
+</script>
+
 </body>
 </html>
