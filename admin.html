@@ -61,7 +61,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
   <div id="adminApp" class="hidden">
     <div class="layout">
       <nav class="side">
-        <button class="active" data-view="overview"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0H4zm8-3 4-5"/></svg> Overview</button>
+        <button class="active" data-view="overview"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0H4zm8-3 4-5"/></svg> Overview</button><button data-view="notifications"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> مركز الإشعارات</button>
         <button data-view="users"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2zM16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5h-4"/></svg> إدارة المستخدمين</button>
         <button data-view="editors"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 11-3m2 1 4-4 2 2-4 4-3 1z"/></svg> فريق المحررين</button>
         <button data-view="progress"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 15l5-5 4 3 6-8m-5 0h5v5"/></svg> تقدم الطلاب</button>
@@ -88,6 +88,29 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
             <div class="stat"><i class="ico fa-solid fa-clock"></i><strong id="sysUpdatedAt">—</strong><span>آخر تحديث</span></div>
           </div>
           <div class="notice" id="systemStatusMessage" style="margin-top:14px">اضغط تحديث لفحص حالة النظام مباشرة.</div></div>
+        </section>
+
+        <section class="view" id="view-notifications">
+          <div class="maincard">
+            <div class="sectionhead"><div><h3>مركز الإشعارات</h3><p>إرسال إعلان عام إلى جميع الحسابات المعتمدة ومتابعة القراءة.</p></div><button class="btn" type="button" id="refreshNotificationsBtn">تحديث</button></div>
+            <div class="stats" style="margin-top:14px">
+              <div class="stat"><strong id="notificationRecipients">—</strong><span>مستلمون معتمدون</span></div>
+              <div class="stat"><strong id="notificationTotal">—</strong><span>إجمالي الإشعارات</span></div>
+              <div class="stat"><strong id="notificationReadTotal">—</strong><span>مرات القراءة</span></div>
+            </div>
+            <form id="notificationForm" class="formgrid" style="margin-top:18px">
+              <label>عنوان الإشعار<input class="field" id="notificationTitle" maxlength="120" required placeholder="مثال: تحديث جديد على المنصة"></label>
+              <label>رابط اختياري<input class="field" id="notificationTarget" maxlength="500" value="./index.html" placeholder="./index.html"></label>
+              <label style="grid-column:1/-1">نص الإشعار<textarea class="field" id="notificationMessage" rows="4" maxlength="2000" required placeholder="اكتب الرسالة التي ستظهر للطلاب"></textarea></label>
+              <div class="notice" style="grid-column:1/-1">نوع الإرسال: عام لجميع الحسابات المعتمدة. لا يتم إرسال إشعارات إلى الحسابات المعلقة أو الموقوفة.</div>
+              <div><button class="btn primary" id="sendNotificationBtn" type="submit">إرسال الإشعار</button></div>
+            </form>
+            <div class="msg" id="notificationsMsg" role="status" style="margin-top:12px"></div>
+          </div>
+          <div class="maincard">
+            <div class="sectionhead"><div><h3>سجل الإشعارات</h3><p>آخر 50 إشعارًا، مع إحصاءات القراءة والإخفاء.</p></div></div>
+            <div class="tablewrap"><table><thead><tr><th>العنوان والرسالة</th><th>التاريخ</th><th>مقروء</th><th>تم إخفاؤه</th></tr></thead><tbody id="notificationsBody"><tr><td colspan="4">اضغط تحديث لعرض الإشعارات.</td></tr></tbody></table></div>
+          </div>
         </section>
 
         <section class="view" id="view-editors">
@@ -489,7 +512,7 @@ document.getElementById('editorContentForm').addEventListener('submit',async eve
  }catch(error){message('editorContentMsg','تعذر حفظ الملف: '+error.message);}
  finally{save.disabled=false;}
 });
-document.querySelectorAll('.side button').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.view==='editors')loadEditors();if(button.dataset.view==='analytics')loadSiteAnalytics();}));
+document.querySelectorAll('.side button').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.view==='editors')loadEditors();if(button.dataset.view==='analytics')loadSiteAnalytics();if(button.dataset.view==='notifications')loadNotifications();}));
 async function loadSiteAnalytics(){
  if(!$('mxTopResources')){const box=document.createElement('div');box.className='mx-mgmt-panel';const h=document.createElement('strong');h.textContent='الأكثر فتحًا وتنزيلًا';const list=document.createElement('div');list.id='mxTopResources';box.append(h,list);$('analyticsMsg').after(box);}
  message('analyticsMsg','جارٍ تحميل إحصائيات الموقع...');
@@ -506,6 +529,61 @@ async function loadSiteAnalytics(){
  }catch(error){message('analyticsMsg','تعذر تحميل الإحصائيات. شغّل medix-editors.sql أولًا. '+error.message);}
 }
 document.getElementById('analyticsDays').addEventListener('change',loadSiteAnalytics);
+
+async function loadNotifications(){
+ message('notificationsMsg','جارٍ تحميل مركز الإشعارات...');
+ const body=$('notificationsBody');if(body)body.innerHTML='<tr><td colspan="4">جارٍ التحميل...</td></tr>';
+ try{
+  await verifyOwner();
+  const {data,error}=await supabaseClient.rpc('medix_notification_admin_overview');
+  if(error)throw error;
+  const rows=Array.isArray(data?.notifications)?data.notifications:[];
+  $('notificationRecipients').textContent=Number(data?.approved_recipients||0).toLocaleString('ar-EG');
+  $('notificationTotal').textContent=rows.length.toLocaleString('ar-EG');
+  $('notificationReadTotal').textContent=rows.reduce((sum,row)=>sum+Number(row.read_count||0),0).toLocaleString('ar-EG');
+  body.replaceChildren();
+  for(const row of rows){
+   const tr=document.createElement('tr');
+   const content=document.createElement('td');
+   const title=document.createElement('strong');title.textContent=row.title||'بدون عنوان';
+   const msg=document.createElement('div');msg.textContent=row.message||'';msg.style.whiteSpace='pre-wrap';msg.style.maxWidth='520px';msg.style.marginTop='5px';
+   content.append(title,msg);
+   if(row.target_url){const link=document.createElement('small');link.textContent='الرابط: '+row.target_url;link.style.display='block';link.style.direction='ltr';link.style.textAlign='right';content.append(link);}
+   const date=document.createElement('td');date.textContent=row.created_at?new Date(row.created_at).toLocaleString('ar-EG'):'—';
+   const read=document.createElement('td');read.textContent=Number(row.read_count||0).toLocaleString('ar-EG');
+   const dismissed=document.createElement('td');dismissed.textContent=Number(row.dismissed_count||0).toLocaleString('ar-EG');
+   tr.append(content,date,read,dismissed);body.append(tr);
+  }
+  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='لا توجد إشعارات حتى الآن.';tr.append(td);body.append(tr);}
+  message('notificationsMsg','تم تحديث مركز الإشعارات.');
+ }catch(error){
+  if(body){body.replaceChildren();const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='تعذر تحميل الإشعارات: '+error.message;tr.append(td);body.append(tr);}
+  message('notificationsMsg','تعذر تحميل مركز الإشعارات: '+error.message);
+ }
+}
+async function sendAdminNotification(event){
+ event.preventDefault();
+ const button=$('sendNotificationBtn');
+ const title=$('notificationTitle').value.trim();
+ const body=$('notificationMessage').value.trim();
+ const target=$('notificationTarget').value.trim()||'./index.html';
+ if(!title||!body){message('notificationsMsg','اكتب عنوان الإشعار ونصه أولًا.');return;}
+ if(!target.startsWith('./')&&!target.startsWith('/')&&!/^https:\/\//i.test(target)){message('notificationsMsg','الرابط يجب أن يكون مسارًا داخليًا أو يبدأ بـ https://');return;}
+ button.disabled=true;message('notificationsMsg','جارٍ إرسال الإشعار...');
+ try{
+  await verifyOwner();
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  const {error}=await supabaseClient.from('medix_notifications').insert({title,message:body,target_url:target,created_by:sessionData.session.user.id});
+  if(error)throw error;
+  $('notificationForm').reset();$('notificationTarget').value='./index.html';
+  message('notificationsMsg','تم إرسال الإشعار العام للحسابات المعتمدة.');
+  await loadNotifications();
+ }catch(error){message('notificationsMsg','تعذر إرسال الإشعار: '+error.message);}
+ finally{button.disabled=false;}
+}
+$('notificationForm').addEventListener('submit',sendAdminNotification);
+$('refreshNotificationsBtn').addEventListener('click',loadNotifications);
 
 async function loadSystemStatus(){
   const set=(id,value,color)=>{const el=$(id);if(el){el.textContent=value;if(color)el.style.color=color;}};
