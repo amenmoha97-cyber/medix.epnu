@@ -141,7 +141,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
               <select class="field" id="contentBlock"><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select>
               <select class="field" id="contentCategory" onchange="updateContentInputMode()"><option>Lectures</option><option>Prelabs</option><option>Book</option><option value="Summary">Lecture sum.</option><option value="Prelab Summary">Prelab sum.</option><option>Lecture Records</option><option>Prelab Records</option><option value="Records">Records (قديم)</option><option value="From Doctor">Doctors&#39; Quistions</option><option>Past Exams</option><option>Question Bank</option></select>
               
-              <select class="field" id="contentStorage" aria-label="مكان حفظ الملف"><option value="supabase">Supabase — حتى 50 MB</option><option value="r2">Cloudflare R2 — ملفات أكبر</option></select>
+              <select class="field" id="contentStorage" aria-label="مكان حفظ الملف"><option value="supabase">Supabase — حتى 50 MB</option></select>
               
               
               <input class="field" id="contentFile" type="file" accept="application/pdf,audio/mpeg,audio/mp4,.pdf,.mp3,.m4a">
@@ -150,8 +150,8 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
               <button class="btn" id="cancelEditBtn" onclick="resetContentForm()" hidden>إلغاء التعديل</button>
             </div>
             <div class="msg" id="contentUploadMsg" role="status" aria-live="polite"></div>
-            <div class="notice" id="contentUploadNotice">PDF أو MP3 أو M4A. Supabase محدود بـ50 MB؛ وR2 يرفع مباشرة إلى التخزين السحابي مع شريط تقدم.</div>
-            <div id="r2UploadProgress" hidden style="margin-top:12px"><progress id="r2UploadBar" value="0" max="100" style="width:100%"></progress><div class="msg" id="r2UploadStatus"></div></div>
+            <div class="notice" id="contentUploadNotice">PDF أو MP3 أو M4A. التخزين عبر Supabase فقط — حتى 50 MB للملف.</div>
+            
           </div>
           <div class="maincard">
             <div class="sectionhead"><div><h3>ملفات المحاضرات</h3><p>تعديل بيانات الملف أو إخفاؤه أو حذفه نهائيًا من قائمة MEDIX ومخزن الملفات.</p></div></div>
@@ -460,10 +460,10 @@ document.getElementById('editorFilesBody').addEventListener('click',async event=
  const open=event.target.closest('[data-content-open]'),edit=event.target.closest('[data-content-edit]'),toggle=event.target.closest('[data-content-toggle]'),del=event.target.closest('[data-content-delete]'),action=open||edit||toggle||del;if(!action)return;
  const row=editorContentRows.find(x=>x.id===action.dataset.contentOpen||x.id===action.dataset.contentEdit||x.id===action.dataset.contentToggle||x.id===action.dataset.contentDelete);if(!row)return;
  try{
-  if(open){const tab=window.open('about:blank','_blank');if(!tab)throw new Error('اسمح بفتح نافذة الملف من المتصفح.');tab.opener=null;if(row.storage_path?.startsWith('gdrive:')){tab.location.href=await medixAdminDriveTicket(row.storage_path);return;}if(row.storage_path?.startsWith('url:')){tab.location.href=row.storage_path.slice(4);return;}if(row.storage_path?.startsWith('r2:')){const result=await novaR2Request({action:'download-ticket',objectKey:row.storage_path.slice(3)});tab.location.href=result.url;return;}const {data,error}=await supabaseClient.storage.from('nova-academic-files').createSignedUrl(row.storage_path,600);if(error||!data?.signedUrl)throw error||new Error('تعذر تجهيز رابط الملف.');tab.location.href=data.signedUrl;return;}
+  if(open){const tab=window.open('about:blank','_blank');if(!tab)throw new Error('اسمح بفتح نافذة الملف من المتصفح.');tab.opener=null;if(row.storage_path?.startsWith('gdrive:')){tab.location.href=await medixAdminDriveTicket(row.storage_path);return;}if(row.storage_path?.startsWith('url:')){tab.location.href=row.storage_path.slice(4);return;}if(row.storage_path?.startsWith('r2:'))throw new Error('هذا الملف موجود في R2 القديم؛ يلزم ترحيله إلى Supabase Storage.');const {data,error}=await supabaseClient.storage.from('nova-academic-files').createSignedUrl(row.storage_path,600);if(error||!data?.signedUrl)throw error||new Error('تعذر تجهيز رابط الملف.');tab.location.href=data.signedUrl;return;}
   if(edit){$('editorContentId').value=row.id;$('editorContentTitle').value=row.title;$('editorContentSubject').value=row.subject_name;$('editorContentBlock').value=row.block_code;$('editorContentBlock').disabled=true;$('editorContentCategory').value=row.category;$('embeddedUrl').value=medixRecordingUrl(row.storage_path);$('editorContentFile').value='';updateEmbeddedContentMode();$('editorContentSave').textContent='حفظ التعديلات';$('editorContentCancel').classList.remove('hidden');$('editorContentForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
   if(toggle){const {error}=await supabaseClient.from('nova_content_files').update({is_visible:!row.is_visible,updated_at:new Date().toISOString()}).eq('id',row.id);if(error)throw error;}
-  if(del){if(!confirm('حذف الملف '+row.title+'؟'))return;if(row.storage_path?.startsWith('r2:')){const result=await novaR2Request({action:'delete-file',fileId:row.id,areaType:'core'});if(!result?.ok)throw new Error('لم تؤكد خدمة R2 حذف الملف.');}else{const {error}=await supabaseClient.from('nova_content_files').delete().eq('id',row.id);if(error)throw error;if(row.storage_path&&!row.storage_path.startsWith('url:')&&!row.storage_path.startsWith('gdrive:')){const {error:removeError}=await supabaseClient.storage.from('nova-academic-files').remove([row.storage_path]);if(removeError)console.warn('The file entry was deleted but its stored object could not be removed.',removeError);}}}
+  if(del){if(!confirm('حذف الملف '+row.title+'؟'))return;if(row.storage_path?.startsWith('r2:'))throw new Error('هذا الملف موجود في R2 القديم؛ يلزم ترحيله أو حذفه من مصدره القديم.');{const {error}=await supabaseClient.from('nova_content_files').delete().eq('id',row.id);if(error)throw error;if(row.storage_path&&!row.storage_path.startsWith('url:')&&!row.storage_path.startsWith('gdrive:')){const {error:removeError}=await supabaseClient.storage.from('nova-academic-files').remove([row.storage_path]);if(removeError)console.warn('The file entry was deleted but its stored object could not be removed.',removeError);}}}
   await loadEditorContent();try{await loadEditorDashboard();$('editorWorkspaceMsg').classList.add('hidden');message('editorWorkspaceMsg','');}catch(error){message('editorWorkspaceMsg','تم فتح لوحة المحرر، لكن تعذر تحميل الإحصائيات: '+error.message);$('editorWorkspaceMsg').classList.remove('hidden');}
  }catch(error){message('editorContentMsg','تعذر تنفيذ العملية: '+error.message);}
 });
@@ -477,7 +477,7 @@ document.getElementById('editorContentForm').addEventListener('submit',async eve
   if(isRecord){let u;try{u=new URL(url);}catch(_){throw new Error('أدخل رابط تسجيل صحيحًا.');}if(u.protocol!=='https:')throw new Error('استخدم رابط https.');}
   if(!isRecord&&file&&(!medixAllowedMime(category,medixContentMime(file))||file.size>50*1024*1024))throw new Error('اختر ملفًا مناسبًا أقل من 50 MB.');
   if(category==='Book'&&file&&(file.type!=='application/pdf'||!/[.]pdf$/i.test(file.name)))throw new Error('ملفات Book يجب أن تكون PDF.');
-  const old=id&&editorContentRows.find(x=>x.id===id);if(!old&&!file&&!isRecord)throw new Error('اختر ملفًا قبل الإضافة.');if(old?.storage_path?.startsWith('r2:')&&file)throw new Error('الملفات الموجودة على R2 تحتاج تعديلها من لوحة المالك.');
+  const old=id&&editorContentRows.find(x=>x.id===id);if(!old&&!file&&!isRecord)throw new Error('اختر ملفًا قبل الإضافة.');if(old?.storage_path?.startsWith('r2:'))throw new Error('الملف القديم مخزن في R2. انقله إلى Supabase Storage أولًا.');
   let storagePath=isRecord?medixRecordingPath(url):old?.storage_path||'';
   if(file&&!isRecord){storagePath=block+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:uploadError}=await supabaseClient.storage.from('nova-academic-files').upload(storagePath,file,{contentType:medixContentMime(file),upsert:false});if(uploadError)throw uploadError;}
   const values={title,subject_name:subject,block_code:block,category,...(storagePath?{storage_path:storagePath}:{}),is_visible:old?old.is_visible:true,updated_at:new Date().toISOString()};
@@ -691,8 +691,6 @@ async function setAccess(user,status,button){
 
 let contentFiles=[], contentBlocks=[], editingContentId=null;
 const CONTENT_BUCKET='nova-academic-files';
-const NOVA_R2_FUNCTION='nova-r2-files';
-const R2_MAX_BYTES=5*1024*1024*1024;
 const BLOCK_NAMES={B2:'CVS',B3:'Endocrine & Reproductive',B4:'Respiratory',B5:'Psychology & Behavior Sciences'};
 const CONTENT_SUBJECTS=['Anatomy','Biochemistry','Parasitology','Pathology','Physiology','Pharmacology','Microbiology','Histology','Community','Family'];
 const EXTRA_ADDED=['Skill Lab 3','Professionalism 1','Skill Lab 4','Research 2'];
@@ -726,12 +724,9 @@ function updateContentInputMode(){const area=$('contentArea').value,c=$('content
  
  $('contentFile').accept=images?'application/pdf,image/png,image/jpeg,image/webp,.pdf,.png,.jpg,.jpeg,.webp':isBook?'application/pdf,.pdf':'application/pdf,audio/mpeg,audio/mp4,.pdf,.mp3,.m4a';
  $('contentFile').hidden=isRecord;$('contentStorage').hidden=isRecord;$('contentUrl').hidden=!isRecord;$('contentUrl').required=isRecord;$('contentFile').required=false;
- $('contentStorage').querySelector('[value="r2"]').disabled=images;if(images)$('contentStorage').value='supabase';
- if(isRecord){$('r2UploadProgress').hidden=true;$('saveContentBtn').textContent='حفظ رابط التسجيل';$('contentUploadNotice').textContent='ارفع التسجيل إلى مجلد Google Drive المخصص لـ MEDIX ثم الصق رابط المشاركة هنا.';}
- else{$('saveContentBtn').textContent=editingContentId?'حفظ التعديلات':'رفع وحفظ الملف';$('contentUploadNotice').textContent=images?'ارفع PDF أو صورة PNG أو JPG أو WebP حتى 50 MB. اختر لونًا للماين ماب.':isBook?'كتاب PDF واحد لكل مادة وبلوك.':'PDF أو MP3 أو M4A. Supabase حتى 50 MB، وR2 حتى 5 GiB عند نشر دالة R2.';}}
-async function novaR2Request(payload){const {data,error}=await supabaseClient.functions.invoke(NOVA_R2_FUNCTION,{body:payload});if(error)throw new Error(error.message||'تعذر الاتصال بخدمة تخزين R2.');if(data?.error)throw new Error(data.error);return data;}
-function novaR2Put(uploadUrl,file,mime,onProgress){return new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('PUT',uploadUrl);xhr.setRequestHeader('Content-Type',mime);xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.round(e.loaded/e.total*100));};xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error('فشل رفع الملف إلى R2: HTTP '+xhr.status));xhr.onerror=()=>reject(new Error('انقطع الاتصال أثناء رفع الملف إلى R2.'));xhr.onabort=()=>reject(new Error('تم إيقاف رفع الملف.'));xhr.send(file);});}
-async function uploadContentToR2(file,meta,mime){const payload={action:'start-upload',fileName:file.name,contentType:mime,size:file.size,blockCode:meta.block,areaType:meta.areaType||'core',targetName:meta.subject,category:meta.category};const start=await novaR2Request(payload);if(!start?.uploadUrl||!start?.objectKey)throw new Error('لم تُرجع خدمة R2 رابط الرفع.');const box=$('r2UploadProgress'),bar=$('r2UploadBar'),status=$('r2UploadStatus');box.hidden=false;bar.value=0;status.textContent='جارٍ الرفع إلى R2: 0%';await novaR2Put(start.uploadUrl,file,mime,p=>{bar.value=p;status.textContent='جارٍ الرفع إلى R2: '+p+'%';});status.textContent='تم رفع الملف؛ جارٍ تسجيله في MEDIX...';const saved=await novaR2Request({action:'complete-upload',objectKey:start.objectKey,title:meta.title,subject:meta.subject,itemName:meta.subject,blockCode:meta.block,category:meta.category,areaType:meta.areaType||'core',replaceId:meta.replaceId||null});if(!saved?.ok)throw new Error('تم رفع الملف لكن لم يتم تأكيد تسجيله في MEDIX.');status.textContent='اكتمل الرفع والتسجيل في MEDIX.';}
+ $('contentStorage').value='supabase';
+ if(isRecord){$('saveContentBtn').textContent='حفظ رابط التسجيل';$('contentUploadNotice').textContent='ارفع التسجيل إلى مجلد Google Drive المخصص لـ MEDIX ثم الصق رابط المشاركة هنا.';}
+ else{$('saveContentBtn').textContent=editingContentId?'حفظ التعديلات':'رفع وحفظ الملف';$('contentUploadNotice').textContent=images?'ارفع PDF أو صورة PNG أو JPG أو WebP حتى 50 MB. اختر لونًا للماين ماب.':isBook?'كتاب PDF واحد لكل مادة وبلوك.':'PDF أو MP3 أو M4A. التخزين عبر Supabase فقط، والحد الأقصى 50 MB للملف.';}}
 async function loadContent(){
   message('contentMsg','جارٍ تحميل البلوكات والملفات...');
   try{
@@ -795,7 +790,7 @@ async function reorderContentFiles(fromId,toId){
  catch(e){message('contentMsg','تعذر حفظ الترتيب: '+e.message);await loadContent();throw e;}
 }
 function contentTable(x){return x?._kind==='asset'?'nova_site_assets':'nova_content_files';}
-function resetContentForm(){editingContentId=null;$('contentArea').disabled=false;$('contentArea').value='core';updateContentTarget();$('contentTitle').value='';$('contentSubject').value='Anatomy';$('contentFile').value='';$('contentUrl').value='';$('contentCategory').value='Lectures';$('contentStorage').value='supabase';updateContentInputMode();$('r2UploadProgress').hidden=true;$('r2UploadBar').value=0;$('r2UploadStatus').textContent='';$('fileFormTitle').textContent='إضافة محاضرة أو تسجيل صوتي';$('saveContentBtn').innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ الملف';$('cancelEditBtn').hidden=true;}
+function resetContentForm(){editingContentId=null;$('contentArea').disabled=false;$('contentArea').value='core';updateContentTarget();$('contentTitle').value='';$('contentSubject').value='Anatomy';$('contentFile').value='';$('contentUrl').value='';$('contentCategory').value='Lectures';$('contentStorage').value='supabase';updateContentInputMode();$('fileFormTitle').textContent='إضافة محاضرة أو تسجيل صوتي';$('saveContentBtn').innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ الملف';$('cancelEditBtn').hidden=true;}
 function editContentFile(x){editingContentId=x.id;$('contentArea').value=x.area_type||'core';updateContentTarget();$('contentArea').disabled=true;$('contentTitle').value=x.title;$('contentSubject').value=x.subject_name||x.item_name;$('contentBlock').value=x.block_code||'B2';$('contentCategory').value=x.category;$('contentFile').value='';$('contentUrl').value=medixRecordingUrl(x.storage_path);updateContentInputMode();$('fileFormTitle').textContent='تعديل بيانات الملف';$('saveContentBtn').textContent='حفظ التعديلات';$('cancelEditBtn').hidden=false;window.scrollTo({top:document.getElementById('view-content').offsetTop,behavior:'smooth'});}
 
 async function saveContentFile(){
@@ -810,6 +805,7 @@ async function saveContentFile(){
   }
  }
  if(!title||!subject){contentUploadMessage('اكتب عنوان الملف واختر المادة أو القسم.');return;}
+ if(old?.storage_path?.startsWith('r2:')){contentUploadMessage('هذا الملف من تخزين R2 القديم. لا يمكن تعديله بعد إلغاء التكامل؛ يلزم ترحيله إلى Supabase Storage أولًا.');return;}
  if(!CONTENT_CATEGORIES[area]?.includes(category)){contentUploadMessage('اختر تصنيفًا متاحًا للقسم.');return;}
  if(!isCore&&isRecord){contentUploadMessage('التسجيلات متاحة داخل المواد الأساسية فقط.');return;}
  if(isRecord){let parsed;try{parsed=new URL(url);}catch(_){contentUploadMessage('أدخل رابطًا صحيحًا يبدأ بـ https://');return;}if(parsed.protocol!=='https:'){contentUploadMessage('يجب أن يبدأ رابط التسجيل بـ https://');return;}}
@@ -819,21 +815,19 @@ async function saveContentFile(){
  if(isCore&&category==='Book'&&file&&(mime!=='application/pdf'||!/[.]pdf$/i.test(file.name))){contentUploadMessage('اختر كتاب PDF.');return;}
  if(file&&!medixAllowedMime(category,mime)){contentUploadMessage('المتاح حاليًا PDF أو MP3 أو M4A فقط.');return;}
  
- if(file&&storage==='supabase'&&file.size>52428800){contentUploadMessage('ملفات Supabase محدودة بـ 50 MB. اختر Cloudflare R2 للملف الأكبر.');return;}
- if(file&&storage==='r2'&&file.size>R2_MAX_BYTES){contentUploadMessage('الحد الحالي لرفع R2 المباشر 5 GiB للملف الواحد.');return;}
+ if(file&&file.size>52428800){contentUploadMessage('ملفات Supabase محدودة بـ 50 MB. قلّل حجم الملف أو ارفع رابطًا خارجيًا للتسجيلات.');return;}
  if(old&&contentTable(old)!==(isCore?'nova_content_files':'nova_site_assets')){contentUploadMessage('لا يمكن نقل الملف بين أقسام مختلفة أثناء التعديل.');return;}
  const table=isCore?'nova_content_files':'nova_site_assets',rowValues=isCore?{title,subject_name:subject,block_code:block,category}:{title,area_type:area,item_name:subject,block_code:area==='portfolio'?block:null,category};
- btn.disabled=true;contentUploadMessage(isRecord?'جارٍ حفظ رابط التسجيل...':file&&storage==='r2'?'جارٍ تجهيز الرفع إلى Cloudflare R2...':'جارٍ رفع الملف إلى Supabase...');
+ btn.disabled=true;contentUploadMessage(isRecord?'جارٍ حفظ رابط التسجيل...':'جارٍ رفع الملف إلى Supabase...');
  try{await verifyOwner();
-  if(isRecord){const values={...rowValues,storage_path:medixRecordingPath(url),updated_at:new Date().toISOString()};if(old){const {error}=await supabaseClient.from(table).update(values).eq('id',old.id);if(error)throw error;}else{const {error}=await supabaseClient.from(table).insert({...values,is_visible:true});if(error)throw error;}if(old?.storage_path?.startsWith('r2:'))await novaR2Request({action:'delete-object',objectKey:old.storage_path.slice(3)});else if(old?.storage_path&&!old.storage_path.startsWith('url:')&&!old.storage_path.startsWith('gdrive:'))await supabaseClient.storage.from(CONTENT_BUCKET).remove([old.storage_path]);}
-  else if(file&&storage==='r2'){await uploadContentToR2(file,{title,subject,block:isCore||area==='portfolio'?block:null,category,areaType:area,replaceId:old?.id||null},mime);}
-  else if(file){const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),folder=isCore?block:`SITE/${area}/${subject.replace(/[^a-zA-Z0-9._-]/g,'_')}`,path=folder+'/'+crypto.randomUUID()+'-'+safeName,{error:up}=await supabaseClient.storage.from(CONTENT_BUCKET).upload(path,file,{contentType:mime,upsert:false});if(up)throw up;const values={...rowValues,storage_path:path,updated_at:new Date().toISOString()};let error;if(old){({error}=await supabaseClient.from(table).update(values).eq('id',old.id));}else{({error}=await supabaseClient.from(table).insert({...values,is_visible:true}));}if(error){await supabaseClient.storage.from(CONTENT_BUCKET).remove([path]);throw error;}if(old?.storage_path?.startsWith('r2:'))await novaR2Request({action:'delete-object',objectKey:old.storage_path.slice(3)});else if(old?.storage_path&&!old.storage_path.startsWith('url:')&&!old.storage_path.startsWith('gdrive:')){const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([old.storage_path]);if(rm)throw rm;}}
+  if(isRecord){const values={...rowValues,storage_path:medixRecordingPath(url),updated_at:new Date().toISOString()};if(old){const {error}=await supabaseClient.from(table).update(values).eq('id',old.id);if(error)throw error;}else{const {error}=await supabaseClient.from(table).insert({...values,is_visible:true});if(error)throw error;}if(old?.storage_path?.startsWith('r2:'))throw new Error('هذا الملف مخزن في R2 القديم. انقله إلى Supabase Storage قبل تعديله.');else if(old?.storage_path&&!old.storage_path.startsWith('url:')&&!old.storage_path.startsWith('gdrive:'))await supabaseClient.storage.from(CONTENT_BUCKET).remove([old.storage_path]);}
+  else if(file){const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),folder=isCore?block:`SITE/${area}/${subject.replace(/[^a-zA-Z0-9._-]/g,'_')}`,path=folder+'/'+crypto.randomUUID()+'-'+safeName,{error:up}=await supabaseClient.storage.from(CONTENT_BUCKET).upload(path,file,{contentType:mime,upsert:false});if(up)throw up;const values={...rowValues,storage_path:path,updated_at:new Date().toISOString()};let error;if(old){({error}=await supabaseClient.from(table).update(values).eq('id',old.id));}else{({error}=await supabaseClient.from(table).insert({...values,is_visible:true}));}if(error){await supabaseClient.storage.from(CONTENT_BUCKET).remove([path]);throw error;}if(old?.storage_path?.startsWith('r2:'))throw new Error('هذا الملف مخزن في R2 القديم. انقله إلى Supabase Storage قبل تعديله.');else if(old?.storage_path&&!old.storage_path.startsWith('url:')&&!old.storage_path.startsWith('gdrive:')){const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([old.storage_path]);if(rm)throw rm;}}
   else if(old){const {error}=await supabaseClient.from(table).update({...rowValues,updated_at:new Date().toISOString()}).eq('id',old.id);if(error)throw error;}
   resetContentForm();await loadContent();contentUploadMessage('تم حفظ الملف بنجاح.');
  }catch(e){contentUploadMessage('فشل الحفظ: '+e.message);}finally{btn.disabled=false;}
 }
 async function toggleContentFile(x){try{await verifyOwner();const {error}=await supabaseClient.from(contentTable(x)).update({is_visible:!x.is_visible,updated_at:new Date().toISOString()}).eq('id',x.id);if(error)throw error;await loadContent();}catch(e){message('contentMsg',e.message);}}
-async function deleteContentFile(x){if(!confirm(`حذف "${x.title}" نهائيًا؟`))return;try{await verifyOwner();if(x.storage_path?.startsWith('r2:')){const result=await novaR2Request({action:'delete-file',fileId:x.id,areaType:x.area_type||'core'});if(!result?.ok)throw new Error('لم تؤكد خدمة R2 حذف الملف.');}else{if(x.storage_path&&!x.storage_path.startsWith('url:')&&!x.storage_path.startsWith('gdrive:')){const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([x.storage_path]);if(rm)throw rm;}const {error}=await supabaseClient.from(contentTable(x)).delete().eq('id',x.id);if(error)throw error;}await loadContent();}catch(e){message('contentMsg','تعذر الحذف: '+e.message);}}
+async function deleteContentFile(x){if(!confirm(`حذف "${x.title}" نهائيًا؟`))return;try{await verifyOwner();if(x.storage_path?.startsWith('r2:'))throw new Error('هذا الملف مخزن في R2 القديم. لا يمكن حذفه بعد إلغاء تكامل R2؛ انقله أو احذفه من مصدره القديم أولًا.');if(x.storage_path&&!x.storage_path.startsWith('url:')&&!x.storage_path.startsWith('gdrive:')){const {error:rm}=await supabaseClient.storage.from(CONTENT_BUCKET).remove([x.storage_path]);if(rm)throw rm;}const {error}=await supabaseClient.from(contentTable(x)).delete().eq('id',x.id);if(error)throw error;await loadContent();}catch(e){message('contentMsg','تعذر الحذف: '+e.message);}}
 
 updateContentTarget();
 document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{
@@ -1195,7 +1189,7 @@ tbody tr:hover{background:#d4af370b}
        actions.append(actionButton(label,kind,null,attr,x.id));
       }
      }
-     const path=x.storage_path||'',storage=path.startsWith('r2:')?'R2':path.startsWith('gdrive:')?'Google Drive':path.startsWith('url:')?'رابط خارجي':'Supabase';
+     const path=x.storage_path||'',storage=path.startsWith('r2:')?'R2 قديم (غير مدعوم)':path.startsWith('gdrive:')?'Google Drive':path.startsWith('url:')?'رابط خارجي':'Supabase';
      action.append(actions);tr.append(pos,td(x.title),td(x.block_code||'—'),td(category(x)),td(storage),td(x.is_visible?'ظاهر':'مخفي'),action);body.append(tr);
     });
     paintGroup();
@@ -1213,6 +1207,84 @@ tbody tr:hover{background:#d4af370b}
   const original=loadEditorContent;
   window.loadEditorContent=async(...args)=>{await original(...args);const body=el('editorFilesBody');if(body&&!body.textContent.trim().startsWith('تعذر تحميل الملفات')&&el('editorBlockFilter')?.value)window.medixRenderEditorGroups();};
  }
+})();
+</script>
+
+
+<!-- MEDIX CMS OWNER CONSOLE ADD-ON | requires MEDIX Phase 2 SQL migration -->
+<style>
+#medixCmsOwnerPanel{margin:18px 0;padding:20px;border:1px solid #8d7135;border-radius:18px;background:#121315;color:#f5ebdf}
+#medixCmsOwnerPanel input,#medixCmsOwnerPanel select,#medixCmsOwnerPanel textarea{width:100%;background:#090a0b;color:#f5ebdf;border:1px solid #51452c;border-radius:9px;padding:10px;font:inherit}
+#medixCmsOwnerPanel textarea{min-height:120px;direction:ltr;text-align:left}
+#medixCmsOwnerPanel .cms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+#medixCmsOwnerPanel .cms-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#medixCmsOwnerPanel .cms-list{display:grid;gap:8px;margin-top:14px}
+#medixCmsOwnerPanel .cms-item{padding:12px;border:1px solid #403722;border-radius:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#medixCmsOwnerPanel button{border:1px solid #8d7135;background:#211c12;color:#f5df9b;padding:9px 13px;border-radius:9px;cursor:pointer}
+</style>
+<section id="medixCmsOwnerPanel" hidden>
+ <h2>MEDIX Website Control</h2>
+ <p>إدارة إعدادات الموقع والبانرات والأقسام والقوائم. المحررون يحفظون المسودات فقط؛ النشر والاسترجاع للمالك حصريًا.</p>
+ <div class="cms-grid">
+  <label>نوع المحتوى<select id="mcType"><option value="settings">إعدادات الموقع</option><option value="banner">بانر</option><option value="section">قسم</option><option value="navigation">قائمة</option></select></label>
+  <label>المفتاح الثابت<input id="mcKey" placeholder="مثال: homepage-hero"></label>
+  <label>معرّف العنصر للتعديل (اتركه فارغًا للإنشاء)<input id="mcId" placeholder="UUID"></label>
+  <label>ترتيب العرض<input id="mcOrder" type="number" value="0"></label>
+ </div>
+ <label style="display:block;margin-top:10px">بيانات المحتوى JSON<textarea id="mcJson">{ "title": "MEDIX", "subtitle": "", "desktop_image": "", "mobile_image": "", "button_text": "", "button_url": "" }</textarea></label>
+ <div class="cms-actions">
+  <button id="mcSave">حفظ المسودة</button><button id="mcPublish">نشر العنصر</button><button id="mcReload">تحديث القائمة</button>
+ </div>
+ <p id="mcMsg" aria-live="polite"></p><div id="mcItems" class="cms-list"></div>
+ <hr>
+ <h3>منح صلاحية محرر</h3>
+ <div class="cms-grid">
+  <input id="mcUser" placeholder="معرّف المستخدم UUID">
+  <select id="mcScope"><option value="site">site</option><option value="banner">banner</option><option value="section">section</option><option value="navigation">navigation</option><option value="block">block</option></select>
+  <input id="mcScopeKey" placeholder="global أو B2 أو مفتاح العنصر">
+ </div>
+ <div class="cms-actions">
+  <button id="mcGrant">منح مشاهدة وتعديل</button>
+ </div>
+</section>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const panel=$('medixCmsOwnerPanel');
+ if(!panel||typeof supabaseClient==='undefined')return;
+ const say=t=>$('mcMsg').textContent=t;
+ const parse=()=>{let v;try{v=JSON.parse($('mcJson').value)}catch(e){throw new Error('بيانات JSON غير صحيحة');}if(!v||Array.isArray(v)||typeof v!=='object')throw new Error('أدخل كائن JSON');return v;};
+ const rpc=async(name,args)=>{const {data,error}=await supabaseClient.rpc(name,args);if(error)throw error;return data;};
+ async function owner(){if(typeof verifyOwner==='function')await verifyOwner();else{const {data,error}=await supabaseClient.rpc('medix_cms_is_owner');if(error||!data)throw new Error('Owner only');}}
+ async function reload(){
+  await owner(); const type=$('mcType').value;
+  const table={settings:'medix_site_settings',banner:'medix_site_banners',section:'medix_site_sections',navigation:'medix_site_navigation'}[type];
+  const {data,error}=await supabaseClient.from(table).select('*').order(type==='settings'?'singleton_key':type==='banner'||type==='section'?'sort_order':'menu_key');
+  if(error)throw error;
+  $('mcItems').replaceChildren();
+  (data||[]).forEach(row=>{
+   const el=document.createElement('div');el.className='cms-item';
+   const title=document.createElement('span');title.textContent=(row.banner_key||row.section_key||row.item_key||'Site settings')+' · '+row.status;
+   const actions=document.createElement('span');
+   const edit=document.createElement('button');edit.textContent='تحميل للمحرر';edit.onclick=()=>{$('mcId').value=row.id;$('mcKey').value=row.banner_key||row.section_key||row.menu_key||'global';$('mcJson').value=JSON.stringify(row.draft_data,null,2);$('mcOrder').value=row.sort_order||0;};
+   actions.append(edit);el.append(title,actions);$('mcItems').append(el);
+  });
+ }
+ async function save(){
+  await owner();const type=$('mcType').value,key=$('mcKey').value.trim()||(type==='settings'?'global':'');
+  if(!key)throw new Error('اكتب المفتاح الثابت');
+  const args={p_entity_type:type,p_entity_id:$('mcId').value.trim()||null,p_scope_key:key,p_draft_data:parse(),p_expected_updated_at:null,p_sort_order:Number($('mcOrder').value)||0,p_section_type:'custom',p_is_enabled:true,p_starts_at:null,p_ends_at:null,p_menu_key:type==='navigation'?key:null,p_item_key:type==='navigation'?key+'-item':null,p_parent_id:null};
+  const id=await rpc('medix_cms_save_draft',args);$('mcId').value=id;say('تم حفظ المسودة. لم يتم نشرها.');await reload();
+ }
+ async function publish(){await owner();const id=$('mcId').value.trim();if(!id)throw new Error('احفظ العنصر أولًا للحصول على UUID');const rev=await rpc('medix_cms_publish',{p_entity_type:$('mcType').value,p_entity_id:id,p_change_summary:'Published from MEDIX Admin'});say('تم النشر. Revision: '+rev);await reload();}
+ async function grant(){await owner();const user=$('mcUser').value.trim(),scope=$('mcScope').value,key=$('mcScopeKey').value.trim();if(!user||!key)throw new Error('أدخل User UUID ومفتاح النطاق');await rpc('medix_cms_set_permission',{p_user_id:user,p_scope_type:scope,p_scope_key:key,p_can_view:true,p_can_edit:true,p_can_publish:false,p_can_delete:false,p_can_manage_media:false});say('تم منح المشاهدة والتعديل. النشر يظل للمالك فقط.');}
+ $('mcSave').onclick=()=>save().catch(e=>say('خطأ: '+e.message));
+ $('mcPublish').onclick=()=>publish().catch(e=>say('خطأ: '+e.message));
+ $('mcReload').onclick=()=>reload().catch(e=>say('خطأ: '+e.message));
+ $('mcGrant').onclick=()=>grant().catch(e=>say('خطأ: '+e.message));
+ const nav=document.querySelector('.side');
+ if(nav){const b=document.createElement('button');b.innerHTML='<i class="fa-solid fa-sliders"></i> Website Control';b.onclick=async()=>{try{await owner();panel.hidden=false;panel.scrollIntoView({behavior:'smooth'});await reload();}catch(e){say(e.message)};};nav.append(b);}
+ $('mcType').onchange=()=>reload().catch(e=>say(e.message));
 })();
 </script>
 
