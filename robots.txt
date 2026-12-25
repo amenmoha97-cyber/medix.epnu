@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://amenmoha97-cyber.github.io/medix.epnu/sitemap.xml
+Sitemap: https://amenmoha97-cyber.github.io/medix.epnu/sitemap-medix.xml
+Sitemap: https://amenmoha97-cyber.github.io/medix.epnu/sitemap.txt
