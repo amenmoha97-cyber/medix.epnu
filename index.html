@@ -5442,7 +5442,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
         const mxSignedPaths=new Map(),mxPathVersions=new Map();
         let mxAssetsAvailable=true,mxRevisionChannel=null,mxRevisionProbe=0,mxRevisionChecking=false;
         async function mxDriveTicket(driveId){
-            const {data,error}=await supabaseClient.functions.invoke('medix-drive-stream',{body:{driveId}});
+            const {data,error}=await supabaseClient.functions.invoke('medix-drive-stream',{body:{...medixScope,driveId}});
             if(error||!safeMedixFileUrl(data?.url))throw error||new Error('تعذر تجهيز التسجيل من Google Drive.');
             return data.url;
         }

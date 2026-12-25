@@ -243,6 +243,18 @@ create policy medix_editor_scope_read on public.nova_content_files as restrictiv
 create policy medix_editor_scope_read on public.nova_content_blocks as restrictive for select to authenticated
   using (nova_is_super_admin() or not medix_is_editor() or medix_editor_has_block(academic_year,academic_term,block_code));
 
+create policy medix_editor_scope_read on public.nova_site_assets as restrictive for select to authenticated
+  using (nova_is_super_admin() or not medix_is_editor()
+    or medix_editor_has_block(academic_year,academic_term,block_code)
+    or (block_code is null and exists (select 1 from public.medix_editor_academic_scopes a
+      where a.user_id=auth.uid() and a.academic_year=nova_site_assets.academic_year
+        and a.academic_term=nova_site_assets.academic_term)));
+create policy medix_editor_scope_read on public.nova_weekly_schedules as restrictive for select to authenticated
+  using (nova_is_super_admin() or not medix_is_editor()
+    or medix_editor_has_block(academic_year,academic_term,block_code));
+alter policy medix_editor_events_self_read on public.medix_editor_events
+  using (editor_id=auth.uid() and medix_editor_has_block(academic_year,academic_term,block_code));
+
 alter policy medix_editor_read_assigned_files on storage.objects
   using (bucket_id='nova-academic-files' and medix_editor_has_storage_path(name));
 alter policy medix_editor_upload_assigned_files on storage.objects

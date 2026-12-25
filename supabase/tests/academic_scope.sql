@@ -4,8 +4,8 @@ begin;
 do $$
 declare editor uuid;
 begin
-  select user_id into editor from public.medix_editors where is_active limit 1;
-  if editor is null then raise exception 'Seed one active editor in the test database'; end if;
+  select e.user_id into editor from public.medix_editors e join public.nova_access a on a.user_id=e.user_id where e.is_active and a.status='approved' and (a.expires_at is null or a.expires_at>now()) limit 1;
+  if editor is null then raise exception 'Seed one active approved editor in the test database'; end if;
   delete from public.medix_editor_academic_scopes where user_id=editor;
   insert into public.medix_editor_academic_scopes values (editor,3,1,'B3');
   perform set_config('request.jwt.claim.sub',editor::text,true);
@@ -29,6 +29,8 @@ declare found_count integer;
 begin
   select count(*) into found_count from public.nova_content_files where subject_name='Scope regression';
   if found_count<>1 then raise exception 'Editor select scope isolation failed: %',found_count; end if;
+  update public.nova_content_files set title='Authorized' where subject_name='Scope regression' and academic_year=3 and academic_term=1;
+  if not found then raise exception 'Editor could not update assigned scope'; end if;
   update public.nova_content_files set title='Unauthorized' where subject_name='Scope regression' and academic_term=2;
   if found then raise exception 'Editor updated another term'; end if;
   delete from public.nova_content_files where subject_name='Scope regression' and academic_year=1;

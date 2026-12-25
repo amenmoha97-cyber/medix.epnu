@@ -116,7 +116,7 @@ function medixAllowedMime(c,m){return medixIsImageCategory(c)?['application/pdf'
 function medixRecordingPath(url){const id=medixDriveId(url);return id?'gdrive:'+id:'url:'+url;}
 function medixRecordingUrl(path){return path?.startsWith('gdrive:')?'https://drive.google.com/file/d/'+path.slice(7)+'/view':path?.startsWith('url:')?path.slice(4):'';}
 async function medixAdminDriveTicket(path){
- const {data,error}=await supabaseClient.functions.invoke('medix-drive-stream',{body:{driveId:path.slice(7)}});
+ const {data,error}=await supabaseClient.functions.invoke('medix-drive-stream',{body:{...medixScope,driveId:path.slice(7)}});
  if(error||!data?.url)throw error||new Error('تعذر تجهيز تسجيل Drive.');
  return data.url;
 }
