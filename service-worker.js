@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medix-app-shell-v9';
+const CACHE_NAME = 'medix-app-shell-v11';
 const APP_ROOT = new URL('./', self.registration.scope);
 const APP_SHELL = new URL('index.html', APP_ROOT).href;
 const APP_ROOT_PATH = APP_ROOT.pathname;
@@ -6,7 +6,7 @@ const APP_ROOT_PATH = APP_ROOT.pathname;
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    try { await cache.add(new Request(APP_SHELL, { cache: 'reload' })); }
+    try { await cache.addAll([new Request(APP_SHELL, { cache: 'reload' }), new Request(new URL('medix-academic-years.js', APP_ROOT), {cache:'reload'})]); }
     catch (error) { console.warn('MEDIX app shell was not cached:', error); }
     await self.skipWaiting();
   })());
@@ -22,7 +22,11 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || request.mode !== 'navigate') return;
+  if (request.method !== 'GET') return;
+  if(request.url===new URL('medix-academic-years.js',APP_ROOT).href){
+    event.respondWith((async()=>{try{return await fetch(request);}catch(error){const cached=await caches.match(request);if(cached)return cached;throw error;}})());return;
+  }
+  if(request.mode!=='navigate')return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname !== APP_ROOT_PATH && url.pathname !== new URL(APP_SHELL).pathname) return;

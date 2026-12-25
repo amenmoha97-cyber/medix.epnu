@@ -92,3 +92,39 @@
     );
   };
 })(window);
+
+/* Each page has one immutable scope. Changing it navigates to a fresh page. */
+(function (global) {
+  const url = new URL(location.href);
+  const year = Number(url.searchParams.get('year')) || 2;
+  const term = Number(url.searchParams.get('term')) || 1;
+  const valid = global.medixGetAcademicBlocks(year, term).length > 0;
+  const scope = Object.freeze({academic_year: valid ? year : 2, academic_term: valid ? term : 1});
+  global.medixScope = scope;
+  global.medixBlocks = global.medixGetAcademicBlocks(scope.academic_year, scope.academic_term);
+  global.medixBlockCodes = global.medixBlocks.map(b => b.block_code);
+  global.medixScopeKey = scope.academic_year + '/' + scope.academic_term;
+  global.medixScopeQuery = query => query.eq('academic_year', scope.academic_year).eq('academic_term', scope.academic_term);
+  global.medixScopedPath = block => 'Y' + scope.academic_year + '/T' + scope.academic_term + '/' + block;
+  global.medixFillBlocks = (select, blocks = global.medixBlocks, all = false) => {
+    if (!select) return;
+    select.replaceChildren(...(all ? [new Option('كل البلوكات', '')] : []),
+      ...blocks.map(b => new Option(b.block_code + ' — ' + b.title, b.block_code)));
+  };
+  global.medixEditorBlocks = profile => global.medixBlocks.filter(b =>
+    (profile.assigned_scopes || []).some(a => a.academic_year === b.academic_year &&
+      a.academic_term === b.academic_term && a.block_code === b.block_code));
+  document.addEventListener('DOMContentLoaded', () => {
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;padding:10px;background:#171614;color:#f1d886';
+    const y = document.createElement('select'), t = document.createElement('select');
+    y.setAttribute('aria-label', 'الفرقة الدراسية');
+    t.setAttribute('aria-label', 'الفصل الدراسي');
+    for (const [number, data] of Object.entries(global.MEDIX_ACADEMIC_YEARS)) y.add(new Option(data.label, number));
+    for (const number of [1,2]) t.add(new Option('الفصل الدراسي ' + number, number));
+    y.value = scope.academic_year; t.value = scope.academic_term;
+    const navigate = () => { url.searchParams.set('year', y.value); url.searchParams.set('term', t.value); location.assign(url.href); };
+    y.addEventListener('change', navigate); t.addEventListener('change', navigate);
+    bar.append(y,t); document.body.prepend(bar);
+  });
+})(window);
