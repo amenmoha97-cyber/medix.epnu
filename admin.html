@@ -1211,83 +1211,76 @@ tbody tr:hover{background:#d4af370b}
 </script>
 
 
-<!-- MEDIX CMS OWNER CONSOLE ADD-ON | requires MEDIX Phase 2 SQL migration -->
+<!-- MEDIX CMS OWNER CONSOLE — separated controls -->
 <style>
-#medixCmsOwnerPanel{margin:18px 0;padding:20px;border:1px solid #8d7135;border-radius:18px;background:#121315;color:#f5ebdf}
-#medixCmsOwnerPanel input,#medixCmsOwnerPanel select,#medixCmsOwnerPanel textarea{width:100%;background:#090a0b;color:#f5ebdf;border:1px solid #51452c;border-radius:9px;padding:10px;font:inherit}
-#medixCmsOwnerPanel textarea{min-height:120px;direction:ltr;text-align:left}
-#medixCmsOwnerPanel .cms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-#medixCmsOwnerPanel .cms-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-#medixCmsOwnerPanel .cms-list{display:grid;gap:8px;margin-top:14px}
-#medixCmsOwnerPanel .cms-item{padding:12px;border:1px solid #403722;border-radius:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-#medixCmsOwnerPanel button{border:1px solid #8d7135;background:#211c12;color:#f5df9b;padding:9px 13px;border-radius:9px;cursor:pointer}
+#medixCmsOwnerPanel{margin:18px 0;padding:20px;border:1px solid #8d7135;border-radius:18px;background:#121315;color:#f5ebdf;direction:rtl}
+#medixCmsOwnerPanel *{box-sizing:border-box}#medixCmsOwnerPanel h2,#medixCmsOwnerPanel h3{margin:0 0 10px}
+#medixCmsOwnerPanel .cms-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+#medixCmsOwnerPanel button{border:1px solid #8d7135;background:#211c12;color:#f5df9b;padding:10px 14px;border-radius:10px;cursor:pointer;font:inherit}
+#medixCmsOwnerPanel button.active{background:#806323;color:#fff}
+#medixCmsOwnerPanel .cms-pane{display:none;border:1px solid #403722;border-radius:14px;padding:16px;margin-top:12px}
+#medixCmsOwnerPanel .cms-pane.active{display:block}
+#medixCmsOwnerPanel .cms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+#medixCmsOwnerPanel label{display:block;font-weight:600;margin:8px 0}
+#medixCmsOwnerPanel input,#medixCmsOwnerPanel select,#medixCmsOwnerPanel textarea{display:block;width:100%;margin-top:6px;background:#090a0b;color:#f5ebdf;border:1px solid #51452c;border-radius:9px;padding:11px;font:inherit}
+#medixCmsOwnerPanel textarea{min-height:90px}#medixCmsOwnerPanel .cms-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#medixCmsOwnerPanel .cms-list{display:grid;gap:8px;margin-top:14px}#medixCmsOwnerPanel .cms-item{padding:12px;border:1px solid #403722;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#medixCmsOwnerPanel .hint{color:#b7ad9b;font-size:13px}#medixCmsOwnerPanel .msg{min-height:24px;margin-top:10px;color:#e9d18a}
 </style>
 <section id="medixCmsOwnerPanel" hidden>
- <h2>MEDIX Website Control</h2>
- <p>إدارة إعدادات الموقع والبانرات والأقسام والقوائم. المحررون يحفظون المسودات فقط؛ النشر والاسترجاع للمالك حصريًا.</p>
- <div class="cms-grid">
-  <label>نوع المحتوى<select id="mcType"><option value="settings">إعدادات الموقع</option><option value="banner">بانر</option><option value="section">قسم</option><option value="navigation">قائمة</option></select></label>
-  <label>المفتاح الثابت<input id="mcKey" placeholder="مثال: homepage-hero"></label>
-  <label>معرّف العنصر للتعديل (اتركه فارغًا للإنشاء)<input id="mcId" placeholder="UUID"></label>
-  <label>ترتيب العرض<input id="mcOrder" type="number" value="0"></label>
+ <h2>لوحة التحكم في الموقع</h2>
+ <p class="hint">كل جزء له صفحة مستقلة. احفظ التعديلات كمسودة، ثم انشرها من نفس القسم. النشر والاسترجاع للمالك فقط.</p>
+ <div class="cms-tabs">
+  <button class="active" data-tab="settings">إعدادات الموقع</button><button data-tab="banners">البانرات</button><button data-tab="sections">أقسام الصفحة</button><button data-tab="navigation">القوائم</button><button data-tab="permissions">صلاحيات المحررين</button>
  </div>
- <label style="display:block;margin-top:10px">بيانات المحتوى JSON<textarea id="mcJson">{ "title": "MEDIX", "subtitle": "", "desktop_image": "", "mobile_image": "", "button_text": "", "button_url": "" }</textarea></label>
- <div class="cms-actions">
-  <button id="mcSave">حفظ المسودة</button><button id="mcPublish">نشر العنصر</button><button id="mcReload">تحديث القائمة</button>
+ <div class="cms-pane active" id="cms-settings">
+  <h3>إعدادات الموقع</h3><p class="hint">اسم الموقع، الوصف، الألوان وروابط التواصل.</p>
+  <div class="cms-grid"><label>اسم الموقع<input id="cmsSiteName" placeholder="MEDIX"></label><label>الوصف المختصر<input id="cmsSiteTagline" placeholder="Academic Portal"></label><label>اللون الأساسي<input id="cmsPrimary" type="color" value="#d4af37"></label><label>اللون الثانوي<input id="cmsSecondary" type="color" value="#171717"></label><label>رابط الشعار<input id="cmsLogo" placeholder="https://..."></label><label>رابط التواصل<input id="cmsContact" placeholder="https://..."></label></div>
+  <div class="cms-actions"><button data-save="settings">حفظ إعدادات الموقع</button><button data-publish="settings">نشر إعدادات الموقع</button><button data-reload="settings">إعادة تحميل</button></div><div class="msg" id="cmsSettingsMsg"></div>
  </div>
- <p id="mcMsg" aria-live="polite"></p><div id="mcItems" class="cms-list"></div>
- <hr>
- <h3>منح صلاحية محرر</h3>
- <div class="cms-grid">
-  <input id="mcUser" placeholder="معرّف المستخدم UUID">
-  <select id="mcScope"><option value="site">site</option><option value="banner">banner</option><option value="section">section</option><option value="navigation">navigation</option><option value="block">block</option></select>
-  <input id="mcScopeKey" placeholder="global أو B2 أو مفتاح العنصر">
+ <div class="cms-pane" id="cms-banners">
+  <h3>إدارة البانرات</h3><p class="hint">كل بانر مستقل: عنوان، وصف، صورة، زر، وترتيب الظهور.</p>
+  <div class="cms-grid"><label>اسم/مفتاح البانر<input id="cmsBannerKey" placeholder="homepage-main"></label><label>عنوان البانر<input id="cmsBannerTitle"></label><label>وصف البانر<input id="cmsBannerSubtitle"></label><label>رابط صورة الكمبيوتر<input id="cmsBannerDesktop"></label><label>رابط صورة الموبايل<input id="cmsBannerMobile"></label><label>النص على الزر<input id="cmsBannerButton"></label><label>رابط الزر<input id="cmsBannerUrl"></label><label>ترتيب الظهور<input id="cmsBannerOrder" type="number" value="0"></label></div>
+  <input id="cmsBannerId" type="hidden"><div class="cms-actions"><button data-save="banner">حفظ البانر كمسودة</button><button data-publish="banner">نشر البانر</button><button data-reload="banner">تحديث البانرات</button><button data-clear="banner">بانر جديد</button></div><div class="cms-list" id="cmsBannerList"></div><div class="msg" id="cmsBannerMsg"></div>
  </div>
- <div class="cms-actions">
-  <button id="mcGrant">منح مشاهدة وتعديل</button>
+ <div class="cms-pane" id="cms-sections">
+  <h3>أقسام الصفحة</h3><p class="hint">أضف قسمًا مستقلًا وحدد نوعه ومحتواه ومكان ظهوره.</p>
+  <div class="cms-grid"><label>مفتاح القسم<input id="cmsSectionKey" placeholder="latest-news"></label><label>نوع القسم<select id="cmsSectionType"><option value="hero">واجهة رئيسية</option><option value="latest_updates">آخر التحديثات</option><option value="academic_blocks">البلوكات الدراسية</option><option value="resources">المصادر</option><option value="weekly_schedules">الجداول الأسبوعية</option><option value="announcements">الإعلانات</option><option value="about">عن الموقع</option><option value="footer">التذييل</option><option value="custom">قسم مخصص</option></select></label><label>عنوان القسم<input id="cmsSectionTitle"></label><label>وصف القسم<input id="cmsSectionDescription"></label><label>ترتيب الظهور<input id="cmsSectionOrder" type="number" value="0"></label><label>حالة القسم<select id="cmsSectionEnabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></label></div>
+  <label>محتوى القسم<textarea id="cmsSectionBody" placeholder="اكتب المحتوى الذي سيظهر للطلاب"></textarea></label><input id="cmsSectionId" type="hidden"><div class="cms-actions"><button data-save="section">حفظ القسم كمسودة</button><button data-publish="section">نشر القسم</button><button data-reload="section">تحديث الأقسام</button><button data-clear="section">قسم جديد</button></div><div class="cms-list" id="cmsSectionList"></div><div class="msg" id="cmsSectionMsg"></div>
+ </div>
+ <div class="cms-pane" id="cms-navigation">
+  <h3>القوائم وروابط التنقل</h3><p class="hint">كل رابط قائمة مستقل، ويمكن ربطه بقائمة رئيسية.</p>
+  <div class="cms-grid"><label>اسم القائمة<input id="cmsMenuKey" placeholder="main"></label><label>مفتاح الرابط<input id="cmsNavKey" placeholder="about-us"></label><label>اسم الرابط الظاهر<input id="cmsNavLabel"></label><label>عنوان الرابط<input id="cmsNavUrl" placeholder="/about.html"></label><label>ترتيب الرابط<input id="cmsNavOrder" type="number" value="0"></label><label>فتح الرابط<select id="cmsNavTarget"><option value="false">في نفس الصفحة</option><option value="true">في تبويب جديد</option></select></label></div>
+  <input id="cmsNavId" type="hidden"><div class="cms-actions"><button data-save="navigation">حفظ الرابط كمسودة</button><button data-publish="navigation">نشر الرابط</button><button data-reload="navigation">تحديث القوائم</button><button data-clear="navigation">رابط جديد</button></div><div class="cms-list" id="cmsNavigationList"></div><div class="msg" id="cmsNavigationMsg"></div>
+ </div>
+ <div class="cms-pane" id="cms-permissions">
+  <h3>صلاحيات المحررين</h3><p class="hint">أدخل UUID الخاص بالمحرر، ثم اختر الجزء الذي تسمح له بمشاهدته وتعديله. لا تمنح هذه الشاشة صلاحية النشر.</p>
+  <div class="cms-grid"><label>UUID المستخدم<input id="cmsPermissionUser" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label><label>نوع الصلاحية<select id="cmsPermissionScope"><option value="site">الموقع بالكامل</option><option value="banner">بانر</option><option value="section">قسم</option><option value="navigation">قائمة</option><option value="block">بلوك دراسي</option></select></label><label>مفتاح النطاق<input id="cmsPermissionKey" placeholder="global أو اسم القسم/البانر/B2"></label></div>
+  <div class="cms-actions"><button id="cmsGrantPermission">منح مشاهدة وتعديل</button></div><div class="msg" id="cmsPermissionMsg"></div>
  </div>
 </section>
 <script>
 (()=>{
- const $=id=>document.getElementById(id);
- const panel=$('medixCmsOwnerPanel');
- if(!panel||typeof supabaseClient==='undefined')return;
- const say=t=>$('mcMsg').textContent=t;
- const parse=()=>{let v;try{v=JSON.parse($('mcJson').value)}catch(e){throw new Error('بيانات JSON غير صحيحة');}if(!v||Array.isArray(v)||typeof v!=='object')throw new Error('أدخل كائن JSON');return v;};
- const rpc=async(name,args)=>{const {data,error}=await supabaseClient.rpc(name,args);if(error)throw error;return data;};
- async function owner(){if(typeof verifyOwner==='function')await verifyOwner();else{const {data,error}=await supabaseClient.rpc('medix_cms_is_owner');if(error||!data)throw new Error('Owner only');}}
- async function reload(){
-  await owner(); const type=$('mcType').value;
-  const table={settings:'medix_site_settings',banner:'medix_site_banners',section:'medix_site_sections',navigation:'medix_site_navigation'}[type];
-  const {data,error}=await supabaseClient.from(table).select('*').order(type==='settings'?'singleton_key':type==='banner'||type==='section'?'sort_order':'menu_key');
-  if(error)throw error;
-  $('mcItems').replaceChildren();
-  (data||[]).forEach(row=>{
-   const el=document.createElement('div');el.className='cms-item';
-   const title=document.createElement('span');title.textContent=(row.banner_key||row.section_key||row.item_key||'Site settings')+' · '+row.status;
-   const actions=document.createElement('span');
-   const edit=document.createElement('button');edit.textContent='تحميل للمحرر';edit.onclick=()=>{$('mcId').value=row.id;$('mcKey').value=row.banner_key||row.section_key||row.menu_key||'global';$('mcJson').value=JSON.stringify(row.draft_data,null,2);$('mcOrder').value=row.sort_order||0;};
-   actions.append(edit);el.append(title,actions);$('mcItems').append(el);
-  });
- }
- async function save(){
-  await owner();const type=$('mcType').value,key=$('mcKey').value.trim()||(type==='settings'?'global':'');
-  if(!key)throw new Error('اكتب المفتاح الثابت');
-  const args={p_entity_type:type,p_entity_id:$('mcId').value.trim()||null,p_scope_key:key,p_draft_data:parse(),p_expected_updated_at:null,p_sort_order:Number($('mcOrder').value)||0,p_section_type:'custom',p_is_enabled:true,p_starts_at:null,p_ends_at:null,p_menu_key:type==='navigation'?key:null,p_item_key:type==='navigation'?key+'-item':null,p_parent_id:null};
-  const id=await rpc('medix_cms_save_draft',args);$('mcId').value=id;say('تم حفظ المسودة. لم يتم نشرها.');await reload();
- }
- async function publish(){await owner();const id=$('mcId').value.trim();if(!id)throw new Error('احفظ العنصر أولًا للحصول على UUID');const rev=await rpc('medix_cms_publish',{p_entity_type:$('mcType').value,p_entity_id:id,p_change_summary:'Published from MEDIX Admin'});say('تم النشر. Revision: '+rev);await reload();}
- async function grant(){await owner();const user=$('mcUser').value.trim(),scope=$('mcScope').value,key=$('mcScopeKey').value.trim();if(!user||!key)throw new Error('أدخل User UUID ومفتاح النطاق');await rpc('medix_cms_set_permission',{p_user_id:user,p_scope_type:scope,p_scope_key:key,p_can_view:true,p_can_edit:true,p_can_publish:false,p_can_delete:false,p_can_manage_media:false});say('تم منح المشاهدة والتعديل. النشر يظل للمالك فقط.');}
- $('mcSave').onclick=()=>save().catch(e=>say('خطأ: '+e.message));
- $('mcPublish').onclick=()=>publish().catch(e=>say('خطأ: '+e.message));
- $('mcReload').onclick=()=>reload().catch(e=>say('خطأ: '+e.message));
- $('mcGrant').onclick=()=>grant().catch(e=>say('خطأ: '+e.message));
- const nav=document.querySelector('.side');
- if(nav){const b=document.createElement('button');b.innerHTML='<i class="fa-solid fa-sliders"></i> Website Control';b.onclick=async()=>{try{await owner();panel.hidden=false;panel.scrollIntoView({behavior:'smooth'});await reload();}catch(e){say(e.message)};};nav.append(b);}
- $('mcType').onchange=()=>reload().catch(e=>say(e.message));
+ const $=id=>document.getElementById(id), panel=$('medixCmsOwnerPanel'); if(!panel||typeof supabaseClient==='undefined')return;
+ const say=(id,msg)=>$(id).textContent=msg; const rpc=async(n,a)=>{const {data,error}=await supabaseClient.rpc(n,a);if(error)throw error;return data;};
+ async function owner(){if(typeof verifyOwner==='function')await verifyOwner();else{const {data,error}=await supabaseClient.rpc('medix_cms_is_owner');if(error||!data)throw new Error('هذه الخاصية للمالك فقط');}}
+ const typeMap={settings:{table:'medix_site_settings',key:'global'},banner:{table:'medix_site_banners'},section:{table:'medix_site_sections'},navigation:{table:'medix_site_navigation'}};
+ panel.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{panel.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));panel.querySelectorAll('.cms-pane').forEach(x=>x.classList.toggle('active',x.id==='cms-'+b.dataset.tab));});
+ function payload(t){if(t==='settings')return {site_name:$('cmsSiteName').value.trim(),tagline:$('cmsSiteTagline').value.trim(),primary_color:$('cmsPrimary').value,secondary_color:$('cmsSecondary').value,logo_url:$('cmsLogo').value.trim(),contact_url:$('cmsContact').value.trim()};if(t==='banner')return {title:$('cmsBannerTitle').value.trim(),subtitle:$('cmsBannerSubtitle').value.trim(),desktop_image:$('cmsBannerDesktop').value.trim(),mobile_image:$('cmsBannerMobile').value.trim(),button_text:$('cmsBannerButton').value.trim(),button_url:$('cmsBannerUrl').value.trim(),sort_order:Number($('cmsBannerOrder').value)||0};if(t==='section')return {title:$('cmsSectionTitle').value.trim(),description:$('cmsSectionDescription').value.trim(),body:$('cmsSectionBody').value,sort_order:Number($('cmsSectionOrder').value)||0};return {label:$('cmsNavLabel').value.trim(),url:$('cmsNavUrl').value.trim(),open_new_tab:$('cmsNavTarget').value==='true',sort_order:Number($('cmsNavOrder').value)||0};}
+ function scope(t){return t==='settings'?'global':t==='banner'?$('cmsBannerKey').value.trim():t==='section'?$('cmsSectionKey').value.trim():$('cmsMenuKey').value.trim();}
+ function idFor(t){return t==='banner'?'cmsBannerId':t==='section'?'cmsSectionId':t==='navigation'?'cmsNavId':null;}
+ async function save(t){await owner();const key=scope(t);if(!key)throw new Error('اكتب المفتاح المطلوب لهذا الجزء');if(t==='navigation'&&!$('cmsNavKey').value.trim())throw new Error('اكتب مفتاح الرابط');const args={p_entity_type:t,p_entity_id:idFor(t)?($(idFor(t)).value||null):null,p_scope_key:key,p_draft_data:payload(t),p_expected_updated_at:null,p_sort_order:Number((t==='banner'?'cmsBannerOrder':t==='section'?'cmsSectionOrder':'cmsNavOrder')&&$(t==='banner'?'cmsBannerOrder':t==='section'?'cmsSectionOrder':'cmsNavOrder').value)||0,p_section_type:t==='section'?$('cmsSectionType').value:'custom',p_is_enabled:t==='section'?$('cmsSectionEnabled').value==='true':true,p_starts_at:null,p_ends_at:null,p_menu_key:t==='navigation'?key:null,p_item_key:t==='navigation'?$('cmsNavKey').value.trim():null,p_parent_id:null};const result=await rpc('medix_cms_save_draft',args);if(idFor(t))$(idFor(t)).value=result;say(t==='settings'?'cmsSettingsMsg':t==='banner'?'cmsBannerMsg':t==='section'?'cmsSectionMsg':'cmsNavigationMsg','تم حفظ المسودة بنجاح. لم تُنشر بعد.');await reload(t);}
+ async function publish(t){await owner();let id=idFor(t)?$(idFor(t)).value:null;if(t==='settings'){const {data,error}=await supabaseClient.from('medix_site_settings').select('id').eq('singleton_key',1).single();if(error)throw error;id=data.id;}if(!id)throw new Error('احفظ هذا العنصر أولًا ثم اختره من القائمة');const rev=await rpc('medix_cms_publish',{p_entity_type:t,p_entity_id:id,p_change_summary:'Published from MEDIX Admin'});say(t==='settings'?'cmsSettingsMsg':t==='banner'?'cmsBannerMsg':t==='section'?'cmsSectionMsg':'cmsNavigationMsg','تم النشر بنجاح. رقم النسخة: '+rev);await reload(t);}
+ async function reload(t){await owner();const cfg=typeMap[t],{data,error}=await supabaseClient.from(cfg.table).select('*');if(error)throw error;if(t==='settings'){const r=(data||[])[0];if(r){const d=r.draft_data||{};$('cmsSiteName').value=d.site_name||'';$('cmsSiteTagline').value=d.tagline||'';$('cmsPrimary').value=d.primary_color||'#d4af37';$('cmsSecondary').value=d.secondary_color||'#171717';$('cmsLogo').value=d.logo_url||'';$('cmsContact').value=d.contact_url||'';}return;}
+ const listId=t==='banner'?'cmsBannerList':t==='section'?'cmsSectionList':'cmsNavigationList';const list=$(listId);list.replaceChildren();(data||[]).forEach(row=>{const d=row.draft_data||{},el=document.createElement('div');el.className='cms-item';const title=document.createElement('span');title.textContent=(row.banner_key||row.section_key||row.item_key)+' — '+(d.title||d.label||'بدون عنوان')+' ('+row.status+')';const actions=document.createElement('div');const edit=document.createElement('button');edit.textContent='تعديل';edit.onclick=()=>{if(t==='banner'){$('cmsBannerId').value=row.id;$('cmsBannerKey').value=row.banner_key;$('cmsBannerTitle').value=d.title||'';$('cmsBannerSubtitle').value=d.subtitle||'';$('cmsBannerDesktop').value=d.desktop_image||'';$('cmsBannerMobile').value=d.mobile_image||'';$('cmsBannerButton').value=d.button_text||'';$('cmsBannerUrl').value=d.button_url||'';$('cmsBannerOrder').value=row.sort_order||0;}else if(t==='section'){$('cmsSectionId').value=row.id;$('cmsSectionKey').value=row.section_key;$('cmsSectionType').value=row.section_type;$('cmsSectionTitle').value=d.title||'';$('cmsSectionDescription').value=d.description||'';$('cmsSectionBody').value=d.body||'';$('cmsSectionOrder').value=row.sort_order||0;$('cmsSectionEnabled').value=String(row.is_enabled!==false);}else{$('cmsNavId').value=row.id;$('cmsMenuKey').value=row.menu_key;$('cmsNavKey').value=row.item_key;$('cmsNavLabel').value=d.label||'';$('cmsNavUrl').value=d.url||'';$('cmsNavOrder').value=row.sort_order||0;$('cmsNavTarget').value=String(!!d.open_new_tab);}};actions.append(edit);el.append(title,actions);list.append(el);});}
+ panel.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>save(b.dataset.save).catch(e=>say(b.dataset.save==='settings'?'cmsSettingsMsg':b.dataset.save==='banner'?'cmsBannerMsg':b.dataset.save==='section'?'cmsSectionMsg':'cmsNavigationMsg','خطأ: '+e.message)));
+ panel.querySelectorAll('[data-publish]').forEach(b=>b.onclick=()=>publish(b.dataset.publish).catch(e=>say(b.dataset.publish==='settings'?'cmsSettingsMsg':b.dataset.publish==='banner'?'cmsBannerMsg':b.dataset.publish==='section'?'cmsSectionMsg':'cmsNavigationMsg','خطأ: '+e.message)));
+ panel.querySelectorAll('[data-reload]').forEach(b=>b.onclick=()=>reload(b.dataset.reload).catch(e=>say('cms'+(b.dataset.reload==='settings'?'Settings':b.dataset.reload==='banner'?'Banner':b.dataset.reload==='section'?'Section':'Navigation')+'Msg',e.message)));
+ panel.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{const t=b.dataset.clear;const ids=t==='banner'?['cmsBannerId','cmsBannerKey','cmsBannerTitle','cmsBannerSubtitle','cmsBannerDesktop','cmsBannerMobile','cmsBannerButton','cmsBannerUrl']:t==='section'?['cmsSectionId','cmsSectionKey','cmsSectionTitle','cmsSectionDescription','cmsSectionBody']:['cmsNavId','cmsNavKey','cmsNavLabel','cmsNavUrl'];ids.forEach(id=>$(id).value='');});
+ $('cmsGrantPermission').onclick=async()=>{try{await owner();const user=$('cmsPermissionUser').value.trim(),scope=$('cmsPermissionScope').value,key=$('cmsPermissionKey').value.trim();if(!user||!key)throw new Error('أدخل UUID المستخدم ومفتاح النطاق');await rpc('medix_cms_set_permission',{p_user_id:user,p_scope_type:scope,p_scope_key:key,p_can_view:true,p_can_edit:true,p_can_publish:false,p_can_delete:false,p_can_manage_media:false});say('cmsPermissionMsg','تم منح المشاهدة والتعديل. النشر للمالك فقط.');}catch(e){say('cmsPermissionMsg','خطأ: '+e.message);}};
+ const nav=document.querySelector('.side');if(nav){const b=document.createElement('button');b.textContent='إدارة الموقع';b.onclick=async()=>{try{await owner();panel.hidden=false;panel.scrollIntoView({behavior:'smooth'});await Promise.all(['settings','banner','section','navigation'].map(reload));}catch(e){alert(e.message);}};nav.append(b);} 
 })();
 </script>
 
 </body>
 </html>
-
