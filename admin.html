@@ -1507,6 +1507,27 @@ tbody tr:hover{background:#d4af370b}
  .mx-managed-table .mx-file-actions{gap:6px}
  .mx-managed-table .mx-file-action{flex:1 1 auto}
 }
+
+/* Subject tiles: tap a subject to reveal its uploaded files */
+.mx-managed-table tbody{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));align-items:start;gap:12px}
+.mx-managed-table .mx-group-head{display:block;grid-column:auto;width:100%;align-self:stretch}
+.mx-managed-table .mx-group-head td{height:100%;min-height:148px;padding:12px!important;border-radius:17px!important;background:linear-gradient(145deg,#3a2d18,#211c13)!important;border:1px solid #806a3c!important;box-shadow:inset 0 1px 0 #ffffff12,0 7px 18px #0003!important}
+.mx-managed-table .mx-group-head button{height:100%;min-height:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;white-space:normal;font-size:16px;line-height:1.5;color:#f4d98f}
+.mx-managed-table .mx-group-head button::before{content:"▤";display:grid;place-items:center;width:48px;height:48px;border:1px solid #9b7b3d;border-radius:14px;background:#ffffff08;color:#e9c76f;font-size:25px}
+.mx-managed-table .mx-group-head button:hover{color:#fff2c8}
+.mx-managed-table .mx-group-head td:has(button[aria-expanded="true"]){background:linear-gradient(145deg,#49391d,#2c2416)!important;border-color:#c09b4b!important}
+.mx-managed-table .mx-group-sub,.mx-managed-table tbody tr:not(.mx-group-head):not(.mx-group-sub){grid-column:1/-1;width:100%}
+.mx-managed-table .mx-group-sub td{border-radius:10px!important}
+.mx-managed-table .mx-group-sub button{justify-content:flex-start;padding:4px 2px}
+.mx-managed-table tbody tr:not(.mx-group-head):not(.mx-group-sub){width:100%}
+@media(max-width:600px){
+ .mx-managed-table tbody{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .mx-managed-table .mx-group-head td{min-height:128px;padding:8px!important}
+ .mx-managed-table .mx-group-head button{min-height:108px;font-size:14px}
+ .mx-managed-table .mx-group-head button::before{width:40px;height:40px;font-size:21px}
+}
+@media(max-width:380px){.mx-managed-table tbody{grid-template-columns:1fr}}
+
 </style>
 <script id="medix-grouped-management">
 (()=>{
@@ -1551,7 +1572,7 @@ tbody tr:hover{background:#d4af370b}
   if(!rows.length){const tr=document.createElement('tr');tr.append(td('لا توجد ملفات مطابقة.',7));body.append(tr);return;}
   const subjects=new Map();
   rows.forEach(x=>{const s=norm(x.subject_name)||'—';if(!subjects.has(s))subjects.set(s,[]);subjects.get(s).push(x);});
-  const saved=folded.get(view)||new Set();folded.set(view,saved);
+  let saved=folded.get(view);if(!saved){saved=new Set([...subjects.keys()].map(subject=>'s:'+subject));folded.set(view,saved);}
   for(const [subject,files] of [...subjects].sort((a,b)=>cmp(a[0],b[0]))){
    const subjectKey='s:'+subject,subjectRows=[];
    const headRow=document.createElement('tr');headRow.className='mx-group-head';const hc=td('',7);
