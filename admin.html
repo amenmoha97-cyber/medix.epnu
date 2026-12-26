@@ -175,6 +175,26 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
         </section>
 
         <section class="view" id="view-editors">
+          <div class="maincard" id="editorControlCenter">
+            <div class="sectionhead"><div><h3><i class="fa-solid fa-users-gear" style="color:var(--gold)"></i> مركز تحكم المحررين</h3><p>متابعة نشاط الفريق وإنتاجيته وحالة الحسابات من مكان واحد.</p></div><button class="btn" type="button" id="refreshEditorCenter"><i class="fa-solid fa-rotate"></i> تحديث المركز</button></div>
+            <div class="owner-dashboard-grid">
+              <div class="owner-dashboard-stat"><small>إجمالي المحررين</small><strong id="ecTotal">—</strong><span>حسابات مسجلة</span></div>
+              <div class="owner-dashboard-stat"><small>حسابات نشطة</small><strong id="ecActive">—</strong><span>يمكنها تسجيل الدخول</span></div>
+              <div class="owner-dashboard-stat"><small>عمليات آخر 30 يومًا</small><strong id="ecEvents">—</strong><span>إضافة وتعديل وحذف</span></div>
+              <div class="owner-dashboard-stat"><small>محررون نشطون خلال 30 يومًا</small><strong id="ecContributors">—</strong><span>لديهم عمليات مسجلة</span></div>
+            </div>
+            <div class="owner-dashboard-columns">
+              <div class="maincard" style="margin:0">
+                <div class="sectionhead"><div><h3>نشاط المحررين</h3><p>عدد العمليات المسجلة لكل محرر خلال آخر 30 يومًا.</p></div></div>
+                <div class="tablewrap"><table><thead><tr><th>المحرر</th><th>إضافة</th><th>تعديل</th><th>حذف</th><th>الإجمالي</th></tr></thead><tbody id="ecWorkload"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
+              </div>
+              <div class="maincard" style="margin:0">
+                <div class="sectionhead"><div><h3>توزيع العمليات</h3><p>حجم أعمال الفريق في آخر 30 يومًا.</p></div></div>
+                <div class="owner-dashboard-list" id="ecActionBreakdown"><div class="msg">جارٍ التحميل...</div></div>
+              </div>
+            </div>
+            <div class="msg" id="ecMessage" role="status"></div>
+          </div>
           <div class="maincard">
             <div class="sectionhead"><div><h3>إضافة محرر للفريق</h3><p>أنشئ حساب دخول؛ كل محرر يستطيع إدارة ملفات جميع البلوكات.</p></div></div>
             <form id="editorCreateForm" class="formgrid">
@@ -445,9 +465,45 @@ async function medixEditorRequest(body){
 }
 function previewAsStudent(){window.open(new URL('./index.html?student-preview=1',location.href).href,'_blank','noopener');}
 async function loadEditors(){
- try{await verifyOwner();const result=await medixEditorRequest({action:'list'});editorRows=result.editors||[];$('activeEditors').textContent=editorRows.filter(x=>x.is_active).length;renderEditors();}
- catch(error){$('activeEditors').textContent='—';$('editorsBody').innerHTML='<tr><td colspan="4">تعذر تحميل قائمة المحررين. '+esc(error.message)+'</td></tr>';}
+ try{await verifyOwner();const result=await medixEditorRequest({action:'list'});editorRows=result.editors||[];$('activeEditors').textContent=editorRows.filter(x=>x.is_active).length;renderEditors();await loadEditorControlCenter();}
+ catch(error){$('activeEditors').textContent='—';$('editorsBody').innerHTML='<tr><td colspan="4">تعذر تحميل قائمة المحررين. '+esc(error.message)+'</td></tr>';message('ecMessage','تعذر تحميل مركز المحررين: '+error.message);}
 }
+async function loadEditorControlCenter(){
+ const msg=$('ecMessage'),fmt=value=>Number(value||0).toLocaleString('ar-EG');
+ try{
+  await verifyOwner();
+  const since=new Date(Date.now()-30*86400000).toISOString();
+  const {data,error}=await supabaseClient.from('medix_editor_events').select('editor_id,action,created_at').gte('created_at',since).order('created_at',{ascending:false}).limit(5000);
+  if(error)throw error;
+  const events=data||[],active=editorRows.filter(row=>row.is_active);
+  const contributors=new Set(events.map(row=>row.editor_id));
+  $('ecTotal').textContent=fmt(editorRows.length);$('ecActive').textContent=fmt(active.length);
+  $('ecEvents').textContent=fmt(events.length);$('ecContributors').textContent=fmt(contributors.size);
+  const workload=$('ecWorkload');workload.replaceChildren();
+  for(const editor of editorRows){
+   const mine=events.filter(event=>event.editor_id===editor.user_id);
+   const count=action=>mine.filter(event=>event.action===action).length;
+   const tr=document.createElement('tr');
+   const name=document.createElement('td');name.textContent=editor.display_name||editor.email||'محرر';
+   const created=document.createElement('td');created.textContent=fmt(count('created'));
+   const updated=document.createElement('td');updated.textContent=fmt(count('updated'));
+   const deleted=document.createElement('td');deleted.textContent=fmt(count('deleted'));
+   const total=document.createElement('td');total.textContent=fmt(mine.length);tr.append(name,created,updated,deleted,total);workload.append(tr);
+  }
+  if(!editorRows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='لا توجد حسابات محررين.';tr.append(td);workload.append(tr);}
+  const breakdown=$('ecActionBreakdown');breakdown.replaceChildren();
+  const actions=[['created','إضافة'],['updated','تعديل'],['deleted','حذف']];
+  for(const [key,label] of actions){
+   const count=events.filter(event=>event.action===key).length;
+   const item=document.createElement('div');item.className='owner-dashboard-activity';
+   const icon=document.createElement('div');icon.className='owner-dashboard-activity-icon';icon.textContent=key==='created'?'＋':key==='updated'?'✎':'−';
+   const body=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('small');
+   title.textContent=label+' المحتوى';detail.textContent=fmt(count)+' عملية خلال آخر 30 يومًا';body.append(title,detail);item.append(icon,body);breakdown.append(item);
+  }
+  if(msg)msg.textContent='تم تحديث مركز تحكم المحررين.';
+ }catch(error){if(msg)msg.textContent='تعذر تحميل بيانات النشاط: '+error.message;throw error;}
+}
+$('refreshEditorCenter').addEventListener('click',loadEditors);
 function renderEditors(){
  const body=$('editorsBody');body.replaceChildren();
  for(const editor of editorRows){
