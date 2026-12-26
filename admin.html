@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>document.documentElement.classList.toggle('medix-owner-embedded', window.parent !== window || new URLSearchParams(location.search).get('embedded') === '1');</script>
+<style>.medix-owner-embedded #loginCard{display:none!important}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -100,10 +102,10 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 <div class="shell">
   <header class="top">
     <div class="brand"><div class="brandmark"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.3"/><path d="M12 34V19h4l8 11 8-11h4v15h-4V24l-8 11-8-11v10z" fill="currentColor"/><path d="M24 10v7m-3.5-3.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div><h1>MEDIX CONTROL</h1><small>MEDIX • ADMIN & EDITOR WORKSPACE</small></div></div>
-    <div class="top-actions"><span class="pill" id="ownerState">OWNER ACCESS</span><button class="btn" id="studentPreviewBtn" onclick="previewAsStudent()" hidden><i class="fa-solid fa-eye"></i> معاينة كطالب</button><button class="btn" id="signOutBtn" onclick="signOut()" hidden><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button></div>
+    <div class="top-actions"><span class="pill" id="ownerState">جارٍ التحقق...</span><button class="btn" id="studentPreviewBtn" onclick="previewAsStudent()" hidden><i class="fa-solid fa-eye"></i> معاينة كطالب</button><button class="btn" id="signOutBtn" onclick="signOut()" hidden><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button></div>
   </header>
 
-  <section class="maincard login" id="loginCard">
+  <section class="maincard login hidden" id="loginCard">
     <h2><i class="fa-solid fa-shield-halved" style="color:var(--gold)"></i> دخول لوحة MEDIX</h2>
     <p style="color:var(--muted)">دخول آمن للمالك أو للمحررين المعتمدين.</p>
     <label>البريد الإلكتروني</label><input class="field" id="email" type="email" autocomplete="username" placeholder="admin@example.com">
@@ -343,8 +345,9 @@ let registrationApprovalRequired = true;
 const $ = id => document.getElementById(id);
 // Any iframe must use the parent-session handoff; the parent-origin check below
 // still rejects messages from other origins without reading parent.location.
-const isEmbeddedOwnerConsole = window.parent !== window || new URLSearchParams(window.location.search).get('embedded') === '1';
+const isEmbeddedOwnerConsole = document.documentElement.classList.contains('medix-owner-embedded');
 let ownerSessionReceived = false;
+let ownerSessionInFlight = false;
 let appInitPromise = null;
 function message(id,text){$(id).textContent=text||''}
 async function verifyOwner(){
@@ -1189,25 +1192,24 @@ if(isEmbeddedOwnerConsole){
   $('ownerState').textContent='WAITING FOR MEDIX SESSION';
   window.addEventListener('message',async event=>{
     if(event.source!==window.parent||event.origin!==location.origin||event.data?.type!=='NOVA_OWNER_SESSION')return;
+    if(ownerSessionReceived||ownerSessionInFlight)return;
+    ownerSessionInFlight=true;
     try{
       const session=event.data.session;
       if(!session?.access_token||!session?.refresh_token)throw new Error('جلسة MEDIX غير صالحة.');
-      ownerSessionReceived=true;
       const {error}=await supabaseClient.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
       if(error)throw error;
-      await showApp();
+      ownerSessionReceived=true;
+      if(!await showApp())ownerSessionReceived=false;
     }catch(error){
       ownerSessionReceived=false;
       $('loginCard').classList.add('hidden');$('adminApp').classList.add('hidden');$('signOutBtn').hidden=true;
       $('ownerState').textContent='ACCESS DENIED';
       console.error('MEDIX owner session rejected:',error);
-    }
+    }finally{ownerSessionInFlight=false;}
   });
   window.parent.postMessage({type:'NOVA_OWNER_READY'},location.origin);
 }else{
-  $('loginCard').removeAttribute('aria-hidden');
-  $('loginCard').classList.remove('hidden');
-  $('ownerState').textContent='OWNER ACCESS';
   showApp();
 }
 
