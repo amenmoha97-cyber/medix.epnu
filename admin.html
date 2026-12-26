@@ -237,12 +237,6 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 
         <section class="view" id="view-content">
           <div class="maincard">
-            <div class="sectionhead"><div><h3>إدارة البلوكات</h3><p>إظهار وإخفاء البلوكات المتاحة للطلاب.</p></div><button class="btn" onclick="loadContent()"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
-            <div class="toolbar" id="blocksToolbar"></div>
-            <div class="tablewrap"><table><thead><tr><th>البلوك</th><th>الاسم</th><th>الترتيب</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="blocksBody"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
-            <div class="msg" id="contentMsg"></div>
-          </div>
-          <div class="maincard">
             <div class="sectionhead"><div><h3 id="fileFormTitle">إضافة محاضرة أو تسجيل صوتي</h3><p>Supabase حتى 50 MB لكل ملف. ملفات R2 الأكبر تتطلب نشر نسخة الدالة المحدّثة وضبط CORS في Cloudflare؛ وقد تنطبق رسوم حسب إعداد حسابك.</p></div></div>
             <div class="content-manager-form">
               <div class="content-manager-intro"><span class="content-manager-kicker"><i class="fa-solid fa-folder-open"></i> مكتبة MEDIX</span><span class="content-manager-hint">نظّم الملف حسب القسم والمادة والبلوك قبل رفعه</span></div>
@@ -266,6 +260,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
             <div class="sectionhead"><div><h3>ملفات المحاضرات</h3><p>تعديل بيانات الملف أو إخفاؤه أو حذفه نهائيًا من قائمة MEDIX ومخزن الملفات.</p></div></div>
             <div class="toolbar"><input class="field" id="contentSearch" placeholder="بحث بالعنوان أو المادة..." oninput="renderContentFiles()"><select class="field" id="contentFilterBlock" onchange="renderContentFiles()"><option value="">كل البلوكات</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option></select></div>
             <div class="tablewrap"><table><thead><tr><th>ترتيب</th><th>العنوان</th><th>القسم</th><th>المادة / البورتفوليو</th><th>البلوك</th><th>التصنيف</th><th>التخزين</th><th>الظهور</th><th>إجراءات</th></tr></thead><tbody id="contentFilesBody"><tr><td colspan="9">جارٍ التحميل...</td></tr></tbody></table></div>
+          </div>
+          <div class="maincard">
+            <div class="sectionhead"><div><h3>إدارة البلوكات</h3><p>إظهار وإخفاء البلوكات المتاحة للطلاب.</p></div><button class="btn" onclick="loadContent()"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
+            <div class="toolbar" id="blocksToolbar"></div>
+            <div class="tablewrap"><table><thead><tr><th>البلوك</th><th>الاسم</th><th>الترتيب</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="blocksBody"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
+            <div class="msg" id="contentMsg"></div>
           </div>
         </section>
 
