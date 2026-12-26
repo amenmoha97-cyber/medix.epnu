@@ -354,10 +354,9 @@ async function verifyOwner(){
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError) throw sessionError;
   if(!sessionData.session) return false;
-  const {data:access,error:accessError}=await supabaseClient.rpc('nova_my_access');
+  const [{data:access,error:accessError},{data:owner,error:ownerError}]=await Promise.all([supabaseClient.rpc('nova_my_access'),supabaseClient.rpc('nova_is_super_admin')]);
   if(accessError) throw accessError;
   if(!access || access.status!=='approved' || access.is_admin!==true) throw new Error('الحساب ليس أدمن معتمداً.');
-  const {data:owner,error:ownerError}=await supabaseClient.rpc('nova_is_super_admin');
   if(ownerError) throw new Error('تعذر التحقق من صلاحية المالك. نفّذ ملف SQL المرفق أولاً. '+ownerError.message);
   if(owner!==true) throw new Error('هذا الحساب غير مصرح له بدخول لوحة Super Admin.');
   return true;
@@ -423,7 +422,7 @@ async function showApp(){
     if(owner){
       $('loginCard').classList.add('hidden');$('editorPortal').classList.add('hidden');$('adminApp').classList.remove('hidden');$('signOutBtn').hidden=false;$('studentPreviewBtn').hidden=false;
       $('ownerState').textContent='MINO · OWNER';
-      await loadUsers();await loadSystemStatus();await loadEditors();await loadOwnerDashboard();
+      void Promise.allSettled([loadUsers(),loadSystemStatus(),loadEditors().then(loadOwnerDashboard)]);
       return true;
     }
     const {data:profile,error:profileError}=await supabaseClient.rpc('medix_my_editor_profile');
@@ -661,7 +660,7 @@ async function loadSiteAnalytics(){
   const list=$('mxTopResources');if(list){list.replaceChildren();if(rankError){list.textContent='تعذر تحميل ترتيب الملفات.';}else{for(const r of rank||[]){const line=document.createElement('div');line.textContent=r.resource_title+' · '+r.subject_name+' · '+(r.event_type==='file_open'?'فتح':'تنزيل')+' '+r.total;list.append(line);}if(!rank?.length)list.textContent='لا توجد بيانات بعد.';}}
  }catch(error){message('analyticsMsg','تعذر تحميل الإحصائيات. شغّل medix-editors.sql أولًا. '+error.message);}
 }
-document.getElementById('analyticsDays').addEventListener('change',loadSiteAnalytics);
+document.getElementById('analyticsDays')?.addEventListener('change',loadSiteAnalytics);
 
 async function loadNotificationRecipients(){
  await verifyOwner();
@@ -726,15 +725,15 @@ async function sendAdminNotification(event){
  }catch(error){message('notificationsMsg','تعذر إرسال الإشعار: '+error.message);}
  finally{button.disabled=false;}
 }
-$('notificationAudience').addEventListener('change',async()=>{
+$('notificationAudience')?.addEventListener('change',async()=>{
  const selected=$('notificationAudience').value==='selected';
  $('notificationRecipientsWrap').hidden=!selected;
  if(selected&&!$('notificationRecipientIds').options.length){
   try{await loadNotificationRecipients();}catch(error){message('notificationsMsg','تعذر تحميل قائمة الطلاب: '+error.message);}
  }
 });
-$('notificationForm').addEventListener('submit',sendAdminNotification);
-$('refreshNotificationsBtn').addEventListener('click',loadNotifications);
+$('notificationForm')?.addEventListener('submit',sendAdminNotification);
+$('refreshNotificationsBtn')?.addEventListener('click',loadNotifications);
 
 let medixMediaRows=[];
 function renderMediaLibrary(){
@@ -779,8 +778,8 @@ async function previewMediaAsset(row,button){
  }catch(error){message('mediaMsg','تعذرت معاينة الملف: '+error.message);}
  finally{button.disabled=false;button.textContent=previous;}
 }
-$('refreshMediaBtn').addEventListener('click',loadMediaLibrary);
-$('mediaSearch').addEventListener('input',renderMediaLibrary);
+$('refreshMediaBtn')?.addEventListener('click',loadMediaLibrary);
+$('mediaSearch')?.addEventListener('input',renderMediaLibrary);
 async function loadOwnerDashboard(){
  const panel=$('ownerDashboardPanel');if(!panel)return;
  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
@@ -946,7 +945,7 @@ function renderStudentProgress(){
   }
   if(!students.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="3">لا توجد نتائج مطابقة.</td>';body.append(tr);}
 }
-document.getElementById('refreshProgressBtn').addEventListener('click',loadStudentProgress);
+document.getElementById('refreshProgressBtn')?.addEventListener('click',loadStudentProgress);
 function updateStats(){
   $('totalUsers').textContent=users.length;
   $('approvedUsers').textContent=users.filter(u=>u.status==='approved').length;
@@ -1197,8 +1196,11 @@ if(isEmbeddedOwnerConsole){
     try{
       const session=event.data.session;
       if(!session?.access_token||!session?.refresh_token)throw new Error('جلسة MEDIX غير صالحة.');
-      const {error}=await supabaseClient.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
-      if(error)throw error;
+      const {data:current,error:currentError}=await supabaseClient.auth.getSession();
+      if(currentError||current?.session?.access_token!==session.access_token){
+        const {error}=await supabaseClient.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
+        if(error)throw error;
+      }
       ownerSessionReceived=true;
       if(!await showApp())ownerSessionReceived=false;
     }catch(error){
