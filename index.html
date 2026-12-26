@@ -8748,5 +8748,36 @@ async function start(){
 })();
 </script>
 
+
+
+<!-- MEDIX: hide the stray Endocrine/Data shortcut on the home screen only -->
+<script id="medix-hide-stray-endocrine-card">
+(function () {
+  function hideStrayEndocrineCard() {
+    const home = document.getElementById('homeSection');
+    if (!home) return;
+    const candidates = Array.from(home.querySelectorAll('div')).filter(el => {
+      const txt = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+      return txt.length <= 80 && /اندو.?كراين/i.test(txt) && /\bData\b/i.test(txt);
+    });
+    if (!candidates.length) return;
+    candidates.sort((a, b) => (a.innerText || a.textContent || '').length - (b.innerText || b.textContent || '').length);
+    candidates[0].remove();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hideStrayEndocrineCard, { once: true });
+  } else {
+    hideStrayEndocrineCard();
+  }
+  const observer = new MutationObserver(hideStrayEndocrineCard);
+  const start = () => {
+    const home = document.getElementById('homeSection');
+    if (home) observer.observe(home, { childList: true, subtree: true, characterData: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+})();
+</script>
+
 </body>
 </html>
