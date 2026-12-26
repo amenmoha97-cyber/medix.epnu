@@ -8779,5 +8779,44 @@ async function start(){
 })();
 </script>
 
+
+
+<!-- MEDIX UI cleanup: hide the standalone Endocrine/Data tile and header Admin shortcut -->
+<style id="medix-hide-requested-shortcuts">
+  #novaAdminButton { display: none !important; }
+</style>
+<script id="medix-remove-requested-shortcuts">
+(function () {
+  function removeEndocrineTile() {
+    const nodes = Array.from(document.body.querySelectorAll('*'));
+    const matches = nodes.filter(el => {
+      if (!el.isConnected) return false;
+      const text = String(el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (text.length > 100 || !/\bData\b/i.test(text)) return false;
+      return /اندو.{0,12}(كراين|كرين)|endocrine/i.test(text);
+    });
+    if (!matches.length) return;
+    matches.sort((a, b) => {
+      const al = (a.innerText || a.textContent || '').length;
+      const bl = (b.innerText || b.textContent || '').length;
+      return al - bl;
+    });
+    const tile = matches[0].closest('.subject-card, .card, .tile, .quick-card') || matches[0];
+    tile.remove();
+  }
+  function hideAdminShortcut() {
+    const admin = document.getElementById('novaAdminButton');
+    if (admin) { admin.hidden = true; admin.style.display = 'none'; }
+  }
+  function cleanup() { hideAdminShortcut(); removeEndocrineTile(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cleanup, { once: true });
+  else cleanup();
+  const observer = new MutationObserver(cleanup);
+  const begin = () => observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin, { once: true });
+  else begin();
+})();
+</script>
+
 </body>
 </html>
