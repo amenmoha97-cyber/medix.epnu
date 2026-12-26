@@ -38,6 +38,17 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 .announcement-preview{margin-top:17px;padding:15px;border:1px solid #d4af3738;border-radius:16px;background:linear-gradient(120deg,#1c1e21,#191814)}.announcement-preview-label{display:block;color:var(--gold2);font-size:11px;font-weight:800;margin-bottom:4px}.announcement-preview strong{display:block;font-size:15px;line-height:1.6}.announcement-preview p{margin:4px 0 0;color:#d0cec8;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 .announcement-dialog-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}.announcement-dialog-status{flex:1;min-width:180px;margin:0;color:var(--gold2);font-size:12px;line-height:1.6}.announcement-dialog-actions{display:flex;gap:9px;flex-wrap:wrap}.announcement-dialog-actions .btn{min-width:120px}
 @media(max-width:520px){.announcement-overlay{padding:10px}.announcement-dialog{border-radius:19px}.announcement-dialog-title h2{font-size:19px}.announcement-dialog-footer{align-items:stretch}.announcement-dialog-status{flex-basis:100%}.announcement-dialog-actions{width:100%}.announcement-dialog-actions .btn{flex:1}}
+
+/* Owner dashboard: operational overview */
+.owner-dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.owner-dashboard-stat{position:relative;overflow:hidden;min-height:112px;padding:16px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#1b1915,#101010)}
+.owner-dashboard-stat small{display:block;color:var(--muted);font-size:12px}.owner-dashboard-stat strong{display:block;margin-top:9px;color:var(--gold2);font:800 27px Inter,Cairo,sans-serif}.owner-dashboard-stat span{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.owner-dashboard-columns{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:14px;margin-top:14px}
+.owner-dashboard-list{display:grid;gap:8px}.owner-dashboard-activity{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid #30291c}.owner-dashboard-activity:last-child{border-bottom:0}.owner-dashboard-activity-icon{width:34px;height:34px;flex:0 0 34px;border:1px solid var(--line);border-radius:11px;display:grid;place-items:center;color:var(--gold2);background:#d4af3712}.owner-dashboard-activity strong{display:block;font-size:12px}.owner-dashboard-activity small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+.owner-dashboard-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.owner-dashboard-actions button{min-height:58px;text-align:right;display:flex;align-items:center;gap:10px}.owner-dashboard-actions i{width:20px;color:var(--gold2);text-align:center}
+.owner-dashboard-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:9px;height:145px;padding:10px 4px 0}.owner-dashboard-day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;min-width:0}.owner-dashboard-bar{width:min(100%,32px);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#f3dc91,#9b7427);transition:height .25s}.owner-dashboard-day small{font-size:10px;color:var(--muted)}.owner-dashboard-day b{font:600 10px Inter;color:#e8d69e}
+@media(max-width:950px){.owner-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-dashboard-columns{grid-template-columns:1fr}}
+@media(max-width:520px){.owner-dashboard-grid{gap:8px}.owner-dashboard-stat{padding:12px;min-height:100px}.owner-dashboard-stat strong{font-size:23px}.owner-dashboard-actions{grid-template-columns:1fr}}
 </style>
 
 <style id="medix-category-fields">[hidden]{display:none!important}</style>
@@ -86,6 +97,44 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
             <div class="stat"><i class="ico fa-solid fa-shield-halved"></i><strong id="sysOwnerStatus">جارٍ الفحص</strong><span>صلاحية المالك</span></div>
             <div class="stat"><i class="ico fa-solid fa-users"></i><strong id="sysAccountsStatus">—</strong><span>تحميل الحسابات</span></div>
             <div class="stat"><i class="ico fa-solid fa-clock"></i><strong id="sysUpdatedAt">—</strong><span>آخر تحديث</span></div>
+          </div>
+          <div class="maincard" id="ownerDashboardPanel">
+            <div class="sectionhead"><div><h3><i class="fa-solid fa-gauge-high" style="color:var(--gold)"></i> ملخص أداء المنصة</h3><p>مؤشرات تشغيلية حقيقية من بيانات MEDIX — آخر ٧ أيام والمحتوى الحالي.</p></div><button class="btn" type="button" id="refreshOwnerDashboard" onclick="loadOwnerDashboard()"><i class="fa-solid fa-rotate"></i> تحديث الملخص</button></div>
+            <div class="owner-dashboard-grid">
+              <div class="owner-dashboard-stat"><small>زيارات آخر ٧ أيام</small><strong id="ownerVisits7d">—</strong><span>حسب سجل زيارات المنصة</span></div>
+              <div class="owner-dashboard-stat"><small>طلاب زاروا المنصة</small><strong id="ownerVisitors7d">—</strong><span>مستخدمون فريدون خلال الفترة</span></div>
+              <div class="owner-dashboard-stat"><small>فتح الملفات</small><strong id="ownerOpens7d">—</strong><span>آخر ٧ أيام</span></div>
+              <div class="owner-dashboard-stat"><small>تنزيلات الملفات</small><strong id="ownerDownloads7d">—</strong><span>آخر ٧ أيام</span></div>
+            </div>
+            <div class="sectionhead" style="margin-top:20px"><div><h3>حجم المحتوى والخدمات</h3><p>أعداد مباشرة من جداول المنصة، دون تعديل أي بيانات.</p></div></div>
+            <div class="owner-dashboard-grid">
+              <div class="owner-dashboard-stat"><small>ملفات المحتوى</small><strong id="ownerContentCount">—</strong><span id="ownerContentVisible">جارٍ الفحص</span></div>
+              <div class="owner-dashboard-stat"><small>أصول الموقع والوسائط</small><strong id="ownerAssetsCount">—</strong><span>مسجلة في مكتبة الوسائط</span></div>
+              <div class="owner-dashboard-stat"><small>الجداول الأسبوعية المنشورة</small><strong id="ownerSchedulesCount">—</strong><span>جداول ظاهرة للطلاب</span></div>
+              <div class="owner-dashboard-stat"><small>مواعيد المنصة المنشورة</small><strong id="ownerTimetableCount">—</strong><span>مواعيد ولقاءات</span></div>
+            </div>
+            <div class="owner-dashboard-columns">
+              <div class="maincard" style="margin:0">
+                <div class="sectionhead"><div><h3>نشاط الزيارات اليومي</h3><p>عدد أحداث الموقع المسجلة لكل يوم خلال آخر أسبوع.</p></div></div>
+                <div class="owner-dashboard-chart" id="ownerActivityChart" aria-label="رسم نشاط الزيارات لآخر سبعة أيام"><div class="msg">جارٍ تحميل النشاط...</div></div>
+              </div>
+              <div class="maincard" style="margin:0">
+                <div class="sectionhead"><div><h3>اختصارات الإدارة</h3><p>انتقال مباشر للأعمال المتكررة.</p></div></div>
+                <div class="owner-dashboard-actions">
+                  <button class="btn" type="button" data-owner-view="users"><i class="fa-solid fa-user-check"></i> مراجعة الطلاب</button>
+                  <button class="btn" type="button" data-owner-view="content"><i class="fa-solid fa-file-circle-plus"></i> إدارة المحتوى</button>
+                  <button class="btn" type="button" data-owner-view="notifications"><i class="fa-solid fa-bell"></i> إرسال إشعار</button>
+                  <button class="btn" type="button" data-owner-view="analytics"><i class="fa-solid fa-chart-line"></i> تفاصيل الإحصائيات</button>
+                  <button class="btn" type="button" data-owner-view="editors"><i class="fa-solid fa-users-gear"></i> فريق المحررين</button>
+                  <button class="btn" type="button" data-owner-view="settings"><i class="fa-solid fa-sliders"></i> إعدادات المنصة</button>
+                </div>
+              </div>
+            </div>
+            <div class="maincard" style="margin-top:14px;margin-bottom:0">
+              <div class="sectionhead"><div><h3>آخر العمليات الإدارية</h3><p>سجل مختصر لآخر تعديلات المحررين وإجراءات إدارة الموقع.</p></div><button class="btn" type="button" data-owner-view="security">فتح سجل الأمان</button></div>
+              <div class="owner-dashboard-list" id="ownerRecentActivity"><div class="msg">جارٍ تحميل سجل العمليات...</div></div>
+            </div>
+            <div class="msg" id="ownerDashboardMsg" role="status"></div>
           </div>
           <div class="notice" id="systemStatusMessage" style="margin-top:14px">اضغط تحديث لفحص حالة النظام مباشرة.</div></div>
         </section>
@@ -348,7 +397,7 @@ async function showApp(){
     if(owner){
       $('loginCard').classList.add('hidden');$('editorPortal').classList.add('hidden');$('adminApp').classList.remove('hidden');$('signOutBtn').hidden=false;$('studentPreviewBtn').hidden=false;
       $('ownerState').textContent='MINO · OWNER';
-      await loadUsers();await loadSystemStatus();await loadEditors();
+      await loadUsers();await loadSystemStatus();await loadEditors();await loadOwnerDashboard();
       return true;
     }
     const {data:profile,error:profileError}=await supabaseClient.rpc('medix_my_editor_profile');
@@ -525,6 +574,8 @@ document.getElementById('editorContentForm').addEventListener('submit',async eve
  finally{save.disabled=false;}
 });
 document.querySelectorAll('.side button').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.view==='editors')loadEditors();if(button.dataset.view==='analytics')loadSiteAnalytics();if(button.dataset.view==='notifications')loadNotifications();if(button.dataset.view==='media')loadMediaLibrary();}));
+document.querySelectorAll('[data-owner-view]').forEach(button=>button.addEventListener('click',()=>{const target=document.querySelector('.side button[data-view="'+button.dataset.ownerView+'"]');if(target)target.click();}));
+
 async function loadSiteAnalytics(){
  if(!$('mxTopResources')){const box=document.createElement('div');box.className='mx-mgmt-panel';const h=document.createElement('strong');h.textContent='الأكثر فتحًا وتنزيلًا';const list=document.createElement('div');list.id='mxTopResources';box.append(h,list);$('analyticsMsg').after(box);}
  message('analyticsMsg','جارٍ تحميل إحصائيات الموقع...');
@@ -660,6 +711,52 @@ async function previewMediaAsset(row,button){
 }
 $('refreshMediaBtn').addEventListener('click',loadMediaLibrary);
 $('mediaSearch').addEventListener('input',renderMediaLibrary);
+async function loadOwnerDashboard(){
+ const panel=$('ownerDashboardPanel');if(!panel)return;
+ const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+ const fmt=value=>Number(value||0).toLocaleString('ar-EG');
+ const chart=$('ownerActivityChart'),activity=$('ownerRecentActivity');
+ set('ownerDashboardMsg','جارٍ تحديث بيانات لوحة المالك...');
+ if(chart)chart.replaceChildren(Object.assign(document.createElement('div'),{className:'msg',textContent:'جارٍ تحميل النشاط...'}));
+ if(activity)activity.replaceChildren(Object.assign(document.createElement('div'),{className:'msg',textContent:'جارٍ تحميل سجل العمليات...'}));
+ try{
+  await verifyOwner();
+  const since=new Date(Date.now()-7*86400000).toISOString();
+  const requests=await Promise.all([
+   supabaseClient.rpc('medix_admin_analytics',{p_since:since}),
+   supabaseClient.from('nova_content_files').select('id',{count:'exact',head:true}),
+   supabaseClient.from('nova_content_files').select('id',{count:'exact',head:true}).eq('is_visible',true),
+   supabaseClient.from('nova_site_assets').select('id',{count:'exact',head:true}),
+   supabaseClient.from('nova_weekly_schedules').select('id',{count:'exact',head:true}).eq('is_published',true),
+   supabaseClient.from('nova_timetable').select('id',{count:'exact',head:true}).eq('is_published',true),
+   supabaseClient.from('medix_site_events').select('created_at,event_type').gte('created_at',since).order('created_at',{ascending:true}).limit(2000),
+   supabaseClient.from('medix_editor_events').select('id,editor_id,action,resource_title,block_code,created_at').order('created_at',{ascending:false}).limit(7),
+   supabaseClient.from('medix_site_audit_logs').select('id,actor_id,action,entity_type,created_at').order('created_at',{ascending:false}).limit(7)
+  ]);
+  const labels=['الإحصائيات','ملفات المحتوى','الملفات الظاهرة','الوسائط','الجداول الأسبوعية','المواعيد','أحداث الموقع','نشاط المحررين','سجل الموقع'];
+  for(let i=0;i<requests.length;i++){if(requests[i].error)throw new Error(labels[i]+': '+requests[i].error.message);}
+  const analytics=requests[0].data||{};
+  set('ownerVisits7d',fmt(analytics.visits));set('ownerVisitors7d',fmt(analytics.visitors));set('ownerOpens7d',fmt(analytics.opens));set('ownerDownloads7d',fmt(analytics.downloads));
+  set('ownerContentCount',fmt(requests[1].count));set('ownerContentVisible',fmt(requests[2].count)+' ملف ظاهر للطلاب');
+  set('ownerAssetsCount',fmt(requests[3].count));set('ownerSchedulesCount',fmt(requests[4].count));set('ownerTimetableCount',fmt(requests[5].count));
+  const events=requests[6].data||[],days=[];
+  for(let offset=6;offset>=0;offset--){const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-offset);const key=date.toLocaleDateString('en-CA');days.push({key,label:date.toLocaleDateString('ar-EG',{weekday:'short'}),count:0});}
+  const dayMap=new Map(days.map(day=>[day.key,day]));
+  for(const event of events){const key=new Date(event.created_at).toLocaleDateString('en-CA');const day=dayMap.get(key);if(day)day.count++;}
+  const max=Math.max(1,...days.map(day=>day.count));
+  if(chart){chart.replaceChildren();for(const day of days){const col=document.createElement('div');col.className='owner-dashboard-day';const count=document.createElement('b');count.textContent=fmt(day.count);const bar=document.createElement('div');bar.className='owner-dashboard-bar';bar.style.height=Math.max(3,day.count/max*100)+'%';bar.title=day.count+' حدث';const label=document.createElement('small');label.textContent=day.label;col.append(count,bar,label);chart.append(col);}}
+  const editorEvents=requests[7].data||[],auditEvents=requests[8].data||[];
+  const merged=[
+   ...editorEvents.map(row=>({date:row.created_at,kind:'editor',action:row.action,title:row.resource_title||'محتوى',detail:(MEDIX_BLOCK_NAMES[row.block_code]||row.block_code||'')+' · '+(editorRows.find(x=>x.user_id===row.editor_id)?.display_name||'محرر')})),
+   ...auditEvents.map(row=>({date:row.created_at,kind:'audit',action:row.action,title:row.entity_type||'إعدادات الموقع',detail:'إجراء إداري'}))
+  ].sort((x,y)=>new Date(y.date)-new Date(x.date)).slice(0,8);
+  if(activity){activity.replaceChildren();if(!merged.length){const empty=document.createElement('div');empty.className='msg';empty.textContent='لا توجد عمليات إدارية مسجلة حتى الآن.';activity.append(empty);}else{for(const row of merged){const item=document.createElement('div');item.className='owner-dashboard-activity';const icon=document.createElement('div');icon.className='owner-dashboard-activity-icon';const glyph=document.createElement('i');glyph.className=row.kind==='editor'?'fa-solid fa-pen-to-square':'fa-solid fa-shield-halved';icon.append(glyph);const body=document.createElement('div');const title=document.createElement('strong');const actionLabels={created:'إضافة',updated:'تعديل',deleted:'حذف',published:'نشر',unpublished:'إلغاء نشر',settings_updated:'تحديث إعدادات'};title.textContent=(actionLabels[row.action]||row.action||'عملية')+' · '+row.title;const meta=document.createElement('small');meta.textContent=row.detail+' · '+new Date(row.date).toLocaleString('ar-EG');body.append(title,meta);item.append(icon,body);activity.append(item);}}}
+  set('ownerDashboardMsg','تم تحديث لوحة المالك بنجاح · '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}));
+ }catch(error){
+  set('ownerDashboardMsg','تعذر تحميل بعض مؤشرات لوحة المالك: '+error.message);
+  console.error('MEDIX owner dashboard:',error);
+ }
+}
 async function loadSystemStatus(){
   const set=(id,value,color)=>{const el=$(id);if(el){el.textContent=value;if(color)el.style.color=color;}};
   set('sysDbStatus','جارٍ الفحص');set('sysOwnerStatus','جارٍ الفحص');set('sysAccountsStatus','جارٍ التحميل');
