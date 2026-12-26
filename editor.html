@@ -412,45 +412,7 @@ tbody tr:hover{background:#d4af370b}
 </script>
 
 
-<!-- MEDIX CMS EDITOR ADD-ON | granular scope + draft-only workflow -->
-<style>
-#medixCmsEditorPanel{margin:18px 0;padding:18px;border:1px solid #6b5a91;border-radius:16px;background:#121315;color:#f5ebdf}
-#medixCmsEditorPanel input,#medixCmsEditorPanel select,#medixCmsEditorPanel textarea{width:100%;background:#090a0b;color:#f5ebdf;border:1px solid #51456b;border-radius:9px;padding:10px;font:inherit}
-#medixCmsEditorPanel textarea{min-height:120px;direction:ltr;text-align:left}
-#medixCmsEditorPanel .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-#medixCmsEditorPanel button{border:1px solid #8a70bd;background:#211a2d;color:#e6d9ff;padding:9px 13px;border-radius:9px;cursor:pointer;margin:10px 5px 0 0}
-</style>
-<section id="medixCmsEditorPanel" hidden>
- <h2>مسودات الموقع المصرح بها</h2>
- <p>يمكنك تعديل النطاقات الممنوحة لك وحفظ Draft. النشر والاسترجاع متاحان للمالك فقط.</p>
- <div class="grid">
-  <label>نوع المحتوى<select id="mceType"><option value="banner">banner</option><option value="section">section</option><option value="navigation">navigation</option><option value="settings">settings</option></select></label>
-  <label>مفتاح النطاق<input id="mceKey" placeholder="المفتاح الذي منحه المالك"></label>
-  <label>UUID العنصر إن كان موجودًا<input id="mceId"></label>
- </div>
- <label style="display:block;margin-top:10px">بيانات المسودة JSON<textarea id="mceJson">{ "title": "", "subtitle": "" }</textarea></label>
- <button id="mceSave">حفظ المسودة</button><span id="mceMsg" aria-live="polite"></span>
-</section>
-<script>
-(()=>{
- const $=id=>document.getElementById(id),panel=$('medixCmsEditorPanel');
- if(!panel||typeof supabaseClient==='undefined')return;
- const say=t=>$('mceMsg').textContent=t;
- $('mceSave').onclick=async()=>{
-  try{
-   const {data:s}=await supabaseClient.auth.getSession();if(!s?.session)throw new Error('سجل الدخول أولًا');
-   const type=$('mceType').value,key=$('mceKey').value.trim();if(!key)throw new Error('أدخل مفتاح النطاق الذي خصصه لك المالك');
-   let payload;try{payload=JSON.parse($('mceJson').value)}catch(_){throw new Error('JSON غير صحيح');}
-   const {data,error}=await supabaseClient.rpc('medix_cms_save_draft',{p_entity_type:type,p_entity_id:$('mceId').value.trim()||null,p_scope_key:key,p_draft_data:payload,p_expected_updated_at:null,p_sort_order:0,p_section_type:'custom',p_is_enabled:true,p_starts_at:null,p_ends_at:null,p_menu_key:type==='navigation'?key:null,p_item_key:type==='navigation'?key+'-item':null,p_parent_id:null});
-   if(error)throw error;$('mceId').value=data;say('تم حفظ المسودة. تنتظر نشر المالك.');
-  }catch(e){say('تعذر الحفظ: '+e.message);}
- };
- const root=document.getElementById('editorPortal')||document.body;
- root.append(panel);
- const nav=document.querySelector('.editor-nav');
- if(nav){const b=document.createElement('button');b.textContent='مسودات الموقع';b.onclick=()=>{panel.hidden=false;panel.scrollIntoView({behavior:'smooth'});};nav.append(b);}
-})();
-</script>
+
 
 </body>
 </html>
