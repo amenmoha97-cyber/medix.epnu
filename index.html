@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-<meta name="nova-build" content="20261226-02">
+<meta name="nova-build" content="20261226-03">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MEDIX | منصة التعليم الطبي والمحاضرات والملخصات</title>
     <meta name="description" content="MEDIX منصة تعليمية أكاديمية لطلاب الطب، تجمع المعلومات التعريفية والموارد الدراسية المنظمة. سجّل الدخول للوصول إلى المحاضرات والملخصات والامتحانات وأدوات متابعة المذاكرة.">
@@ -5724,13 +5724,22 @@ async function novaOwnerConsoleOpen(){
   sendSession();
  };
  window.addEventListener('message',frame.__novaOwnerReadyHandler);
+ // Fallback: send the session after iframe load as well as on its READY signal.
+ // A few retries cover slow script initialization without exposing credentials to other origins.
+ if(frame.__novaOwnerLoadHandler)frame.removeEventListener('load',frame.__novaOwnerLoadHandler);
+ frame.__novaOwnerLoadHandler=()=>{
+  [150,600,1400].forEach(delay=>setTimeout(()=>{
+   if(!panel.hidden&&frame.contentWindow)sendSession();
+  },delay));
+ };
+ frame.addEventListener('load',frame.__novaOwnerLoadHandler,{once:true});
  const ownerConsoleUrl=new URL('admin.html',document.baseURI);
  ownerConsoleUrl.searchParams.set('embedded','1');
  ownerConsoleUrl.searchParams.set('v',Date.now());
  frame.src=ownerConsoleUrl.href;
 }
 
-function novaOwnerConsoleClose(){const panel=document.getElementById('novaOwnerConsole');if(!panel)return;panel.hidden=true;panel.style.display='none';document.body.style.overflow='';const frame=document.getElementById('novaOwnerConsoleFrame');if(frame){if(frame.__novaOwnerReadyHandler)window.removeEventListener('message',frame.__novaOwnerReadyHandler);frame.removeAttribute('src');frame.dataset.loaded='false';frame.__novaOwnerReadyHandler=null;}}
+function novaOwnerConsoleClose(){const panel=document.getElementById('novaOwnerConsole');if(!panel)return;panel.hidden=true;panel.style.display='none';document.body.style.overflow='';const frame=document.getElementById('novaOwnerConsoleFrame');if(frame){if(frame.__novaOwnerReadyHandler)window.removeEventListener('message',frame.__novaOwnerReadyHandler);if(frame.__novaOwnerLoadHandler)frame.removeEventListener('load',frame.__novaOwnerLoadHandler);frame.removeAttribute('src');frame.dataset.loaded='false';frame.__novaOwnerReadyHandler=null;frame.__novaOwnerLoadHandler=null;}}
 let novaMaintenanceCurrent=false;
 async function novaMaintenanceAdminLoad(){const status=document.getElementById('novaMaintenanceStatus'),toggle=document.getElementById('novaMaintenanceToggle');if(!status||!toggle)return;status.textContent='حالة الصيانة: جارٍ التحميل';try{const {data,error}=await supabaseClient.from('nova_platform_settings').select('maintenance_mode,maintenance_message').eq('id',1).single();if(error)throw error;novaMaintenanceCurrent=data.maintenance_mode===true;status.textContent='حالة الصيانة: '+(novaMaintenanceCurrent?'مفعّلة':'متوقفة');toggle.textContent=novaMaintenanceCurrent?'إيقاف وضع الصيانة':'تشغيل وضع الصيانة';toggle.style.borderColor=novaMaintenanceCurrent?'#a94442':'#477b54';}catch(e){status.textContent='تعذر قراءة إعداد الصيانة: '+e.message;toggle.textContent='إعادة المحاولة';}}
 async function novaMaintenanceToggleMode(){const toggle=document.getElementById('novaMaintenanceToggle');if(toggle)toggle.disabled=true;try{const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;if(!sessionData.session)throw new Error('يجب تسجيل الدخول أولاً');const {data:owner,error:ownerError}=await supabaseClient.rpc('nova_is_super_admin');if(ownerError||owner!==true)throw(ownerError||new Error('صلاحية المالك مطلوبة'));const {error}=await supabaseClient.from('nova_platform_settings').update({maintenance_mode:!novaMaintenanceCurrent,updated_at:new Date().toISOString(),updated_by:sessionData.session.user.id}).eq('id',1);if(error)throw error;await novaMaintenanceAdminLoad();alert(novaMaintenanceCurrent?'تم إيقاف وضع الصيانة.':'تم تشغيل وضع الصيانة.');}catch(e){alert('تعذر تغيير وضع الصيانة: '+e.message);}finally{if(toggle)toggle.disabled=false;}}
