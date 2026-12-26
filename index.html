@@ -5859,7 +5859,7 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">الجداول</h2><button id="nwClose" style="margin-inline-start:auto;padding:8px 14px">إغلاق</button></div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
   <select id="nwBlock" class="nw-select"><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select>
-  <select id="nwType" class="nw-select" aria-label="نوع الجدول"><option value="weekly">الجداول الأسبوعية</option><option value="exam">جداول الامتحانات</option></select>
+  <select id="nwType" class="nw-select" aria-label="نوع الجدول"><option value="weekly">الجداول الأسبوعية</option><option value="exam">جداول الامتحانات</option><option value="content_to_date">المحتوى حتى الآن</option></select>
   <select id="nwWeek" class="nw-select" aria-label="الأسبوع"><option value="">كل الأسابيع</option></select>
  </div>
  <div id="nwGallery" class="nw-grid">جارٍ تحميل الجداول...</div>
@@ -5901,8 +5901,8 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
  }
  function fillWeeks(block){
   const sel=document.getElementById('nwWeek'),prev=sel.value;
-  const exam=document.getElementById('nwType').value==='exam';
-  sel.hidden=exam;
+  const weekly=document.getElementById('nwType').value==='weekly';
+  sel.hidden=!weekly;sel.disabled=!weekly;
   const weeks=[...new Set(rows.filter(x=>x.block_code===block&&(x.schedule_type||'weekly')==='weekly').map(x=>x.week_number))].sort((a,b)=>a-b);
   sel.innerHTML='<option value="">كل الأسابيع</option>'+weeks.map(w=>`<option value="${w}">Week ${w}</option>`).join('');
   if(weeks.includes(Number(prev)))sel.value=prev;
@@ -5912,7 +5912,7 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
   const block=document.getElementById('nwBlock').value;if(!mxBlockCanOpen(block)){gallery.replaceChildren();return;}fillWeeks(block);
   const week=document.getElementById('nwWeek').value;
   const type=document.getElementById('nwType').value;
-  const chosen=rows.filter(x=>x.block_code===block&&(x.schedule_type||'weekly')===type&&(type==='exam'||!week||x.week_number===Number(week)));
+  const chosen=rows.filter(x=>x.block_code===block&&(x.schedule_type||'weekly')===type&&(type!=='weekly'||!week||x.week_number===Number(week)));
   gallery.replaceChildren();
   if(!chosen.length){gallery.textContent='لا توجد جداول منشورة لهذا الاختيار حتى الآن.';return;}
   const {data:links,error}=await supabaseClient.storage.from(bucket).createSignedUrls(chosen.map(row=>row.image_path),900);
@@ -5922,9 +5922,10 @@ body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-loc
   for(const row of chosen){
    const url=byPath.get(row.image_path);if(!url)continue;
    const card=document.createElement('div');card.className='nw-card';card.dataset.block=row.block_code;
-   const img=document.createElement('img');img.src=url;img.loading='lazy';img.decoding='async';img.alt=row.week_title||(type==='exam'?block+' امتحانات '+row.week_number:block+' Week '+row.week_number);
-   const title=document.createElement('strong');title.textContent=row.week_title||(type==='exam'?'جدول امتحانات '+row.week_number:'Week '+row.week_number);
-   const filename=row.week_title||block+' Week '+row.week_number;
+   const label=row.week_title||(type==='content_to_date'?'المحتوى حتى الآن':type==='exam'?'جدول امتحانات '+row.week_number:'Week '+row.week_number);
+   const img=document.createElement('img');img.src=url;img.loading='lazy';img.decoding='async';img.alt=block+' — '+label;
+   const title=document.createElement('strong');title.textContent=label;
+   const filename=block+' — '+label;
    rememberMedixDownload(url,'bucket:'+bucket+':'+row.image_path);
    card.append(img,title);card.insertAdjacentHTML('beforeend',medixDownloadLink(url,filename));
    card.onclick=event=>{
