@@ -1201,6 +1201,7 @@ if(isEmbeddedOwnerConsole){
       console.error('MEDIX owner session rejected:',error);
     }
   });
+  window.parent.postMessage({type:'NOVA_OWNER_READY'},location.origin);
 }else{
   $('loginCard').classList.remove('hidden');
   $('ownerState').textContent='OWNER ACCESS';
