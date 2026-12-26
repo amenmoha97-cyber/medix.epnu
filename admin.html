@@ -1578,6 +1578,17 @@ tbody tr:hover{background:#d4af370b}
 #medixCmsOwnerPanel .cms-list{display:grid;gap:8px;margin-top:14px}#medixCmsOwnerPanel .cms-item{padding:12px;border:1px solid #403722;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 #medixCmsOwnerPanel .hint{color:#b7ad9b;font-size:13px}#medixCmsOwnerPanel .msg{min-height:24px;margin-top:10px;color:#e9d18a}
 
+/* Simplified navigation editor — layout only */
+#medixCmsOwnerPanel .cms-nav-fields{display:grid;gap:16px}
+#medixCmsOwnerPanel .cms-nav-main-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+#medixCmsOwnerPanel .cms-nav-main-fields label{padding:15px;border:1px solid rgba(255,255,255,.07);border-radius:13px;background:rgba(0,0,0,.13)}
+#medixCmsOwnerPanel .cms-nav-main-fields small,#medixCmsOwnerPanel .cms-nav-options small{font-size:11px;font-weight:400;color:#aaa9a3;line-height:1.7}
+#medixCmsOwnerPanel .cms-nav-advanced{border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(0,0,0,.12);padding:13px 15px}
+#medixCmsOwnerPanel .cms-nav-advanced summary{cursor:pointer;color:#e4cd8b;font-size:13px;font-weight:700;list-style-position:inside}
+#medixCmsOwnerPanel .cms-nav-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;padding-top:16px}
+#medixCmsOwnerPanel .cms-nav-options label{padding:13px;border:1px solid rgba(255,255,255,.06);border-radius:11px}
+@media(max-width:600px){#medixCmsOwnerPanel .cms-nav-main-fields,#medixCmsOwnerPanel .cms-nav-options{grid-template-columns:1fr}}
+
 /* Owner CMS visual refresh — scoped to this panel; no behavior or markup changes */
 #medixCmsOwnerPanel{
   --cms-bg:#111315;--cms-panel:#191b1e;--cms-panel-2:#202226;--cms-line:rgba(212,175,55,.22);
@@ -1652,9 +1663,49 @@ tbody tr:hover{background:#d4af370b}
   <label>محتوى القسم<textarea id="cmsSectionBody" placeholder="اكتب المحتوى الذي سيظهر للطلاب"></textarea></label><input id="cmsSectionId" type="hidden"><div class="cms-actions"><button data-save="section">حفظ القسم كمسودة</button><button data-publish="section">نشر القسم</button><button data-reload="section">تحديث الأقسام</button><button data-clear="section">قسم جديد</button></div><div class="cms-list" id="cmsSectionList"></div><div class="msg" id="cmsSectionMsg"></div>
  </div>
  <div class="cms-pane" id="cms-navigation">
-  <h3>القوائم وروابط التنقل</h3><p class="hint">كل رابط قائمة مستقل، ويمكن ربطه بقائمة رئيسية.</p>
-  <div class="cms-grid"><label>اسم القائمة<input id="cmsMenuKey" placeholder="main"></label><label>مفتاح الرابط<input id="cmsNavKey" placeholder="about-us"></label><label>اسم الرابط الظاهر<input id="cmsNavLabel"></label><label>عنوان الرابط<input id="cmsNavUrl" placeholder="/about.html"></label><label>ترتيب الرابط<input id="cmsNavOrder" type="number" value="0"></label><label>فتح الرابط<select id="cmsNavTarget"><option value="false">في نفس الصفحة</option><option value="true">في تبويب جديد</option></select></label></div>
-  <input id="cmsNavId" type="hidden"><div class="cms-actions"><button data-save="navigation">حفظ الرابط كمسودة</button><button data-publish="navigation">نشر الرابط</button><button data-reload="navigation">تحديث القوائم</button><button data-clear="navigation">رابط جديد</button></div><div class="cms-list" id="cmsNavigationList"></div><div class="msg" id="cmsNavigationMsg"></div>
+  <h3>إضافة رابط للقائمة</h3>
+  <p class="hint">املأ البيانات الأساسية فقط: اسم الرابط الذي سيظهر للطلاب، والصفحة التي سيفتحها.</p>
+  <div class="cms-nav-fields">
+   <div class="cms-nav-main-fields">
+    <label>مكان ظهور الرابط
+     <input id="cmsMenuKey" placeholder="مثال: القائمة الرئيسية">
+     <small>اكتب اسم القائمة التي تريد إضافة الرابط إليها. للقائمة الأساسية استخدم main.</small>
+    </label>
+    <label>اسم تعريفي للرابط
+     <input id="cmsNavKey" placeholder="مثال: about-us">
+     <small>اسم داخلي مختصر لتمييز الرابط، مثل about-us.</small>
+    </label>
+    <label>النص الظاهر للطلاب
+     <input id="cmsNavLabel" placeholder="مثال: من نحن">
+     <small>هذا هو الاسم الذي سيظهر في الموقع.</small>
+    </label>
+    <label>الصفحة أو الرابط
+     <input id="cmsNavUrl" placeholder="مثال: about.html أو https://example.com">
+     <small>اكتب اسم صفحة داخل الموقع أو رابطًا كاملًا.</small>
+    </label>
+   </div>
+   <details class="cms-nav-advanced">
+    <summary>خيارات إضافية (اختياري)</summary>
+    <div class="cms-nav-options">
+     <label>ترتيب ظهور الرابط
+      <input id="cmsNavOrder" type="number" value="0">
+      <small>الرقم الأصغر يظهر أولًا.</small>
+     </label>
+     <label>طريقة فتح الرابط
+      <select id="cmsNavTarget"><option value="false">في نفس الصفحة</option><option value="true">في تبويب جديد</option></select>
+     </label>
+    </div>
+   </details>
+  </div>
+  <input id="cmsNavId" type="hidden">
+  <div class="cms-actions">
+   <button data-save="navigation">حفظ كمسودة</button>
+   <button data-publish="navigation">نشر الرابط للطلاب</button>
+   <button data-reload="navigation">عرض الروابط الحالية</button>
+   <button data-clear="navigation">إضافة رابط جديد</button>
+  </div>
+  <div class="cms-list" id="cmsNavigationList"></div>
+  <div class="msg" id="cmsNavigationMsg"></div>
  </div>
  <div class="cms-pane" id="cms-permissions">
   <h3>صلاحيات المحررين</h3><p class="hint">أدخل UUID الخاص بالمحرر، ثم اختر الجزء الذي تسمح له بمشاهدته وتعديله. لا تمنح هذه الشاشة صلاحية النشر.</p>
