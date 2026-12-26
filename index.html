@@ -1933,7 +1933,6 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
             <div class="auth-orb auth-orb-3"></div>
         </div>
 
-        <button type="button" id="medixOfflineLogin" class="medix-offline-login" onclick="openMedixOfflineLibrary()" hidden>فتح الملفات المحفوظة أوفلاين</button>
         <div class="auth-container">
             <div class="auth-brand-panel">
                 <div class="auth-brand-inner">
@@ -2286,24 +2285,6 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                     </details>
                 </div>
 
-                <div class="countdown-section" id="medixResourceLibrary">
-                    <h3><i class="fa-solid fa-layer-group"></i> مكتبة الملفات</h3>
-                    <p>فلتر الملفات وحدد مجموعة لتنزيلها أو حفظها أوفلاين.</p>
-                    <div class="medix-feature-controls">
-                        <label>النوع <select id="medixFileType" onchange="rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63()"><option value="all">الكل</option><option value="pdf">PDF</option><option value="audio">صوت</option><option value="other">أخرى</option></select></label>
-                        <label>الحالة <select id="medixFileStatus" onchange="rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63()"><option value="all">الكل</option><option value="new">لم أذاكره</option><option value="memorized">ذاكرته</option><option value="reviewed">راجعته</option></select></label>
-                        <input id="medixFileQuery" type="search" placeholder="ابحث في المكتبة" oninput="rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63()">
-                        <button type="button" class="n2-btn" onclick="selectMedixVisibleFiles()">تحديد الظاهر</button>
-                    </div>
-                    <div class="medix-feature-controls">
-                        <button type="button" class="n2-btn n2-primary" onclick="downloadMedixSelection()">تنزيل المحدد ZIP</button>
-                        <button type="button" class="n2-btn" onclick="cacheMedixSelection()">حفظ المحدد أوفلاين</button>
-                        <button type="button" class="n2-btn" onclick="openMedixOfflineLibrary()">ملفاتي أوفلاين</button>
-                    </div>
-                    <p id="medixLibraryStatus" role="status" aria-live="polite"></p>
-                    <div id="medixLibraryList" class="medix-library-list"></div>
-                    <details class="medix-alarm-settings"><summary>آخر الملفات المفتوحة</summary><div id="medixRecentFiles"></div></details>
-                </div>
                 <div class="study-timer-section">
                     <h3><i class="fa-solid fa-stopwatch"></i> مؤقت المذاكرة (Pomodoro)</h3>
                     <p class="timer-cycle-info" id="focusCycleInfo"></p>
@@ -7811,12 +7792,6 @@ html[data-theme="light"][data-medix-color="rose"]{--gold-primary:#a93662;--gold-
   <button id="appointmentPulseUnlock" type="button" hidden onclick="startAppointmentPulseAudio()">تفعيل الصوت</button>
   <div id="appointmentPulseList"></div>
  </div>
-</dialog>
-<dialog id="medixOfflineDialog" dir="rtl" aria-labelledby="medixOfflineTitle">
- <div class="medix-calendar-head"><h2 id="medixOfflineTitle">ملفاتي أوفلاين</h2><button type="button" class="n2-btn" onclick="document.getElementById('medixOfflineDialog').close()">إغلاق</button></div>
- <p>النسخ المحفوظة على هذا الجهاز لهذا الحساب.</p>
- <div id="medixOfflineList"></div>
- <div id="medixOfflineViewer"></div>
 </dialog>
 <style>
 *[hidden]{display:none!important}.medix-notifications-wrap{position:relative;display:inline-flex}.medix-notifications-button{position:relative}.medix-notifications-button>span{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:10px;background:#d44;color:#fff;font:700 10px/18px Inter,Cairo,sans-serif;text-align:center}.medix-notifications-panel{position:absolute;top:calc(100% + 10px);right:0;z-index:4000;width:min(390px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:hidden;border:1px solid var(--border-gold);border-radius:16px;background:var(--card-black,#111);color:var(--beige-main,#f5f0e6);box-shadow:0 18px 55px #000b;direction:rtl;text-align:right}.medix-notifications-panel>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border-gold)}.medix-notifications-panel>header>span{display:flex;align-items:center;gap:7px}.medix-notifications-panel>header button,.medix-notification-item button{border:1px solid var(--border-gold);border-radius:8px;background:#211d14;color:var(--beige-main);padding:6px 9px;cursor:pointer}.medix-notifications-panel>header strong i{color:var(--gold-primary)}.medix-notifications-list{max-height:calc(min(70vh,560px) - 54px);overflow:auto;padding:8px}.medix-notifications-list>p{padding:12px;color:var(--beige-light);font-size:13px}.medix-notification-item{padding:12px;margin-bottom:8px;border:1px solid #ffffff16;border-radius:12px;background:#ffffff05}.medix-notification-item.unread{border-color:#d9b96c70;background:#d9b96c12}.medix-notification-item strong{display:block;color:var(--beige-main);font-size:14px}.medix-notification-item p{margin:5px 0;color:var(--beige-light);font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.medix-notification-item small{color:#a99e8c;font-size:11px}.medix-notification-item>div{display:flex;gap:7px;margin-top:9px}.medix-notification-item button{font-size:11px}.medix-notification-item button:first-child{color:var(--gold-primary)}@media(max-width:600px){.medix-notifications-panel{position:fixed;top:76px;right:12px;left:12px;width:auto;max-height:72vh}.medix-notifications-list{max-height:calc(72vh - 54px)}}
