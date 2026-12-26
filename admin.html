@@ -258,7 +258,20 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
           </div>
           <div class="maincard">
             <div class="sectionhead"><div><h3>ملفات المحاضرات</h3><p>تعديل بيانات الملف أو إخفاؤه أو حذفه نهائيًا من قائمة MEDIX ومخزن الملفات.</p></div></div>
-            <div class="toolbar"><input class="field" id="contentSearch" placeholder="بحث بالعنوان أو المادة..." oninput="renderContentFiles()"><select class="field" id="contentFilterBlock" onchange="renderContentFiles()"><option value="">كل البلوكات</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option></select></div>
+            <div class="content-files-summary" id="contentFilesSummary" aria-live="polite">
+ <div class="content-files-stat"><span>إجمالي الملفات</span><strong id="contentTotalCount">0</strong></div>
+ <div class="content-files-stat"><span>ملفات ظاهرة</span><strong id="contentVisibleCount">0</strong></div>
+ <div class="content-files-stat"><span>ملفات مخفية</span><strong id="contentHiddenCount">0</strong></div>
+ <div class="content-files-stat"><span>نتائج البحث</span><strong id="contentResultCount">0</strong></div>
+</div>
+<div class="content-files-filters">
+ <input class="field" id="contentSearch" placeholder="ابحث باسم الملف أو المادة..." oninput="renderContentFiles()" aria-label="بحث في ملفات المحاضرات">
+ <select class="field" id="contentFilterSubject" onchange="renderContentFiles()" aria-label="تصفية حسب المادة"><option value="">كل المواد</option></select>
+ <select class="field" id="contentFilterBlock" onchange="renderContentFiles()" aria-label="تصفية حسب البلوك"><option value="">كل البلوكات</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option></select>
+ <select class="field" id="contentFilterCategory" onchange="renderContentFiles()" aria-label="تصفية حسب نوع الملف"><option value="">كل أنواع الملفات</option></select>
+ <select class="field" id="contentFilterVisibility" onchange="renderContentFiles()" aria-label="تصفية حسب حالة الظهور"><option value="">كل الحالات</option><option value="visible">الملفات الظاهرة</option><option value="hidden">الملفات المخفية</option></select>
+ <button class="btn" type="button" onclick="clearContentFilters()"><i class="fa-solid fa-filter-circle-xmark"></i> مسح الفلاتر</button>
+</div>
             <div class="tablewrap"><table><thead><tr><th>ترتيب</th><th>العنوان</th><th>القسم</th><th>المادة / البورتفوليو</th><th>البلوك</th><th>التصنيف</th><th>التخزين</th><th>الظهور</th><th>إجراءات</th></tr></thead><tbody id="contentFilesBody"><tr><td colspan="9">جارٍ التحميل...</td></tr></tbody></table></div>
           </div>
           <div class="maincard">
@@ -1610,10 +1623,35 @@ tbody tr:hover{background:#d4af370b}
    paint();
   }
  }
+ function fillContentFilter(id,values,placeholder){
+  const select=el(id);if(!select)return;
+  const selected=select.value;
+  select.replaceChildren(new Option(placeholder,''));
+  [...new Set(values.filter(Boolean).map(v=>String(v).trim()).filter(Boolean))].sort(cmp).forEach(v=>select.add(new Option(v,v)));
+  select.value=selected;
+ }
+ window.clearContentFilters=()=>{
+  ['contentSearch','contentFilterSubject','contentFilterBlock','contentFilterCategory','contentFilterVisibility'].forEach(id=>{const node=el(id);if(node)node.value='';});
+  window.medixRenderManagedContent?.();
+ };
  window.medixRenderManagedContent=()=>{
   const body=el('contentFilesBody');if(!body)return;
-  const q=norm(el('contentSearch')?.value),block=el('contentFilterBlock')?.value||'';
-  render(body,getRows().filter(x=>(!block||x.block_code===block)&&(!q||[x.title,x.subject_name,x.category,x.area_type].some(v=>norm(v).includes(q)))),'admin');
+  const all=getRows(),q=norm(el('contentSearch')?.value),block=el('contentFilterBlock')?.value||'';
+  fillContentFilter('contentFilterSubject',all.map(x=>x.subject_name||x.item_name),'كل المواد');
+  fillContentFilter('contentFilterCategory',all.map(x=>category(x)),'كل أنواع الملفات');
+  const subject=el('contentFilterSubject')?.value||'',kind=el('contentFilterCategory')?.value||'',visibility=el('contentFilterVisibility')?.value||'';
+  const visible=all.filter(x=>x.is_visible===true).length,hidden=all.length-visible;
+  const setCount=(id,value)=>{const node=el(id);if(node)node.textContent=String(value);};
+  setCount('contentTotalCount',all.length);setCount('contentVisibleCount',visible);setCount('contentHiddenCount',hidden);
+  const filtered=all.filter(x=>
+   (!block||x.block_code===block)&&
+   (!subject||(x.subject_name||x.item_name)===subject)&&
+   (!kind||category(x)===kind)&&
+   (!visibility||(visibility==='visible'?x.is_visible===true:x.is_visible!==true))&&
+   (!q||[x.title,x.subject_name,x.item_name,x.category,x.area_type,x.block_code].some(v=>norm(v).includes(q)))
+  );
+  setCount('contentResultCount',filtered.length);
+  render(body,filtered,'admin');
  };
  window.medixRenderEditorGroups=()=>{const body=el('editorFilesBody');if(body&&typeof editorContentRows!=='undefined')render(body,editorContentRows,'editor');};
  if(typeof loadEditorContent==='function'){
@@ -1793,5 +1831,16 @@ tbody tr:hover{background:#d4af370b}
 })();
 </script>
 
+<style>
+.content-files-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.content-files-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:11px 14px;border:1px solid #4b3c20;border-radius:12px;background:linear-gradient(135deg,#211b10,#121212)}
+.content-files-stat span{color:#bdb4a2;font-size:12px}
+.content-files-stat strong{color:#f0d28a;font:800 20px Inter,Cairo,sans-serif}
+.content-files-filters{display:grid;grid-template-columns:minmax(190px,2fr) repeat(4,minmax(130px,1fr)) auto;gap:9px;align-items:center;margin:0 0 14px}
+.content-files-filters .field{width:100%;min-width:0;min-height:43px}
+.content-files-filters .btn{min-height:43px;white-space:nowrap}
+@media(max-width:1100px){.content-files-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.content-files-filters #contentSearch{grid-column:span 2}}
+@media(max-width:650px){.content-files-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.content-files-stat{padding:10px}.content-files-stat strong{font-size:18px}.content-files-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.content-files-filters #contentSearch{grid-column:1/-1}.content-files-filters .btn{grid-column:1/-1;width:100%}}
+</style>
 </body>
 </html>
