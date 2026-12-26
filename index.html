@@ -5833,15 +5833,11 @@ supabaseClient.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')setTimeo
 <style>
 body.nova-locked #novaWeeklyOpen,body.nova-locked #novaWeeklyModal,body.nova-locked #nwLightbox,body.nova-locked #pdfViewerModal,body.nova-locked #audioPlayerModal{display:none!important}
 .medix-quick-access{position:fixed;right:20px;bottom:22px;z-index:1500;display:flex;align-items:stretch;gap:9px;direction:rtl}
-#novaWeeklyOpen,#medixContentOpen{position:static;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border:1px solid #c9a64d;border-radius:15px;padding:9px 16px;background:linear-gradient(135deg,#e4c46a,#b58a2b);color:#16120a;font-weight:800;cursor:pointer;box-shadow:0 8px 25px #0007;transition:transform .2s ease,box-shadow .2s ease}
-#novaWeeklyOpen:hover,#medixContentOpen:hover{transform:translateY(-2px);box-shadow:0 12px 30px #0009}
-#medixContentOpen{background:linear-gradient(145deg,#1c1a14,#111);color:#f3dc91;border-color:#8b6e2d;min-width:126px}
-.medix-quick-copy{display:grid;gap:0;text-align:right;line-height:1.25}
-.medix-quick-copy strong{font-size:14px;font-weight:800}
-.medix-quick-copy small{font-size:10px;font-weight:600;color:#c7b98e}
-#novaWeeklyOpen i,#medixContentOpen i{font-size:15px}
+#novaWeeklyOpen{position:static;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border:1px solid #c9a64d;border-radius:15px;padding:9px 16px;background:linear-gradient(135deg,#e4c46a,#b58a2b);color:#16120a;font-weight:800;cursor:pointer;box-shadow:0 8px 25px #0007;transition:transform .2s ease,box-shadow .2s ease}
+#novaWeeklyOpen:hover{transform:translateY(-2px);box-shadow:0 12px 30px #0009}
+#novaWeeklyOpen i{font-size:15px}
 body.nova-locked .medix-quick-access{display:none!important}
-@media(max-width:520px){.medix-quick-access{right:12px;bottom:14px;left:12px;justify-content:stretch}.medix-quick-access button{flex:1;padding:9px 10px;font-size:12px}#medixContentOpen{min-width:0}.medix-quick-copy strong{font-size:13px}}
+@media(max-width:520px){.medix-quick-access{right:12px;bottom:14px;left:12px;justify-content:stretch}.medix-quick-access button{flex:1;padding:9px 10px;font-size:12px}}
 
 #novaWeeklyModal{position:fixed;inset:0;z-index:3000;background:#000d;display:none;align-items:center;justify-content:center;padding:14px}
 #novaWeeklyPanel{width:min(980px,100%);height:min(88vh,850px);overflow:auto;background:#121212;border:1px solid #9d7c32;border-radius:18px;padding:18px;color:#fff}
@@ -5854,14 +5850,13 @@ body.nova-locked .medix-quick-access{display:none!important}
 #nwLightbox img{max-width:96vw;max-height:92vh;object-fit:contain}
 </style>
 <div class="medix-quick-access" aria-label="الوصول السريع">
- <button id="novaWeeklyOpen" type="button"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>الجداول والامتحانات</span></button>
- <button id="medixContentOpen" type="button" aria-label="المحتوى — حتى الآن"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span class="medix-quick-copy"><strong>المحتوى</strong><small>حتى الآن</small></span></button>
+ <button id="novaWeeklyOpen" type="button"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>الجداول</span></button>
 </div>
 <div id="novaWeeklyModal"><div id="novaWeeklyPanel">
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">الجداول</h2><button id="nwClose" style="margin-inline-start:auto;padding:8px 14px">إغلاق</button></div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
   <select id="nwBlock" class="nw-select"><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select>
-  <select id="nwType" class="nw-select" aria-label="نوع الجدول"><option value="weekly">الجداول الأسبوعية</option><option value="exam">جداول الامتحانات</option></select>
+  <select id="nwType" class="nw-select" aria-label="نوع الجدول"><option value="weekly">الجداول الأسبوعية</option><option value="exam">جداول الامتحانات</option><option value="content_to_date">المحتوى حتى الآن</option></select>
   <select id="nwWeek" class="nw-select" aria-label="الأسبوع"><option value="">كل الأسابيع</option></select>
  </div>
  <div id="nwGallery" class="nw-grid">جارٍ تحميل الجداول...</div>
@@ -5873,13 +5868,6 @@ body.nova-locked .medix-quick-access{display:none!important}
  const bucket='nova-weekly-schedules',modal=document.getElementById('novaWeeklyModal'),gallery=document.getElementById('nwGallery');
  let rows=[],urls=[],weeklySignature=null,weeklyRequest=0,weeklyRender=0;
  document.getElementById('novaWeeklyOpen').addEventListener('click',async()=>{modal.style.display='flex';await loadWeekly();});
- document.getElementById('medixContentOpen').addEventListener('click',()=>{
-  const library=document.getElementById('medixResourceLibrary');
-  if(!library)return;
-  library.scrollIntoView({behavior:'smooth',block:'start'});
-  library.setAttribute('tabindex','-1');
-  library.focus({preventScroll:true});
- });
  window.mxReloadWeekly=()=>{if(modal.style.display==='flex')loadWeekly(true);};
  window.mxSyncWeeklyLocks=()=>{
   const select=document.getElementById('nwBlock');if(!select)return;
@@ -5910,8 +5898,8 @@ body.nova-locked .medix-quick-access{display:none!important}
  }
  function fillWeeks(block){
   const sel=document.getElementById('nwWeek'),prev=sel.value;
-  const exam=document.getElementById('nwType').value==='exam';
-  sel.hidden=exam;
+  const weekly=document.getElementById('nwType').value==='weekly';
+  sel.hidden=!weekly;sel.disabled=!weekly;
   const weeks=[...new Set(rows.filter(x=>x.block_code===block&&(x.schedule_type||'weekly')==='weekly').map(x=>x.week_number))].sort((a,b)=>a-b);
   sel.innerHTML='<option value="">كل الأسابيع</option>'+weeks.map(w=>`<option value="${w}">Week ${w}</option>`).join('');
   if(weeks.includes(Number(prev)))sel.value=prev;
@@ -5921,7 +5909,7 @@ body.nova-locked .medix-quick-access{display:none!important}
   const block=document.getElementById('nwBlock').value;if(!mxBlockCanOpen(block)){gallery.replaceChildren();return;}fillWeeks(block);
   const week=document.getElementById('nwWeek').value;
   const type=document.getElementById('nwType').value;
-  const chosen=rows.filter(x=>x.block_code===block&&(x.schedule_type||'weekly')===type&&(type==='exam'||!week||x.week_number===Number(week)));
+  const chosen=rows.filter(x=>x.block_code===block&&(x.schedule_type||'weekly')===type&&(type!=='weekly'||!week||x.week_number===Number(week)));
   gallery.replaceChildren();
   if(!chosen.length){gallery.textContent='لا توجد جداول منشورة لهذا الاختيار حتى الآن.';return;}
   const {data:links,error}=await supabaseClient.storage.from(bucket).createSignedUrls(chosen.map(row=>row.image_path),900);
@@ -5931,9 +5919,10 @@ body.nova-locked .medix-quick-access{display:none!important}
   for(const row of chosen){
    const url=byPath.get(row.image_path);if(!url)continue;
    const card=document.createElement('div');card.className='nw-card';card.dataset.block=row.block_code;
-   const img=document.createElement('img');img.src=url;img.loading='lazy';img.decoding='async';img.alt=row.week_title||(type==='exam'?block+' امتحانات '+row.week_number:block+' Week '+row.week_number);
-   const title=document.createElement('strong');title.textContent=row.week_title||(type==='exam'?'جدول امتحانات '+row.week_number:'Week '+row.week_number);
-   const filename=row.week_title||block+' Week '+row.week_number;
+   const label=row.week_title||(type==='content_to_date'?'المحتوى حتى الآن':type==='exam'?'جدول امتحانات '+row.week_number:'Week '+row.week_number);
+   const img=document.createElement('img');img.src=url;img.loading='lazy';img.decoding='async';img.alt=block+' — '+label;
+   const title=document.createElement('strong');title.textContent=label;
+   const filename=block+' — '+label;
    rememberMedixDownload(url,'bucket:'+bucket+':'+row.image_path);
    card.append(img,title);card.insertAdjacentHTML('beforeend',medixDownloadLink(url,filename));
    card.onclick=event=>{
