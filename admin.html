@@ -343,7 +343,7 @@ let registrationApprovalRequired = true;
 const $ = id => document.getElementById(id);
 // Any iframe must use the parent-session handoff; the parent-origin check below
 // still rejects messages from other origins without reading parent.location.
-const isEmbeddedOwnerConsole = window.parent !== window;
+const isEmbeddedOwnerConsole = window.parent !== window || new URLSearchParams(window.location.search).get('embedded') === '1';
 let ownerSessionReceived = false;
 let appInitPromise = null;
 function message(id,text){$(id).textContent=text||''}
@@ -1181,7 +1181,9 @@ document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',
 
 // Embedded owner console: wait for the same-origin MEDIX session message.
 if(isEmbeddedOwnerConsole){
+  // Embedded owner console must never expose the standalone email/password form.
   $('loginCard').classList.add('hidden');
+  $('loginCard').setAttribute('aria-hidden','true');
   $('adminApp').classList.add('hidden');
   $('signOutBtn').hidden=true;
   $('ownerState').textContent='WAITING FOR MEDIX SESSION';
@@ -1203,6 +1205,7 @@ if(isEmbeddedOwnerConsole){
   });
   window.parent.postMessage({type:'NOVA_OWNER_READY'},location.origin);
 }else{
+  $('loginCard').removeAttribute('aria-hidden');
   $('loginCard').classList.remove('hidden');
   $('ownerState').textContent='OWNER ACCESS';
   showApp();
