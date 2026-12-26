@@ -8818,5 +8818,43 @@ async function start(){
 })();
 </script>
 
+
+
+<style id="medix-mobile-quick-access-fix">
+@media (max-width: 600px) {
+  .medix-quick-access {
+    position: fixed !important;
+    left: 12px !important;
+    right: auto !important;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    z-index: 1500 !important;
+  }
+  #novaWeeklyOpen {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 24px) !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    padding: 0 16px !important;
+    border-radius: 14px !important;
+    gap: 8px !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+  #novaWeeklyOpen i { font-size: 16px !important; }
+}
+</style>
+
 </body>
 </html>
