@@ -1540,6 +1540,12 @@ tbody tr:hover{background:#d4af370b}
  .mx-managed-table .mx-group-head button::before{width:40px;height:40px;font-size:21px}
 }
 @media(max-width:380px){.mx-managed-table tbody{grid-template-columns:1fr}}
+.mx-managed-table .mx-group-head td{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.mx-managed-table .mx-group-head button{width:100%;min-height:44px}
+.mx-subject-counts{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;width:100%;padding-top:9px;border-top:1px solid #ffffff12}
+.mx-subject-count{display:inline-flex;align-items:center;justify-content:center;min-height:27px;padding:4px 9px;border:1px solid #6e592e;border-radius:999px;background:#d9b96c12;color:#f0d28a;font-size:11px;font-weight:700;white-space:nowrap}
+.mx-subject-count-other{border-color:#555044;background:#ffffff08;color:#c8c0b1}
+@media(max-width:600px){.mx-subject-counts{gap:5px}.mx-subject-count{font-size:10px;padding:4px 7px;min-height:25px}}
 
 </style>
 <script id="medix-grouped-management">
@@ -1589,7 +1595,15 @@ tbody tr:hover{background:#d4af370b}
   for(const [subject,files] of [...subjects].sort((a,b)=>cmp(a[0],b[0]))){
    const subjectKey='s:'+subject,subjectRows=[];
    const headRow=document.createElement('tr');headRow.className='mx-group-head';const hc=td('',7);
-   const h=btn('▾ '+files[0].subject_name+' · '+files.length,()=>{saved.has(subjectKey)?saved.delete(subjectKey):saved.add(subjectKey);paint();});hc.append(h);headRow.append(hc);body.append(headRow);
+   const h=btn('▾ '+files[0].subject_name+' · '+files.length,()=>{saved.has(subjectKey)?saved.delete(subjectKey):saved.add(subjectKey);paint();});
+   const countsWrap=document.createElement('div');countsWrap.className='mx-subject-counts';
+   const categoryLabels={'Lectures':'محاضرات','Prelabs':'Prelabs','Book':'كتب','Lecture Records':'تسجيلات المحاضرات','Prelab Records':'تسجيلات Prelabs'};
+   const categoryCounts=new Map();files.forEach(file=>{const name=category(file);categoryCounts.set(name,(categoryCounts.get(name)||0)+1);});
+   const knownCategories=['Lectures','Prelabs','Book','Lecture Records','Prelab Records'];
+   knownCategories.forEach(name=>{const count=categoryCounts.get(name)||0;if(!count)return;const chip=document.createElement('span');chip.className='mx-subject-count';chip.textContent=categoryLabels[name]+' '+count;countsWrap.append(chip);categoryCounts.delete(name);});
+   const otherCount=[...categoryCounts.values()].reduce((sum,count)=>sum+count,0);
+   if(otherCount){const chip=document.createElement('span');chip.className='mx-subject-count mx-subject-count-other';chip.textContent='ملفات أخرى '+otherCount;countsWrap.append(chip);}
+   hc.append(h,countsWrap);headRow.append(hc);body.append(headRow);
    function paint(){h.setAttribute('aria-expanded',String(!saved.has(subjectKey)));h.textContent=(saved.has(subjectKey)?'▸ ':'▾ ')+files[0].subject_name+' · '+files.length;subjectRows.forEach(r=>{r.el.hidden=saved.has(subjectKey)||(!r.header&&saved.has(r.key));});}
    const groups=new Map();
    files.forEach(x=>{const k=group(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);});
