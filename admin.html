@@ -1577,6 +1577,58 @@ tbody tr:hover{background:#d4af370b}
 #medixCmsOwnerPanel textarea{min-height:90px}#medixCmsOwnerPanel .cms-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 #medixCmsOwnerPanel .cms-list{display:grid;gap:8px;margin-top:14px}#medixCmsOwnerPanel .cms-item{padding:12px;border:1px solid #403722;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 #medixCmsOwnerPanel .hint{color:#b7ad9b;font-size:13px}#medixCmsOwnerPanel .msg{min-height:24px;margin-top:10px;color:#e9d18a}
+
+/* Owner CMS visual refresh — scoped to this panel; no behavior or markup changes */
+#medixCmsOwnerPanel{
+  --cms-bg:#111315;--cms-panel:#191b1e;--cms-panel-2:#202226;--cms-line:rgba(212,175,55,.22);
+  --cms-gold:#d6b65d;--cms-gold-2:#f0d98e;--cms-muted:#aaa9a3;--cms-text:#f5f1e7;
+  width:100%;max-width:100%;margin:22px 0;padding:clamp(18px,2.4vw,30px);
+  border:1px solid var(--cms-line);border-radius:22px;
+  background:radial-gradient(ellipse at 92% 0%,rgba(214,182,93,.10),transparent 34%),linear-gradient(145deg,#17191b,#101214 72%);
+  color:var(--cms-text);box-shadow:0 18px 50px rgba(0,0,0,.24);direction:rtl;overflow:hidden
+}
+#medixCmsOwnerPanel *{box-sizing:border-box}
+#medixCmsOwnerPanel h2{font-size:clamp(23px,2.1vw,30px);font-weight:800;letter-spacing:-.4px;margin:0 0 9px;color:#fff8e8}
+#medixCmsOwnerPanel>p.hint{font-size:14px;line-height:1.9;color:var(--cms-muted);max-width:850px;margin:0}
+#medixCmsOwnerPanel .cms-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 18px;padding:8px;border:1px solid rgba(255,255,255,.055);border-radius:15px;background:rgba(0,0,0,.22)}
+#medixCmsOwnerPanel .cms-tabs button{flex:0 0 auto;min-height:44px;padding:10px 17px;border:1px solid rgba(214,182,93,.22);border-radius:11px;background:#1c1d1f;color:#d9c58b;font-size:14px;font-weight:700;transition:background .18s,border-color .18s,transform .18s}
+#medixCmsOwnerPanel .cms-tabs button:hover{background:#29251a;border-color:rgba(240,217,142,.55);transform:translateY(-1px)}
+#medixCmsOwnerPanel .cms-tabs button.active{background:linear-gradient(135deg,#9a7931,#72591f);border-color:#c7a64e;color:#fff;box-shadow:0 5px 16px rgba(133,101,35,.22)}
+#medixCmsOwnerPanel .cms-pane{display:none;padding:clamp(17px,2vw,25px);margin:0 0 12px;border:1px solid rgba(255,255,255,.075);border-radius:17px;background:linear-gradient(150deg,rgba(31,33,36,.98),rgba(22,24,26,.98));box-shadow:0 10px 28px rgba(0,0,0,.13)}
+#medixCmsOwnerPanel .cms-pane.active{display:block;animation:cmsFadeIn .22s ease-out}
+@keyframes cmsFadeIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+#medixCmsOwnerPanel .cms-pane h3{font-size:19px;font-weight:800;color:#f6e8bd;margin:0 0 7px}
+#medixCmsOwnerPanel .cms-pane>p.hint{font-size:13px;line-height:1.8;color:var(--cms-muted);margin:0 0 20px}
+#medixCmsOwnerPanel .cms-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 18px;align-items:start}
+#medixCmsOwnerPanel label{display:flex;flex-direction:column;gap:8px;margin:0;color:#e9e3d5;font-size:13px;font-weight:700;line-height:1.6;min-width:0}
+#medixCmsOwnerPanel input:not([type=color]),#medixCmsOwnerPanel select,#medixCmsOwnerPanel textarea{
+ display:block;width:100%;min-width:0;min-height:46px;margin:0;padding:11px 13px;
+ background:#101214;color:#f7f2e7;border:1px solid #3b3b36;border-radius:10px;
+ font:inherit;font-size:14px;outline:none;transition:border-color .18s,box-shadow .18s,background .18s
+}
+#medixCmsOwnerPanel input::placeholder,#medixCmsOwnerPanel textarea::placeholder{color:#777873}
+#medixCmsOwnerPanel input:focus,#medixCmsOwnerPanel select:focus,#medixCmsOwnerPanel textarea:focus{border-color:#b99a4b;background:#141619;box-shadow:0 0 0 3px rgba(214,182,93,.12)}
+#medixCmsOwnerPanel input[type=color]{width:100%;height:46px;min-height:46px;padding:5px;background:#101214;border:1px solid #3b3b36;border-radius:10px;cursor:pointer}
+#medixCmsOwnerPanel textarea{min-height:120px;resize:vertical;line-height:1.8}
+#medixCmsOwnerPanel select{cursor:pointer}
+#medixCmsOwnerPanel .cms-pane>label{margin-top:17px}
+#medixCmsOwnerPanel .cms-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:17px;border-top:1px solid rgba(255,255,255,.07)}
+#medixCmsOwnerPanel button{min-height:42px;padding:10px 16px;border:1px solid rgba(214,182,93,.35);border-radius:10px;background:#242117;color:#f0d98e;cursor:pointer;font:inherit;font-size:13px;font-weight:750;transition:all .18s}
+#medixCmsOwnerPanel button:hover{background:#332b19;border-color:#d6b65d;transform:translateY(-1px)}
+#medixCmsOwnerPanel button:focus-visible{outline:3px solid rgba(214,182,93,.35);outline-offset:2px}
+#medixCmsOwnerPanel .cms-actions button[data-publish]{background:linear-gradient(135deg,#a98739,#806322);border-color:#c9a74d;color:#fff}
+#medixCmsOwnerPanel .cms-actions button[data-publish]:hover{background:linear-gradient(135deg,#bd9a49,#94752d)}
+#medixCmsOwnerPanel .cms-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+#medixCmsOwnerPanel .cms-item{min-width:0;padding:14px 15px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#151719;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#medixCmsOwnerPanel .cms-item>span{color:#eee7d8;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+#medixCmsOwnerPanel .cms-item>div{display:flex;gap:7px;flex-wrap:wrap}
+#medixCmsOwnerPanel .cms-item button{min-height:34px;padding:7px 12px;font-size:12px}
+#medixCmsOwnerPanel .msg{min-height:24px;margin-top:12px;color:#e8cf83;font-size:13px;line-height:1.7}
+#medixCmsOwnerPanel #cms-permissions .cms-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){#medixCmsOwnerPanel .cms-grid,#medixCmsOwnerPanel #cms-permissions .cms-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#medixCmsOwnerPanel .cms-list{grid-template-columns:1fr}}
+@media(max-width:600px){#medixCmsOwnerPanel{padding:15px;border-radius:16px}#medixCmsOwnerPanel .cms-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:7px}#medixCmsOwnerPanel .cms-tabs button{width:100%;padding:9px 7px;font-size:12px}#medixCmsOwnerPanel .cms-pane{padding:15px}#medixCmsOwnerPanel .cms-grid,#medixCmsOwnerPanel #cms-permissions .cms-grid{grid-template-columns:1fr;gap:13px}#medixCmsOwnerPanel .cms-actions{display:grid;grid-template-columns:1fr 1fr}#medixCmsOwnerPanel .cms-actions button{width:100%;padding:9px 7px;font-size:12px}#medixCmsOwnerPanel .cms-item{align-items:flex-start}#medixCmsOwnerPanel .cms-item>div{width:100%}}
+@media(prefers-reduced-motion:reduce){#medixCmsOwnerPanel *,#medixCmsOwnerPanel *:before,#medixCmsOwnerPanel *:after{animation:none!important;transition:none!important}}
+
 </style>
 <section id="medixCmsOwnerPanel" hidden>
  <h2>لوحة التحكم في الموقع</h2>
