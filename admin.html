@@ -72,13 +72,10 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
   <div id="adminApp" class="hidden">
     <div class="layout">
       <nav class="side">
-        <button class="active" data-view="overview"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0H4zm8-3 4-5"/></svg> Overview</button><button data-view="notifications"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> مركز الإشعارات</button><button data-view="media"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg> مكتبة الوسائط</button>
-        <button data-view="users"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2zM16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5h-4"/></svg> إدارة المستخدمين</button>
+        <button class="active" data-view="overview"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0H4zm8-3 4-5"/></svg> Overview</button><button data-view="users"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2zM16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5h-4"/></svg> إدارة المستخدمين</button>
         <button data-view="editors"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 11-3m2 1 4-4 2 2-4 4-3 1z"/></svg> فريق المحررين</button>
-        <button data-view="progress"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 15l5-5 4 3 6-8m-5 0h5v5"/></svg> تقدم الطلاب</button>
         <button data-view="content"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v13"/></svg> المحتوى والبلوكات</button>
         <button data-view="timetable"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2"/></svg> الجداول</button>
-        <button data-view="analytics"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 17v-5m5 5V5m5 12V9"/></svg> الإحصائيات</button>
         <button data-view="settings"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg> إعدادات المنصة</button>
         <button data-view="security"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM9 12l2 2 4-5"/></svg> الأمان والسجل</button>
       </nav>
@@ -139,40 +136,9 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
           <div class="notice" id="systemStatusMessage" style="margin-top:14px">اضغط تحديث لفحص حالة النظام مباشرة.</div></div>
         </section>
 
-        <section class="view" id="view-notifications">
-          <div class="maincard">
-            <div class="sectionhead"><div><h3>مركز الإشعارات</h3><p>إرسال إعلان عام إلى جميع الحسابات المعتمدة ومتابعة القراءة.</p></div><button class="btn" type="button" id="refreshNotificationsBtn">تحديث</button></div>
-            <div class="stats" style="margin-top:14px">
-              <div class="stat"><strong id="notificationRecipients">—</strong><span>مستلمون معتمدون</span></div>
-              <div class="stat"><strong id="notificationTotal">—</strong><span>إجمالي الإشعارات</span></div>
-              <div class="stat"><strong id="notificationReadTotal">—</strong><span>مرات القراءة</span></div>
-            </div>
-            <form id="notificationForm" class="formgrid" style="margin-top:18px">
-              <label>عنوان الإشعار<input class="field" id="notificationTitle" maxlength="120" required placeholder="مثال: تحديث جديد على المنصة"></label>
-              <label>رابط اختياري<input class="field" id="notificationTarget" maxlength="500" value="./index.html" placeholder="./index.html"></label>
-              <label>نوع الجمهور<select class="field" id="notificationAudience"><option value="all">جميع الطلاب المعتمدين</option><option value="selected">طلاب محددون</option></select></label>
-              <label id="notificationRecipientsWrap" hidden>اختيار الطلاب<select class="field" id="notificationRecipientIds" multiple size="7" style="min-height:150px"></select><small>يمكن اختيار أكثر من طالب باستخدام Ctrl أو Shift.</small></label>
-              <label style="grid-column:1/-1">نص الإشعار<textarea class="field" id="notificationMessage" rows="4" maxlength="2000" required placeholder="اكتب الرسالة التي ستظهر للطلاب"></textarea></label>
-              <div class="notice" style="grid-column:1/-1">يمكن إرسال الإشعار لجميع الطلاب المعتمدين أو لمجموعة مختارة. الحسابات المعلقة والموقوفة غير مؤهلة للاستلام.</div>
-              <div><button class="btn primary" id="sendNotificationBtn" type="submit">إرسال الإشعار</button></div>
-            </form>
-            <div class="msg" id="notificationsMsg" role="status" style="margin-top:12px"></div>
-          </div>
-          <div class="maincard">
-            <div class="sectionhead"><div><h3>سجل الإشعارات</h3><p>آخر 50 إشعارًا، مع إحصاءات القراءة والإخفاء.</p></div></div>
-            <div class="tablewrap"><table><thead><tr><th>العنوان والرسالة</th><th>التاريخ</th><th>مقروء</th><th>تم إخفاؤه</th></tr></thead><tbody id="notificationsBody"><tr><td colspan="4">اضغط تحديث لعرض الإشعارات.</td></tr></tbody></table></div>
-          </div>
-        </section>
+        
 
-        <section class="view" id="view-media">
-          <div class="maincard">
-            <div class="sectionhead"><div><h3>مكتبة الوسائط</h3><p>عرض ملفات أصول الموقع المسجلة مع معاينة آمنة بروابط مؤقتة.</p></div><button class="btn" type="button" id="refreshMediaBtn">تحديث</button></div>
-            <div class="stats" style="margin-top:14px"><div class="stat"><strong id="mediaTotal">—</strong><span>ملفات مسجلة</span></div><div class="stat"><strong id="mediaVisible">—</strong><span>ملفات ظاهرة</span></div><div class="stat"><strong id="mediaHidden">—</strong><span>ملفات مخفية</span></div></div>
-            <label style="display:block;margin-top:16px">بحث في المكتبة<input class="field" id="mediaSearch" type="search" placeholder="ابحث بالعنوان أو التصنيف أو اسم العنصر"></label>
-            <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>الملف</th><th>القسم</th><th>التصنيف</th><th>البلوك</th><th>الحالة</th><th>معاينة</th></tr></thead><tbody id="mediaBody"><tr><td colspan="6">اضغط تحديث لعرض المكتبة.</td></tr></tbody></table></div>
-            <div class="msg" id="mediaMsg" role="status" style="margin-top:12px"></div>
-          </div>
-        </section>
+        
 
         <section class="view" id="view-editors">
           <div class="maincard" id="editorControlCenter">
@@ -196,10 +162,14 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
             <div class="msg" id="ecMessage" role="status"></div>
           </div>
           <div class="maincard">
-            <div class="sectionhead"><div><h3>إضافة محرر للفريق</h3><p>أنشئ حساب دخول؛ كل محرر يستطيع إدارة ملفات جميع البلوكات.</p></div></div>
+            <div class="sectionhead"><div><h3>إضافة محرر للفريق</h3><p>أنشئ حساب دخول وحدد المواد المسموح لهذا المحرر بإضافة ملفات إليها وتعديلها.</p></div></div>
             <form id="editorCreateForm" class="formgrid">
               <label>اسم المحرر<input class="field" id="editorName" maxlength="100" required></label>
               <label>البريد الإلكتروني<input class="field" id="editorEmail" type="email" required></label>
+              <label>المواد المسموح بها
+                <select class="field" id="editorSubjects" multiple size="5" required></select>
+                <small>استخدم Ctrl لاختيار أكثر من مادة. لن يستطيع المحرر النشر خارج المواد المحددة.</small>
+              </label>
               <div><button class="btn primary" id="createEditorBtn" type="submit"><i class="fa-solid fa-user-plus"></i> إنشاء الحساب</button> <button class="btn" id="cancelEditorEdit" type="button" onclick="resetEditorAccountForm()" hidden>إلغاء التعديل</button></div>
             </form>
             <div class="notice hidden" id="editorCredentialNotice"></div>
@@ -207,7 +177,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
           </div>
           <div class="maincard">
             <div class="sectionhead"><div><h3>المحررون الموجودون</h3><p>جميع المحررين لديهم صلاحية إدارة كل البلوكات. يمكنك تعديل الاسم أو إيقاف الحساب أو حذفه.</p></div><button class="btn" type="button" onclick="loadEditors()"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
-            <div class="tablewrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="editorsBody"><tr><td colspan="4">جارٍ التحميل...</td></tr></tbody></table></div>
+            <div class="tablewrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>المواد المسموح بها</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="editorsBody"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
           </div>
         </section>
 
@@ -220,15 +190,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
           </div>
         </section>
 
-        <section class="view" id="view-progress">
- <div class="maincard">
-  <div class="sectionhead"><div><h3>متابعة تقدم الطلاب</h3><p>اختر طالبًا لعرض تقدمه حسب البلوك والمادة.</p></div><button class="btn" id="refreshProgressBtn" type="button">تحديث</button></div>
-  <div class="notice">تقرير المزامنة V3 · الأعداد حسب علامات الطالب. قد يُعرض وقت الاستيراد للملفات القديمة.</div>
-  <div class="toolbar" style="margin-top:14px"><input class="field" id="progressSearch" placeholder="ابحث باسم الطالب أو البريد..." oninput="renderStudentProgress()"></div>
-  <div class="tablewrap"><table><thead><tr><th>الطالب</th><th>البريد</th><th>التفاصيل</th></tr></thead><tbody id="progressBody"><tr><td colspan="3">جارٍ التحميل...</td></tr></tbody></table></div>
-  <div class="msg" id="progressMsg" role="status"></div>
- </div>
-</section>
+        
 
         <section class="view" id="view-content">
           <div class="maincard">
@@ -284,12 +246,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
   <div id="wsgAdminList" class="grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px"></div>
  </div>
 </section>
-<section class="view" id="view-analytics">
- <div class="maincard"><div class="sectionhead"><div><h3>إحصائيات الموقع</h3><p>زيارات الموقع وفتح الملفات وتنزيلها من سجلات النشاط.</p></div><div class="toolbar"><select class="field" id="analyticsDays"><option value="7">آخر ٧ أيام</option><option value="30" selected>آخر ٣٠ يومًا</option><option value="90">آخر ٩٠ يومًا</option></select><button class="btn" type="button" onclick="loadSiteAnalytics()">تحديث</button></div></div>
-  <div class="stats"><div class="stat"><strong id="analyticsVisits">—</strong><span>زيارات</span></div><div class="stat"><strong id="analyticsVisitors">—</strong><span>حسابات زارت الموقع</span></div><div class="stat"><strong id="analyticsOpens">—</strong><span>فتح ملفات</span></div><div class="stat"><strong id="analyticsDownloads">—</strong><span>طلبات تنزيل</span></div><div class="stat"><strong id="analyticsEditors">—</strong><span>محررون نشطون</span></div></div>
-  <div class="notice" id="analyticsTopBlocks">جارٍ تحميل الإحصائيات...</div><div class="msg" id="analyticsMsg"></div>
- </div>
-</section>
+
         <section class="view" id="view-settings">
 <div class="maincard"><h3>إعدادات المنصة</h3>
 <div class="stats" style="margin-top:16px">
@@ -465,7 +422,7 @@ async function medixEditorRequest(body){
 }
 function previewAsStudent(){window.open(new URL('./index.html?student-preview=1',location.href).href,'_blank','noopener');}
 async function loadEditors(){
- try{await verifyOwner();const result=await medixEditorRequest({action:'list'});editorRows=result.editors||[];$('activeEditors').textContent=editorRows.filter(x=>x.is_active).length;renderEditors();await loadEditorControlCenter();}
+ try{await verifyOwner();const result=await medixEditorRequest({action:'list'});editorRows=result.editors||[];const subjectSelect=$('editorSubjects');subjectSelect.replaceChildren(...(result.subjects||[]).map(subject=>{const option=document.createElement('option');option.value=subject;option.textContent=subject;return option;}));$('activeEditors').textContent=editorRows.filter(x=>x.is_active).length;renderEditors();await loadEditorControlCenter();}
  catch(error){$('activeEditors').textContent='—';$('editorsBody').innerHTML='<tr><td colspan="4">تعذر تحميل قائمة المحررين. '+esc(error.message)+'</td></tr>';message('ecMessage','تعذر تحميل مركز المحررين: '+error.message);}
 }
 async function loadEditorControlCenter(){
@@ -508,13 +465,13 @@ function renderEditors(){
  const body=$('editorsBody');body.replaceChildren();
  for(const editor of editorRows){
   const row=document.createElement('tr');
-  row.innerHTML='<td>'+esc(editor.display_name)+'</td><td dir="ltr">'+esc(editor.email||'—')+'</td><td><span class="status '+(editor.is_active?'approved':'blocked')+'">'+(editor.is_active?'نشط':'موقوف')+'</span></td><td><div class="actions"><button class="btn" data-editor-edit="'+esc(editor.user_id)+'">تعديل الاسم</button><button class="btn" data-editor-active="'+esc(editor.user_id)+'">'+(editor.is_active?'إيقاف':'تفعيل')+'</button><button class="btn danger" data-editor-delete="'+esc(editor.user_id)+'">حذف</button></div></td>';
+  row.innerHTML='<td>'+esc(editor.display_name)+'</td><td dir="ltr">'+esc(editor.email||'—')+'</td><td>'+((editor.assigned_subjects||[]).map(esc).join('، ')||'لا توجد مواد مسندة')+'</td><td><span class="status '+(editor.is_active?'approved':'blocked')+'">'+(editor.is_active?'نشط':'موقوف')+'</span></td><td><div class="actions"><button class="btn" data-editor-edit="'+esc(editor.user_id)+'">تعديل الاسم والصلاحيات</button><button class="btn" data-editor-active="'+esc(editor.user_id)+'">'+(editor.is_active?'إيقاف':'تفعيل')+'</button><button class="btn danger" data-editor-delete="'+esc(editor.user_id)+'">حذف</button></div></td>';
   body.append(row);
  }
- if(!editorRows.length)body.innerHTML='<tr><td colspan="4">لا توجد حسابات محررين حتى الآن.</td></tr>';
+ if(!editorRows.length)body.innerHTML='<tr><td colspan="5">لا توجد حسابات محررين حتى الآن.</td></tr>';
 }
 function resetEditorAccountForm(){
- editorEditId=null;$('editorCreateForm').reset();$('editorName').disabled=false;$('editorEmail').disabled=false;$('editorEmail').closest('label').hidden=false;
+ editorEditId=null;$('editorCreateForm').reset();$('editorSubjects').querySelectorAll('option').forEach(option=>{option.selected=false;});$('editorName').disabled=false;$('editorEmail').disabled=false;$('editorEmail').closest('label').hidden=false;
  $('createEditorBtn').innerHTML='<i class="fa-solid fa-user-plus"></i> إنشاء الحساب';$('editorCredentialNotice').classList.add('hidden');$('cancelEditorEdit').hidden=true;
 }
 document.getElementById('editorCreateForm').addEventListener('submit',async event=>{
@@ -522,8 +479,10 @@ document.getElementById('editorCreateForm').addEventListener('submit',async even
  button.disabled=true;message('editorsMsg',editorEditId?'جارٍ حفظ التعديلات...':'جارٍ إنشاء حساب المحرر...');
  try{
   await verifyOwner();
-  if(editorEditId){await medixEditorRequest({action:'update',user_id:editorEditId,name});message('editorsMsg','تم تحديث اسم المحرر.');}
-  else{const result=await medixEditorRequest({action:'create',name,email});createdCredential={email,password:result.initial_password};message('editorsMsg','الحساب جاهز. المحرر يسجّل من صفحة الموقع العادية.');}
+  const assigned_subjects=[...$('editorSubjects').selectedOptions].map(option=>option.value);
+  if(!assigned_subjects.length)throw new Error('اختر مادة واحدة على الأقل لهذا المحرر.');
+  if(editorEditId){await medixEditorRequest({action:'update',user_id:editorEditId,name,assigned_subjects});message('editorsMsg','تم تحديث اسم المحرر.');}
+  else{const result=await medixEditorRequest({action:'create',name,email,assigned_subjects});createdCredential={email,password:result.initial_password};message('editorsMsg','الحساب جاهز. المحرر يسجّل من صفحة الموقع العادية.');}
   resetEditorAccountForm();
   if(createdCredential){window.lastMedixEditorCredential=createdCredential;const notice=$('editorCredentialNotice');notice.classList.remove('hidden');notice.innerHTML='<strong>تم إنشاء الحساب. احفظ كلمة المرور المؤقتة وسلّمها للمحرر.</strong><div class="editor-credential"><span>البريد: <code>'+esc(createdCredential.email)+'</code></span><span>كلمة المرور: <code id="newEditorPassword">'+esc(createdCredential.password)+'</code></span><button type="button" class="btn" onclick="copyEditorCredentials()">نسخ بيانات الدخول</button></div>';}
   await loadEditors();
@@ -540,7 +499,7 @@ document.getElementById('editorsBody').addEventListener('click',async event=>{
  const userId=edit?.dataset.editorEdit||active?.dataset.editorActive||del?.dataset.editorDelete,row=editorRows.find(x=>x.user_id===userId);if(!row)return;
  try{
   await verifyOwner();
-  if(edit){editorEditId=row.user_id;$('editorName').value=row.display_name;$('editorName').disabled=false;$('editorEmail').value=row.email;$('editorEmail').disabled=true;$('editorEmail').closest('label').hidden=false;$('createEditorBtn').textContent='حفظ التعديلات';$('cancelEditorEdit').hidden=false;$('editorCreateForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(edit){editorEditId=row.user_id;$('editorName').value=row.display_name;$('editorSubjects').querySelectorAll('option').forEach(option=>{option.selected=(row.assigned_subjects||[]).includes(option.value);});$('editorName').disabled=false;$('editorEmail').value=row.email;$('editorEmail').disabled=true;$('editorEmail').closest('label').hidden=false;$('createEditorBtn').textContent='حفظ التعديلات';$('cancelEditorEdit').hidden=false;$('editorCreateForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
   if(active){await medixEditorRequest({action:'set_active',user_id:row.user_id,is_active:!row.is_active});message('editorsMsg',row.is_active?'تم إيقاف حساب المحرر.':'تم تفعيل الحساب.');}
   if(del){if(!confirm('حذف حساب المحرر '+row.email+' نهائيًا؟'))return;await medixEditorRequest({action:'delete',user_id:row.user_id});message('editorsMsg','تم حذف حساب المحرر.');}
   await loadEditors();
@@ -560,7 +519,7 @@ document.getElementById('editorPasswordForm').addEventListener('submit',async ev
 });
 async function loadEditorWorkspace(profile){
  editorProfile=profile;$('editorWelcomeName').textContent=profile.display_name;
- const blocks=Object.keys(MEDIX_BLOCK_NAMES);editorProfile.assigned_blocks=blocks;
+ const blocks=Object.keys(MEDIX_BLOCK_NAMES);editorProfile.assigned_blocks=blocks;editorProfile.assigned_subjects=Array.isArray(profile.assigned_subjects)?profile.assigned_subjects:[];
  for(const id of ['editorBlockFilter','editorContentBlock']){
   $(id).replaceChildren(...blocks.map(block=>{const option=document.createElement('option');option.value=block;option.textContent=MEDIX_BLOCK_NAMES[block];return option;}));
  }
@@ -582,7 +541,8 @@ async function loadEditorContent(){
  const block=$('editorBlockFilter').value,body=$('editorFilesBody');if(!block){body.innerHTML='<tr><td colspan="6">لم يتم إسناد بلوكات لهذا الحساب.</td></tr>';return;}
  body.innerHTML='<tr><td colspan="6">جارٍ تحميل الملفات...</td></tr>';
  try{
-  const {data,error}=await supabaseClient.from('nova_content_files').select('id,title,subject_name,block_code,category,storage_path,is_visible,created_at,updated_at,created_by,updated_by,accent_color,sort_order').eq('block_code',block).order('sort_order').order('created_at');
+  if(!editorProfile.assigned_subjects?.length){body.innerHTML='<tr><td colspan="6">لم يتم إسناد أي مواد لهذا الحساب. اطلب من المالك تحديد المواد المسموح بها.</td></tr>';return;}
+  const {data,error}=await supabaseClient.from('nova_content_files').select('id,title,subject_name,block_code,category,storage_path,is_visible,created_at,updated_at,created_by,updated_by,accent_color,sort_order').eq('block_code',block).in('subject_name',editorProfile.assigned_subjects).order('sort_order').order('created_at');
   if(error)throw error;editorContentRows=data||[];body.replaceChildren();
   for(const file of editorContentRows){
    const row=document.createElement('tr');row.innerHTML='<td>'+esc(file.title)+'</td><td>'+esc(file.subject_name)+'</td><td>'+esc(file.block_code)+'</td><td>'+esc(file.category)+'</td><td><span class="status '+(file.is_visible?'approved':'blocked')+'">'+(file.is_visible?'ظاهر':'مخفي')+'</span></td><td><div class="actions">'+(file.storage_path?.startsWith('r2:')?'':'<button class="btn" data-content-open="'+esc(file.id)+'">فتح</button>')+'<button class="btn" data-content-edit="'+esc(file.id)+'">تعديل</button><button class="btn" data-content-toggle="'+esc(file.id)+'">'+(file.is_visible?'إخفاء':'إظهار')+'</button>'+(file.storage_path?.startsWith('r2:')?'':'<button class="btn danger" data-content-delete="'+esc(file.id)+'">حذف</button>')+'</div></td>';
@@ -614,13 +574,16 @@ document.getElementById('editorContentForm').addEventListener('submit',async eve
  try{
   const block=$('editorContentBlock').value,title=$('editorContentTitle').value.trim(),subject=$('editorContentSubject').value.trim(),category=$('editorContentCategory').value;
   if(!editorProfile.assigned_blocks.includes(block))throw new Error('البلوك غير مسند إلى حسابك.');
+  if(!editorProfile.assigned_subjects?.includes(subject))throw new Error('هذه المادة غير مسندة إلى حسابك. اطلب من المالك إضافتها إلى صلاحياتك.');
   const isRecord=medixIsRecordCategory(category),url=$('embeddedUrl').value.trim();
   if(isRecord){let u;try{u=new URL(url);}catch(_){throw new Error('أدخل رابط تسجيل صحيحًا.');}if(u.protocol!=='https:')throw new Error('استخدم رابط https.');}
   if(!isRecord&&file&&(!medixAllowedMime(category,medixContentMime(file))||file.size>50*1024*1024))throw new Error('اختر ملفًا مناسبًا أقل من 50 MB.');
   if(category==='Book'&&file&&(file.type!=='application/pdf'||!/[.]pdf$/i.test(file.name)))throw new Error('ملفات Book يجب أن تكون PDF.');
   const old=id&&editorContentRows.find(x=>x.id===id);if(!old&&!file&&!isRecord)throw new Error('اختر ملفًا قبل الإضافة.');if(old?.storage_path?.startsWith('r2:'))throw new Error('الملف القديم مخزن في R2. انقله إلى Supabase Storage أولًا.');
   let storagePath=isRecord?medixRecordingPath(url):old?.storage_path||'';
-  if(file&&!isRecord){storagePath=block+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:uploadError}=await supabaseClient.storage.from('nova-academic-files').upload(storagePath,file,{contentType:medixContentMime(file),upsert:false});if(uploadError)throw uploadError;}
+  if(file&&!isRecord){const subjectSlug=subject.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+   if(!subjectSlug)throw new Error('اسم المادة غير صالح لمسار التخزين.');
+   storagePath=block+'/'+subjectSlug+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:uploadError}=await supabaseClient.storage.from('nova-academic-files').upload(storagePath,file,{contentType:medixContentMime(file),upsert:false});if(uploadError)throw uploadError;}
   const values={title,subject_name:subject,block_code:block,category,...(storagePath?{storage_path:storagePath}:{}),is_visible:old?old.is_visible:true,updated_at:new Date().toISOString()};
   const result=old?await supabaseClient.from('nova_content_files').update(values).eq('id',old.id):await supabaseClient.from('nova_content_files').insert(values);
   if(result.error){if(file&&!isRecord)await supabaseClient.storage.from('nova-academic-files').remove([storagePath]);throw result.error;}
