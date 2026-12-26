@@ -1062,8 +1062,9 @@ function unusedContentMimeType(file){const name=String(file.name||'').toLowerCas
 function updateContentInputMode(){const area=$('contentArea').value,c=$('contentCategory').value,isRecord=area==='core'&&medixIsRecordCategory(c),isBook=area==='core'&&c==='Book',images=area==='core'&&medixIsImageCategory(c);
  
  $('contentFile').accept=images?'application/pdf,image/png,image/jpeg,image/webp,.pdf,.png,.jpg,.jpeg,.webp':isBook?'application/pdf,.pdf':'application/pdf,audio/mpeg,audio/mp4,.pdf,.mp3,.m4a';
- $('contentFile').hidden=isRecord;$('contentStorage').hidden=isRecord;$('contentUrl').hidden=!isRecord;$('contentUrl').required=isRecord;$('contentFile').required=false;
- $('contentStorage').value='supabase';
+ $('contentFile').hidden=isRecord;$('contentStorage').hidden=isRecord;$('contentUrl').hidden=!isRecord;
+ $('contentFileField').hidden=isRecord;$('contentStorageField').hidden=isRecord||area==='portfolio';$('contentUrlField').hidden=!isRecord;
+ $('contentUrl').required=isRecord;$('contentFile').required=false;$('contentStorage').value='supabase';
  if(isRecord){$('saveContentBtn').textContent='حفظ رابط التسجيل';$('contentUploadNotice').textContent='ارفع التسجيل إلى مجلد Google Drive المخصص لـ MEDIX ثم الصق رابط المشاركة هنا.';}
  else{$('saveContentBtn').textContent=editingContentId?'حفظ التعديلات':'رفع وحفظ الملف';$('contentUploadNotice').textContent=images?'ارفع PDF أو صورة PNG أو JPG أو WebP حتى 50 MB. اختر لونًا للماين ماب.':isBook?'كتاب PDF واحد لكل مادة وبلوك.':'PDF أو MP3 أو M4A. التخزين عبر Supabase فقط، والحد الأقصى 50 MB للملف.';}}
 async function loadContent(){
