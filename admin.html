@@ -49,6 +49,49 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 .owner-dashboard-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:9px;height:145px;padding:10px 4px 0}.owner-dashboard-day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;min-width:0}.owner-dashboard-bar{width:min(100%,32px);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#f3dc91,#9b7427);transition:height .25s}.owner-dashboard-day small{font-size:10px;color:var(--muted)}.owner-dashboard-day b{font:600 10px Inter;color:#e8d69e}
 @media(max-width:950px){.owner-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-dashboard-columns{grid-template-columns:1fr}}
 @media(max-width:520px){.owner-dashboard-grid{gap:8px}.owner-dashboard-stat{padding:12px;min-height:100px}.owner-dashboard-stat strong{font-size:23px}.owner-dashboard-actions{grid-template-columns:1fr}}
+/* MEDIX owner workspace refinements */
+.content-manager-form{padding:16px;border:1px solid #3b321f;border-radius:15px;background:linear-gradient(145deg,#191711,#101010)}
+.content-manager-intro{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid #30291c}
+.content-manager-kicker{display:inline-flex;align-items:center;gap:8px;color:var(--gold2);font-size:13px;font-weight:800}
+.content-manager-hint{color:var(--muted);font-size:11px}
+.content-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.content-form-grid label,.wsg-field{display:grid;gap:7px;min-width:0;color:#e8dfcd;font-size:12px;font-weight:700}
+.content-form-grid .field{width:100%;min-width:0;min-height:44px}
+.content-form-grid select optgroup{background:#17140e;color:var(--gold2);font-weight:800}
+.content-form-grid select option{background:#111;color:var(--text);padding:7px}
+.content-manager-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px;padding-top:13px;border-top:1px solid #30291c}
+.content-file-field input[type=file],.wsg-field input[type=file]{width:100%;min-width:0;color:var(--muted);font-size:12px}
+.wsg-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:18px;border:1px solid #3b321f;border-radius:16px;background:linear-gradient(145deg,#191711,#101010)}
+.wsg-field{position:relative;padding:14px;border:1px solid #39301d;border-radius:13px;background:#11100d;line-height:1.6}
+.wsg-field-icon{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid #d4af3738;border-radius:9px;background:#d4af3712;color:var(--gold2)}
+.wsg-field select,.wsg-field input:not([type=file]){width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #413821;border-radius:10px;background:#0b0b0b;color:var(--text);outline:none}
+.wsg-field select:focus,.wsg-field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d4af3718}
+.wsg-field input[type=file]{width:100%;padding:10px;border:1px dashed #705a2c;border-radius:10px;background:#0b0b0b}
+.wsg-field-upload{grid-column:1/-1}
+.wsg-form-actions{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:4px}
+.wsg-form-actions p{margin:0;color:var(--muted);font-size:11px}
+.settings-page-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;padding:22px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(110deg,#211b10,#141311)}
+.settings-kicker,.settings-panel-kicker{display:block;color:var(--gold2);font:800 10px Inter,Cairo,sans-serif;letter-spacing:1px}
+.settings-page-head h2{margin:5px 0;font-size:22px}
+.settings-page-head p{margin:0;color:var(--muted);font-size:12px}
+.settings-status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.settings-status-card{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#191714,#101010)}
+.settings-status-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #d4af3738;border-radius:12px;background:#d4af3712;color:var(--gold2)}
+.settings-status-card small{display:block;color:var(--muted);font-size:11px}
+.settings-status-card strong{display:block;margin-top:5px;color:var(--gold2);font-size:16px}
+.settings-status-card p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.settings-content-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:14px;align-items:start}
+.settings-panel{margin:0;min-width:0}
+.settings-panel .sectionhead{align-items:flex-start}
+.settings-panel .sectionhead h3{margin-top:4px}
+.settings-panel .sectionhead h3 i{margin-left:6px;color:var(--gold2)}
+.settings-announcement-panel .announcement-field{margin:13px 0}
+.settings-registration-panel .notice{margin-top:10px}
+.settings-mode-status{color:var(--gold2);font-size:12px}
+.settings-mode-button{margin-top:14px}
+.settings-system-message{margin-top:14px}
+@media(max-width:850px){.content-form-grid,.wsg-form-grid{grid-template-columns:1fr}.wsg-field-upload,.wsg-form-actions{grid-column:auto}.settings-status-grid{grid-template-columns:1fr}.settings-content-grid{grid-template-columns:1fr}.settings-page-head{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.content-manager-form,.wsg-form-grid{padding:12px}.content-manager-intro{align-items:flex-start;flex-direction:column}.settings-page-head{padding:16px}.settings-page-head h2{font-size:19px}.wsg-form-actions .btn{width:100%}}
 </style>
 
 <style id="medix-category-fields">[hidden]{display:none!important}</style>
@@ -199,20 +242,19 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
           </div>
           <div class="maincard">
             <div class="sectionhead"><div><h3 id="fileFormTitle">إضافة محاضرة أو تسجيل صوتي</h3><p>Supabase حتى 50 MB لكل ملف. ملفات R2 الأكبر تتطلب نشر نسخة الدالة المحدّثة وضبط CORS في Cloudflare؛ وقد تنطبق رسوم حسب إعداد حسابك.</p></div></div>
-            <div class="toolbar">
-              <select class="field" id="contentArea" onchange="updateContentTarget()"><option value="core">المواد الأساسية</option><option value="extra_added">مواد مضافة للمجموع</option><option value="extra_unadded">مواد لا تضاف للمجموع</option><option value="portfolio">البورتفوليو</option></select>
-              <input class="field" id="contentTitle" placeholder="عنوان المحاضرة / الملف">
-              <select class="field" id="contentSubject" aria-label="المادة"></select>
-              <select class="field" id="contentBlock"><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select>
-              <select class="field" id="contentCategory" onchange="updateContentInputMode()"><option>Lectures</option><option>Prelabs</option><option>Book</option><option value="Summary">Lecture sum.</option><option value="Prelab Summary">Prelab sum.</option><option>Lecture Records</option><option>Prelab Records</option><option value="Records">Records (قديم)</option><option value="From Doctor">Doctors&#39; Quistions</option><option>Past Exams</option><option>Question Bank</option></select>
-              
-              <select class="field" id="contentStorage" aria-label="مكان حفظ الملف"><option value="supabase">Supabase — حتى 50 MB</option></select>
-              
-              
-              <input class="field" id="contentFile" type="file" accept="application/pdf,audio/mpeg,audio/mp4,.pdf,.mp3,.m4a">
-              <input class="field" id="contentUrl" type="url" inputmode="url" placeholder="رابط Google Drive أو رابط الصوت (https://...)" hidden>
-              <button class="btn primary" id="saveContentBtn" onclick="saveContentFile()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ الملف</button>
-              <button class="btn" id="cancelEditBtn" onclick="resetContentForm()" hidden>إلغاء التعديل</button>
+            <div class="content-manager-form">
+              <div class="content-manager-intro"><span class="content-manager-kicker"><i class="fa-solid fa-folder-open"></i> مكتبة MEDIX</span><span class="content-manager-hint">نظّم الملف حسب القسم والمادة والبلوك قبل رفعه</span></div>
+              <div class="content-form-grid">
+                <label>قسم المحتوى<select class="field" id="contentArea" onchange="updateContentTarget()"><option value="core">المواد الأساسية</option><option value="extra_added">مواد مضافة للمجموع</option><option value="extra_unadded">مواد لا تضاف للمجموع</option><option value="portfolio">البورتفوليو</option></select></label>
+                <label>عنوان المحاضرة / الملف<input class="field" id="contentTitle" placeholder="اكتب عنوانًا واضحًا للملف"></label>
+                <label>المادة<select class="field" id="contentSubject" aria-label="المادة"></select></label>
+                <label id="contentBlockField">البلوك<select class="field" id="contentBlock"><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select></label>
+                <label>نوع المحتوى<select class="field" id="contentCategory" onchange="updateContentInputMode()"><option>Lectures</option><option>Prelabs</option><option>Book</option><option value="Summary">Lecture sum.</option><option value="Prelab Summary">Prelab sum.</option><option>Lecture Records</option><option>Prelab Records</option><option value="Records">Records (قديم)</option><option value="From Doctor">Doctors&#39; Quistions</option><option>Past Exams</option><option>Question Bank</option></select></label>
+                <label id="contentStorageField">مكان التخزين<select class="field" id="contentStorage" aria-label="مكان حفظ الملف"><option value="supabase">Supabase — حتى 50 MB</option></select></label>
+                <label id="contentFileField" class="content-file-field">اختيار الملف<input class="field" id="contentFile" type="file" accept="application/pdf,audio/mpeg,audio/mp4,.pdf,.mp3,.m4a"></label>
+                <label id="contentUrlField" class="content-url-field" hidden>رابط التسجيل<input class="field" id="contentUrl" type="url" inputmode="url" placeholder="رابط Google Drive أو رابط الصوت (https://...)"></label>
+              </div>
+              <div class="content-manager-actions"><button class="btn primary" id="saveContentBtn" onclick="saveContentFile()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ الملف</button><button class="btn" id="cancelEditBtn" onclick="resetContentForm()" hidden>إلغاء التعديل</button></div>
             </div>
             <div class="msg" id="contentUploadMsg" role="status" aria-live="polite"></div>
             <div class="notice" id="contentUploadNotice">PDF أو MP3 أو M4A. التخزين عبر Supabase فقط — حتى 50 MB للملف.</div>
@@ -229,13 +271,13 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
         <section class="view" id="view-timetable">
  <div class="maincard">
   <div class="sectionhead"><div><h3>إدارة الجداول</h3><p>ارفع صور الجداول الأسبوعية أو جداول الامتحانات لكل بلوك.</p></div><button class="btn" type="button" id="wsgRefresh">تحديث</button></div>
-  <form id="wsgForm" class="formgrid">
-   <label>البلوك<select id="wsgBlock" required><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select></label>
-   <label>نوع الجدول<select id="wsgType"><option value="weekly">جدول أسبوعي</option><option value="exam">جدول امتحانات</option></select></label>
-   <label><span id="wsgNumberLabel">رقم الأسبوع</span><input id="wsgWeek" type="number" min="1" max="60" required placeholder="مثال: 1"></label>
-   <label><span id="wsgTitleLabel">اسم الأسبوع (اختياري)</span><input id="wsgTitle" maxlength="100" placeholder="Week 1"></label>
-   <label>صورة الجدول (JPG / PNG / WEBP)<input id="wsgImage" type="file" accept="image/jpeg,image/png,image/webp" required></label>
-   <div style="grid-column:1/-1"><button class="btn primary" id="wsgUpload" type="submit">رفع صورة الجدول</button></div>
+  <form id="wsgForm" class="wsg-form-grid">
+   <label class="wsg-field wsg-field-block"><span class="wsg-field-icon"><i class="fa-solid fa-layer-group"></i></span><span>البلوك</span><select id="wsgBlock" required><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select></label>
+   <label class="wsg-field"><span class="wsg-field-icon"><i class="fa-solid fa-calendar-days"></i></span><span>نوع الجدول</span><select id="wsgType"><option value="weekly">جدول أسبوعي</option><option value="exam">جدول امتحانات</option></select></label>
+   <label class="wsg-field"><span class="wsg-field-icon"><i class="fa-solid fa-hashtag"></i></span><span id="wsgNumberLabel">رقم الأسبوع</span><input id="wsgWeek" type="number" min="1" max="60" required placeholder="مثال: 1"></label>
+   <label class="wsg-field"><span class="wsg-field-icon"><i class="fa-solid fa-heading"></i></span><span id="wsgTitleLabel">اسم الأسبوع (اختياري)</span><input id="wsgTitle" maxlength="100" placeholder="Week 1"></label>
+   <label class="wsg-field wsg-field-upload"><span class="wsg-field-icon"><i class="fa-solid fa-image"></i></span><span>صورة الجدول (JPG / PNG / WEBP)</span><input id="wsgImage" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+   <div class="wsg-form-actions"><button class="btn primary" id="wsgUpload" type="submit"><i class="fa-solid fa-cloud-arrow-up"></i> رفع صورة الجدول</button><p>تأكد من اختيار البلوك ونوع الجدول قبل الرفع.</p></div>
   </form>
   <div class="msg" id="wsgMsg"></div>
  </div>
@@ -246,23 +288,29 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 </section>
 
         <section class="view" id="view-settings">
-<div class="maincard"><h3>إعدادات المنصة</h3>
-<div class="stats" style="margin-top:16px">
-<div class="stat"><strong id="maintenanceStatus">جارٍ التحميل</strong><span>وضع الصيانة</span><small id="maintenanceInfo"></small></div>
-<div class="stat"><strong id="announcementStatus">جارٍ التحميل</strong><span>الإعلانات العامة</span><small id="announcementInfo"></small></div>
-<div class="stat"><strong>مؤجل</strong><span>التحكم في ظهور البلوكات</span><small>سيتم تفعيله في المرحلة الأخيرة</small></div>
-</div>
-
-<div class="maincard" style="margin-top:16px"><div class="sectionhead"><div><h3>تعديل إعلان الطلاب</h3><p>عدّل الإعلان واحفظه، ثم انشره ليظهر على الموقع ويرسل إشعارًا للأجهزة المفعّلة.</p></div><span class="status pending" id="adminAnnouncementPublishState">جارٍ التحميل</span></div>
-<label class="announcement-field">عنوان الإعلان<input class="announcement-input" id="adminAnnouncementTitle" maxlength="120" placeholder="مثال: تحديث مهم في جدول الامتحانات"></label>
-<label class="announcement-field">نص الإعلان<textarea class="announcement-textarea" id="adminAnnouncementMessage" rows="4" maxlength="2000" placeholder="اكتب الرسالة التي ستظهر للطلاب"></textarea></label>
-<div class="announcement-preview"><span class="announcement-preview-label">معاينة الطالب</span><strong id="adminAnnouncementPreviewTitle">عنوان الإعلان سيظهر هنا</strong><p id="adminAnnouncementPreviewMessage">نص الإعلان سيظهر هنا بعد كتابته.</p></div>
-<div class="announcement-dialog-footer"><p class="announcement-dialog-status" id="adminAnnouncementMsg" role="status">احفظ التعديل، ثم انشر الإعلان عند الجاهزية.</p><div class="announcement-dialog-actions"><button class="btn" id="adminAnnouncementSave" type="button" onclick="saveAdminAnnouncement()"><i class="fa-solid fa-floppy-disk"></i> حفظ التعديل</button><button class="btn primary" id="adminAnnouncementToggle" type="button" onclick="toggleAdminAnnouncement()">نشر + إشعار الجهاز</button></div></div></div>
-
-<div class="maincard" style="margin-top:16px"><div class="sectionhead"><div><h3>طلبات التسجيل الجديدة</h3><p>اختر هل يحتاج الحساب الجديد موافقة الإدارة أم يُفعّل تلقائيًا.</p></div><strong id="registrationModeStatus">جارٍ التحميل</strong></div><div class="notice" id="registrationModeInfo">الإعداد يطبق على الحسابات الجديدة فقط؛ لن يغيّر حالات الحسابات الموجودة.</div><button class="btn primary" id="registrationModeToggle" type="button" style="margin-top:12px" disabled>تغيير وضع التسجيل</button><div class="msg" id="registrationModeMsg"></div></div>
-<div class="notice" id="platformSettingsMsg" style="margin-top:16px">يتم تحميل الحالة من Supabase.</div>
-<button class="btn" id="refreshPlatformSettings" type="button" style="margin-top:12px">تحديث الحالات</button>
-</div></section>
+  <div class="settings-page-head"><div><span class="settings-kicker"><i class="fa-solid fa-sliders"></i> MEDIX CONTROL CENTER</span><h2>إعدادات المنصة</h2><p>إدارة حالة المنصة والإعلانات وطريقة اعتماد الحسابات من مساحة واحدة.</p></div><button class="btn" id="refreshPlatformSettings" type="button"><i class="fa-solid fa-rotate"></i> تحديث الحالات</button></div>
+  <div class="settings-status-grid">
+    <div class="settings-status-card"><span class="settings-status-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span><div><small>حالة وضع الصيانة</small><strong id="maintenanceStatus">جارٍ التحميل</strong><p id="maintenanceInfo">—</p></div></div>
+    <div class="settings-status-card"><span class="settings-status-icon"><i class="fa-solid fa-bullhorn"></i></span><div><small>حالة إعلان الطلاب</small><strong id="announcementStatus">جارٍ التحميل</strong><p id="announcementInfo">—</p></div></div>
+    <div class="settings-status-card"><span class="settings-status-icon"><i class="fa-solid fa-layer-group"></i></span><div><small>التحكم في ظهور البلوكات</small><strong>مؤجل</strong><p>سيتم تفعيله في المرحلة الأخيرة.</p></div></div>
+  </div>
+  <div class="settings-content-grid">
+    <div class="maincard settings-panel settings-announcement-panel">
+      <div class="sectionhead"><div><span class="settings-panel-kicker">01 / COMMUNICATION</span><h3><i class="fa-solid fa-bullhorn"></i> إعلان الطلاب</h3><p>اكتب الإعلان وراجعه في المعاينة قبل نشره وإرسال إشعار للأجهزة المفعّلة.</p></div><span class="status pending" id="adminAnnouncementPublishState">جارٍ التحميل</span></div>
+      <label class="announcement-field">عنوان الإعلان<input class="announcement-input" id="adminAnnouncementTitle" maxlength="120" placeholder="مثال: تحديث مهم في جدول الامتحانات"></label>
+      <label class="announcement-field">نص الإعلان<textarea class="announcement-textarea" id="adminAnnouncementMessage" rows="4" maxlength="2000" placeholder="اكتب الرسالة التي ستظهر للطلاب"></textarea></label>
+      <div class="announcement-preview"><span class="announcement-preview-label">معاينة الطالب</span><strong id="adminAnnouncementPreviewTitle">عنوان الإعلان سيظهر هنا</strong><p id="adminAnnouncementPreviewMessage">نص الإعلان سيظهر هنا بعد كتابته.</p></div>
+      <div class="announcement-dialog-footer"><p class="announcement-dialog-status" id="adminAnnouncementMsg" role="status">احفظ التعديل، ثم انشر الإعلان عند الجاهزية.</p><div class="announcement-dialog-actions"><button class="btn" id="adminAnnouncementSave" type="button" onclick="saveAdminAnnouncement()"><i class="fa-solid fa-floppy-disk"></i> حفظ التعديل</button><button class="btn primary" id="adminAnnouncementToggle" type="button" onclick="toggleAdminAnnouncement()">نشر + إشعار الجهاز</button></div></div>
+    </div>
+    <div class="maincard settings-panel settings-registration-panel">
+      <div class="sectionhead"><div><span class="settings-panel-kicker">02 / ACCESS CONTROL</span><h3><i class="fa-solid fa-user-check"></i> اعتماد الحسابات الجديدة</h3><p>حدد آلية التعامل مع الحسابات التي تسجل في المنصة مستقبلًا.</p></div><strong id="registrationModeStatus" class="settings-mode-status">جارٍ التحميل</strong></div>
+      <div class="notice" id="registrationModeInfo">الإعداد يطبق على الحسابات الجديدة فقط؛ لن يغيّر حالات الحسابات الموجودة.</div>
+      <button class="btn primary settings-mode-button" id="registrationModeToggle" type="button" disabled>تغيير وضع التسجيل</button>
+      <div class="msg" id="registrationModeMsg"></div>
+    </div>
+  </div>
+  <div class="notice settings-system-message" id="platformSettingsMsg" role="status">يتم تحميل الحالة من Supabase.</div>
+</section>
         <section class="view" id="view-security"><div class="maincard"><h3>الأمان وسجل العمليات</h3><div class="notice">التحقق من هوية المالك مفعل عبر RPC. سجل العمليات، إدارة الجلسات والنسخ الاحتياطية تحتاج وظائف وجداول إضافية؛ ستضاف في مرحلة مستقلة.</div></div></section>
       </main>
     </div>
@@ -420,7 +468,7 @@ async function medixEditorRequest(body){
 }
 function previewAsStudent(){window.open(new URL('./index.html?student-preview=1',location.href).href,'_blank','noopener');}
 async function loadEditors(){
- try{await verifyOwner();const result=await medixEditorRequest({action:'list'});editorRows=result.editors||[];const subjectSelect=$('editorSubjects');subjectSelect.replaceChildren(...(result.subjects||[]).map(subject=>{const option=document.createElement('option');option.value=subject;option.textContent=subject;return option;}));$('activeEditors').textContent=editorRows.filter(x=>x.is_active).length;renderEditors();await loadEditorControlCenter();}
+ try{await verifyOwner();const result=await medixEditorRequest({action:'list'});editorRows=result.editors||[];const subjectSelect=$('editorSubjects');subjectSelect.replaceChildren(...createSubjectOptionGroups(result.subjects||[]));$('activeEditors').textContent=editorRows.filter(x=>x.is_active).length;renderEditors();await loadEditorControlCenter();}
  catch(error){$('activeEditors').textContent='—';$('editorsBody').innerHTML='<tr><td colspan="5">تعذر تحميل قائمة المحررين. '+esc(error.message)+'</td></tr>';message('ecMessage','تعذر تحميل مركز المحررين: '+error.message);}
 }
 async function loadEditorControlCenter(){
@@ -518,7 +566,7 @@ document.getElementById('editorPasswordForm').addEventListener('submit',async ev
 async function loadEditorWorkspace(profile){
  editorProfile=profile;$('editorWelcomeName').textContent=profile.display_name;
  const blocks=Object.keys(MEDIX_BLOCK_NAMES);editorProfile.assigned_blocks=blocks;editorProfile.assigned_subjects=Array.isArray(profile.assigned_subjects)?profile.assigned_subjects:[];
- $('editorContentSubject').replaceChildren(...editorProfile.assigned_subjects.map(subject=>{const option=document.createElement('option');option.value=subject;option.textContent=subject;return option;}));
+ $('editorContentSubject').replaceChildren(...createSubjectOptionGroups(editorProfile.assigned_subjects));
  $('editorContentSubject').disabled=!editorProfile.assigned_subjects.length;
  for(const id of ['editorBlockFilter','editorContentBlock']){
   $(id).replaceChildren(...blocks.map(block=>{const option=document.createElement('option');option.value=block;option.textContent=MEDIX_BLOCK_NAMES[block];return option;}));
@@ -965,9 +1013,30 @@ const BLOCK_NAMES={B2:'CVS',B3:'Endocrine & Reproductive',B4:'Respiratory',B5:'P
 const CONTENT_SUBJECTS=['Anatomy','Biochemistry','Parasitology','Pathology','Physiology','Pharmacology','Microbiology','Histology','Community','Family'];
 const EXTRA_ADDED=['Skill Lab 3','Professionalism 1','Skill Lab 4','Research 2'];
 const EXTRA_UNADDED=['Elective 2','Elective 3'];
+const CONTENT_SUBJECT_GROUPS=[
+ {label:'العلوم الأساسية',items:['Anatomy','Biochemistry','Histology','Physiology']},
+ {label:'العلوم الطبية',items:['Microbiology','Parasitology','Pathology','Pharmacology']},
+ {label:'طب المجتمع والأسرة',items:['Community','Family']},
+ {label:'المهارات والمواد الإضافية',items:['Skill Lab 3','Skill Lab 4','Professionalism 1','Research 2']},
+ {label:'المواد الاختيارية',items:['Elective 2','Elective 3']},
+ {label:'البورتفوليو',items:['Portfolio']}
+];
+function createSubjectOptionGroups(values){
+ const available=new Set(values),used=new Set(),nodes=[];
+ for(const group of CONTENT_SUBJECT_GROUPS){
+  const matched=group.items.filter(value=>available.has(value));
+  if(!matched.length)continue;
+  const optgroup=document.createElement('optgroup');optgroup.label=group.label;
+  matched.forEach(value=>{const option=new Option(value,value);optgroup.append(option);used.add(value);});
+  nodes.push(optgroup);
+ }
+ const remaining=values.filter(value=>!used.has(value));
+ if(remaining.length){const group=document.createElement('optgroup');group.label='مواد أخرى';remaining.forEach(value=>group.append(new Option(value,value)));nodes.push(group);}
+ return nodes;
+}
 const CONTENT_CATEGORIES={core:['Lectures','Prelabs','Book','Summary','Prelab Summary','Lecture Records','Prelab Records','Records','From Doctor','Past Exams','Question Bank'],extra_added:['Lectures','Summary'],extra_unadded:['Lectures','Summary'],portfolio:['general_empty','general_filled','formative_unsolved','formative_solved','incision']};
 const CONTENT_CATEGORY_LABELS={Summary:'الملخصات','Prelab Summary':'Prelab sum.','From Doctor':'Doctors\' Quistions',general_empty:'Portfolio فاضي',general_filled:'Portfolio مليان',formative_unsolved:'Formative غير محلول',formative_solved:'Formative محلول',incision:'Incision'};
-function updateContentTarget(preserve=false){const area=$('contentArea').value,subject=$('contentSubject'),block=$('contentBlock'),category=$('contentCategory'),current=subject.value;const options=area==='core'?CONTENT_SUBJECTS:area==='extra_added'?EXTRA_ADDED:area==='extra_unadded'?EXTRA_UNADDED:['Portfolio'];subject.replaceChildren(...options.map(v=>new Option(v,v)));if(preserve&&options.includes(current))subject.value=current;block.hidden=area==='extra_added'||area==='extra_unadded';if(block.hidden)block.value='B2';category.replaceChildren(...CONTENT_CATEGORIES[area].map(v=>new Option((area==='core'&&v==='Summary'?'Lecture sum.':CONTENT_CATEGORY_LABELS[v]||v),v)));updateContentInputMode();}
+function updateContentTarget(preserve=false){const area=$('contentArea').value,subject=$('contentSubject'),block=$('contentBlock'),blockField=$('contentBlockField'),category=$('contentCategory'),storageField=$('contentStorageField'),current=subject.value;const options=area==='core'?CONTENT_SUBJECTS:area==='extra_added'?EXTRA_ADDED:area==='extra_unadded'?EXTRA_UNADDED:['Portfolio'];subject.replaceChildren(...createSubjectOptionGroups(options));if(preserve&&options.includes(current))subject.value=current;const blockDisabled=area==='extra_added'||area==='extra_unadded';block.hidden=blockDisabled;if(blockField)blockField.hidden=blockDisabled;if(blockDisabled)block.value='B2';if(storageField)storageField.hidden=area==='portfolio';category.replaceChildren(...CONTENT_CATEGORIES[area].map(v=>new Option((area==='core'&&v==='Summary'?'Lecture sum.':CONTENT_CATEGORY_LABELS[v]||v),v)));updateContentInputMode();}
 function contentUploadMessage(text){const el=$('contentUploadMsg');if(el)el.textContent=text||'';message('contentMsg',text||'');}
 function medixDriveId(value){
  try{const u=new URL(value);if(u.protocol!=='https:'||!['drive.google.com','docs.google.com'].includes(u.hostname))return '';
