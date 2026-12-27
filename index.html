@@ -2379,11 +2379,15 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                     <button class="audio-ctrl-btn play-btn" id="audioPlayBtn" onclick="audioTogglePlay()"><i class="fa-solid fa-play"></i></button>
                     <button class="audio-ctrl-btn" onclick="audioSeek(10)" title="+10s"><i class="fa-solid fa-rotate-right"></i></button>
                 </div>
-                <div class="audio-speed-wrap">
-                    <button class="audio-speed-btn active" data-speed="1" onclick="audioSetSpeed(1, this)">1x</button>
-                    <button class="audio-speed-btn" data-speed="1.25" onclick="audioSetSpeed(1.25, this)">1.25x</button>
-                    <button class="audio-speed-btn" data-speed="1.5" onclick="audioSetSpeed(1.5, this)">1.5x</button>
-                    <button class="audio-speed-btn" data-speed="2" onclick="audioSetSpeed(2, this)">2x</button>
+                <div class="audio-speed-panel">
+                    <div class="audio-speed-heading"><span>سرعة التشغيل</span><strong id="audioSpeedValue">1.00×</strong></div>
+                    <div class="audio-speed-dial-wrap">
+                        <div id="audioSpeedDial" class="audio-speed-dial" role="slider" tabindex="0" aria-label="سرعة تشغيل الصوت" aria-valuemin="0.5" aria-valuemax="3" aria-valuenow="1">
+                            <div class="audio-speed-dial-face"><span class="audio-speed-dial-value" id="audioSpeedDialValue">1.00</span><span class="audio-speed-dial-unit">× SPEED</span></div>
+                            <span class="audio-speed-dial-indicator"></span>
+                        </div>
+                        <div class="audio-speed-hints"><span>0.5×</span><span>لفّ لتغيير السرعة</span><span>3×</span></div>
+                    </div>
                 </div>
                 <div class="audio-status-wrap"><button class="audio-status-btn" type="button" onclick="downloadMedixFile(medixCurrentAudioDownload?.url,medixCurrentAudioDownload?.name)"><i class="fa-solid fa-download"></i> تنزيل</button>
                     <button class="audio-status-btn" id="audioMemBtn" onclick="audioToggleStatus('memorized')"><i class="fa-regular fa-square-check"></i> <span>ذاكرته</span></button>
@@ -3363,7 +3367,9 @@ document.addEventListener('click', event => {
             }
             if(request!==mxAudioRequest||modal.style.display!=="flex")return;
             audioEl.src = target;
-            audioEl.playbackRate = 1;
+            audioEl.playbackRate = mxAudioSpeed || 1;
+            mxInitAudioSpeedDial();
+            mxRenderAudioSpeed();
             const savedAudioState=mxGetAudioState(url);
             audioEl.currentTime = savedAudioState && Number.isFinite(savedAudioState.position) ? Math.max(0,savedAudioState.position) : 0;
             document.getElementById('audioProgressFill').style.width = (audioEl.duration ? (audioEl.currentTime/audioEl.duration*100) : 0) + '%';
@@ -3415,23 +3421,62 @@ document.addEventListener('click', event => {
         function audioTogglePlay() {
             if (!audioEl) return;
             if (audioEl.paused) {
-                audioEl.play().catch(()=>{});
-                document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
+                audioEl.play().then(()=>{document.getElementById('audioPlayBtn').innerHTML='<i class="fa-solid fa-pause"></i>';mxUpdateAudioMini();}).catch(()=>{});
             } else {
                 audioEl.pause();
                 document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
+                mxUpdateAudioMini();
             }
-            mxUpdateAudioMini();
         }
         function audioSeek(seconds) {
             if (!audioEl || !audioEl.duration) return;
             audioEl.currentTime = Math.max(0, Math.min(audioEl.duration, audioEl.currentTime + seconds));
         }
-        function audioSetSpeed(speed, btn) {
-            if (!audioEl) return;
-            audioEl.playbackRate = speed;
-            document.querySelectorAll('.audio-speed-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+        let mxAudioSpeed = 1;
+        let mxSpeedDialPointer = null;
+        let mxSpeedDialStartAngle = 0;
+        let mxSpeedDialStartValue = 1;
+        function mxRenderAudioSpeed(){
+            const dial=document.getElementById('audioSpeedDial');if(!dial)return;
+            const value=Math.max(.5,Math.min(3,Number(mxAudioSpeed)||1));
+            const angle=-135+((value-.5)/2.5)*270;
+            dial.style.setProperty('--dial-angle',angle+'deg');
+            dial.setAttribute('aria-valuenow',value.toFixed(2));
+            document.getElementById('audioSpeedValue').textContent=value.toFixed(2)+'×';
+            document.getElementById('audioSpeedDialValue').textContent=value.toFixed(2);
+        }
+        function audioSetSpeed(speed){
+            if(!audioEl)return;
+            mxAudioSpeed=Math.round(Math.max(.5,Math.min(3,Number(speed)||1))*20)/20;
+            audioEl.playbackRate=mxAudioSpeed;
+            mxRenderAudioSpeed();
+        }
+        function mxSpeedDialAngle(event,dial){
+            const rect=dial.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+            return Math.atan2(event.clientY-cy,event.clientX-cx)*180/Math.PI;
+        }
+        function mxNormalizeDialDelta(delta){while(delta>180)delta-=360;while(delta<-180)delta+=360;return delta;}
+        function mxInitAudioSpeedDial(){
+            const dial=document.getElementById('audioSpeedDial');if(!dial||dial.dataset.ready)return;dial.dataset.ready='1';
+            dial.addEventListener('pointerdown',e=>{
+                e.preventDefault();mxSpeedDialPointer=e.pointerId;mxSpeedDialStartAngle=mxSpeedDialAngle(e,dial);mxSpeedDialStartValue=mxAudioSpeed;
+                dial.setPointerCapture(e.pointerId);dial.classList.add('dragging');
+            });
+            dial.addEventListener('pointermove',e=>{
+                if(mxSpeedDialPointer!==e.pointerId)return;
+                const delta=mxNormalizeDialDelta(mxSpeedDialAngle(e,dial)-mxSpeedDialStartAngle);
+                audioSetSpeed(mxSpeedDialStartValue+(delta/270)*2.5);
+            });
+            const end=e=>{if(mxSpeedDialPointer!==e.pointerId)return;mxSpeedDialPointer=null;dial.classList.remove('dragging');};
+            dial.addEventListener('pointerup',end);dial.addEventListener('pointercancel',end);
+            dial.addEventListener('wheel',e=>{e.preventDefault();audioSetSpeed(mxAudioSpeed+(e.deltaY<0?.05:-.05));},{passive:false});
+            dial.addEventListener('keydown',e=>{
+                if(['ArrowUp','ArrowRight'].includes(e.key)){e.preventDefault();audioSetSpeed(mxAudioSpeed+.05);}
+                else if(['ArrowDown','ArrowLeft'].includes(e.key)){e.preventDefault();audioSetSpeed(mxAudioSpeed-.05);}
+                else if(e.key==='Home'){e.preventDefault();audioSetSpeed(.5);}
+                else if(e.key==='End'){e.preventDefault();audioSetSpeed(3);}
+            });
+            mxRenderAudioSpeed();
         }
         function formatAudioTime(sec) {
             if (!isFinite(sec)) return '0:00';
@@ -3439,12 +3484,23 @@ document.addEventListener('click', event => {
             const s = Math.floor(sec % 60);
             return `${m}:${String(s).padStart(2, '0')}`;
         }
-        document.addEventListener('click', function(e) {
-            const bar = e.target.closest('#audioProgressBar');
-            if (!bar || !audioEl || !audioEl.duration) return;
-            const rect = bar.getBoundingClientRect();
-            const pct = (e.clientX - rect.left) / rect.width;
-            audioEl.currentTime = pct * audioEl.duration;
+        function mxSeekAudioFromPointer(event){
+            const bar=event.target.closest('#audioProgressBar');
+            if(!bar||!audioEl||!Number.isFinite(audioEl.duration)||audioEl.duration<=0)return;
+            const rect=bar.getBoundingClientRect();
+            const pct=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+            audioEl.currentTime=pct*audioEl.duration;
+        }
+        document.addEventListener('pointerdown',mxSeekAudioFromPointer);
+        document.addEventListener('keydown',function(e){
+            if(!audioEl||!audioEl.src||!Number.isFinite(audioEl.duration))return;
+            if(document.getElementById('audioPlayerModal')?.style.display!=='flex' &&
+               !document.getElementById('audioMiniPlayer')?.classList.contains('active'))return;
+            if(!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
+            const target=e.target;
+            if(target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target?.tagName||''))return;
+            if(e.code==='Space'){e.preventDefault();audioTogglePlay();}
+            else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();audioSeek(5);}
         });
 
         let pdfCurrentFile = null;
@@ -8931,6 +8987,28 @@ async function start(){
           .audio-ctrl-btn{width:44px;height:44px}.audio-ctrl-btn.play-btn{width:62px;height:62px}.audio-speed-btn{min-width:50px;padding:.48rem .7rem}
           #audioMiniPlayer{bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100vw - 20px);padding:9px 11px}
         }
+
+
+        /* Precision controls: seek bar, desktop shortcuts and rotary speed dial */
+        #audioProgressBar{min-height:18px;height:18px;border-radius:999px;overflow:visible;position:relative;cursor:pointer;touch-action:pan-y}
+        #audioProgressBar:before{content:"";position:absolute;inset:5px 0;border-radius:999px;background:rgba(255,255,255,.12);pointer-events:none}
+        #audioProgressFill{height:100%;min-height:18px;border-radius:999px;position:relative;z-index:1;pointer-events:none}
+        .audio-speed-panel{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 10px 8px;border:1px solid rgba(212,175,55,.2);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(0,0,0,.12))}
+        .audio-speed-heading{width:min(260px,100%);display:flex;align-items:center;justify-content:space-between;color:var(--beige-light);font-size:.85rem}
+        .audio-speed-heading strong{color:var(--gold-primary);font-family:var(--font-ui);font-size:1rem;font-variant-numeric:tabular-nums}
+        .audio-speed-dial-wrap{display:flex;flex-direction:column;align-items:center;gap:9px}
+        .audio-speed-dial{--dial-angle:-81deg;width:92px;height:92px;position:relative;border-radius:50%;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none;background:radial-gradient(circle at 34% 26%,#5d5543 0,#29271f 28%,#111313 68%);border:2px solid rgba(212,175,55,.72);box-shadow:inset 0 4px 12px rgba(255,255,255,.12),inset 0 -9px 16px rgba(0,0,0,.7),0 7px 22px rgba(0,0,0,.38),0 0 0 5px rgba(212,175,55,.07)}
+        .audio-speed-dial:before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:repeating-conic-gradient(from -135deg,rgba(232,208,145,.8) 0deg 1.2deg,transparent 1.2deg 12deg);mask:radial-gradient(circle,transparent 63%,#000 65%,#000 71%,transparent 73%)}
+        .audio-speed-dial:after{content:"";position:absolute;inset:17px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#4b4638,#25251f 55%,#141616);box-shadow:inset 0 2px 5px rgba(255,255,255,.13),0 2px 5px rgba(0,0,0,.5)}
+        .audio-speed-dial.dragging{cursor:grabbing;transform:scale(1.035)}
+        .audio-speed-dial-face{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+        .audio-speed-dial-value{font-family:var(--font-ui);font-size:1.25rem;font-weight:800;color:#f3d98c;font-variant-numeric:tabular-nums;line-height:1.2}
+        .audio-speed-dial-unit{font-family:var(--font-ui);font-size:.5rem;letter-spacing:1.4px;color:#b7aa87}
+        .audio-speed-dial-indicator{position:absolute;z-index:3;width:5px;height:13px;border-radius:8px;left:calc(50% - 2.5px);top:5px;background:linear-gradient(#fff0b0,#d4af37);transform-origin:50% 41px;transform:rotate(var(--dial-angle));pointer-events:none;box-shadow:0 0 7px rgba(212,175,55,.55)}
+        .audio-speed-hints{width:210px;display:flex;justify-content:space-between;align-items:center;color:var(--beige-light);font-size:.7rem}
+        .audio-speed-hints span:nth-child(2){opacity:.65;font-size:.65rem}
+        [data-theme="light"] .audio-speed-panel{background:linear-gradient(145deg,#fff,#f3ede1)}
+        @media(max-width:600px){#audioProgressBar{height:22px;min-height:22px}#audioProgressFill{height:22px;min-height:22px}.audio-speed-dial{width:88px;height:88px}.audio-speed-dial-indicator{transform-origin:50% 39px}}
 
 </style>
 
