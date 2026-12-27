@@ -10666,6 +10666,80 @@ html[data-theme="light"] #dynamicSubjectModal .subject-file-state-actions .save-
   margin-left:auto !important;
  }
 }
+
+/* FINAL OVERRIDE: desktop identity file cards (match the more-specific identity selectors). */
+@media (min-width:761px){
+ #dynamicSubjectModal .subject-identity-sections .file-item{
+  display:grid !important;
+  grid-template-columns:minmax(300px,.9fr) minmax(0,1.1fr) !important;
+  direction:rtl !important;
+  align-items:center !important;
+  gap:14px !important;
+ }
+ #dynamicSubjectModal .subject-identity-sections .file-item .file-actions{
+  order:0 !important;
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  width:100% !important;
+  min-width:0 !important;
+  gap:6px !important;
+  direction:rtl !important;
+ }
+ #dynamicSubjectModal .subject-identity-sections .file-item .subject-file-open-actions{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  gap:6px !important;
+ }
+ #dynamicSubjectModal .subject-identity-sections .file-item .subject-file-open-actions>a{
+  min-width:0 !important;
+  min-height:32px !important;
+  padding:4px 7px !important;
+  font-size:12px !important;
+  justify-content:center !important;
+ }
+ #dynamicSubjectModal .subject-identity-sections .file-item .subject-file-state-actions{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px !important;
+  gap:6px !important;
+ }
+ #dynamicSubjectModal .subject-identity-sections .file-item .subject-file-state-actions button{
+  min-width:0 !important;
+  min-height:30px !important;
+  padding:4px 5px !important;
+  font-size:11px !important;
+  justify-content:center !important;
+  white-space:nowrap !important;
+ }
+ #dynamicSubjectModal .subject-identity-sections .file-item .subject-file-state-actions .save-btn{
+  width:34px !important;height:30px !important;
+ }
+ #dynamicSubjectModal .subject-identity-sections .file-item .file-name{
+  order:1 !important;
+  display:grid !important;
+  grid-template-columns:38px minmax(0,1fr) !important;
+  width:100% !important;
+  min-width:0 !important;
+  direction:ltr !important;
+  text-align:left !important;
+  gap:9px !important;
+ }
+ #dynamicSubjectModal .subject-identity-sections .file-item .file-name>i{
+  width:38px !important;height:38px !important;font-size:16px !important;
+ }
+ #dynamicSubjectModal .subject-identity-sections .file-item .subject-file-title{
+  display:flex !important;
+  width:100% !important;
+  min-width:0 !important;
+  flex:1 1 auto !important;
+  direction:ltr !important;
+  justify-content:space-between !important;
+  flex-wrap:nowrap !important;
+ }
+ #dynamicSubjectModal .subject-identity-sections .file-item .subject-file-title .medix-new-badge{
+  flex:0 0 auto !important;
+  margin-left:auto !important;
+ }
+}
 </style>
 </body>
 </html>
