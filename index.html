@@ -2364,7 +2364,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
             <button class="close-btn" onclick="minimizeAudioPlayer()" title="تصغير المشغل">تصغير</button>
             <button class="close-btn" style="margin-inline-start:8px;background:transparent;border:1px solid var(--border-gold);color:var(--gold-primary)" onclick="closeAudioPlayer()">إغلاق</button>
             <div class="audio-player-body">
-                <div class="audio-cover"><i class="fa-solid fa-headphones"></i></div>
+                <div class="audio-cover audio-visualizer-cover" aria-label="موجات صوتية تفاعلية"><canvas id="audioVisualizerCanvas"></canvas><div class="audio-visualizer-caption">LIVE AUDIO</div></div>
                 <div>
                     <div class="audio-title" id="audioTitle">Audio File</div>
                     <div class="audio-subtitle" id="audioSubtitle"></div>
@@ -3338,6 +3338,76 @@ document.addEventListener('click', event => {
         }        function openAudioPlayerFromSaved(u, n, s, b, t, st) { openAudioPlayer(dec(u), dec(n), dec(s), dec(b), dec(t), dec(st)); }
         function openPDFViewerFromSaved(u, n, s, b, t, st) { openPDFViewer(dec(u), dec(n), dec(s), dec(b), dec(t), dec(st)); }
 
+
+        // MEDIX live audio spectrum visualizer (Web Audio API).
+        let mxVisualizerContext=null,mxVisualizerSource=null,mxVisualizerAnalyser=null,mxVisualizerFrame=0,mxVisualizerData=null,mxVisualizerActive=false;
+        function mxInitAudioVisualizer(media){
+            const canvas=document.getElementById('audioVisualizerCanvas');
+            if(!canvas||!media)return;
+            try{
+                const AudioCtx=window.AudioContext||window.webkitAudioContext;
+                if(!AudioCtx)return;
+                if(!mxVisualizerContext){
+                    mxVisualizerContext=new AudioCtx();
+                    mxVisualizerSource=mxVisualizerContext.createMediaElementSource(media);
+                    mxVisualizerAnalyser=mxVisualizerContext.createAnalyser();
+                    mxVisualizerAnalyser.fftSize=256;
+                    mxVisualizerAnalyser.smoothingTimeConstant=.82;
+                    mxVisualizerSource.connect(mxVisualizerAnalyser);
+                    mxVisualizerAnalyser.connect(mxVisualizerContext.destination);
+                    mxVisualizerData=new Uint8Array(mxVisualizerAnalyser.frequencyBinCount);
+                }
+                if(mxVisualizerContext.state==='suspended')mxVisualizerContext.resume().catch(()=>{});
+                mxDrawAudioVisualizer();
+            }catch(error){console.warn('MEDIX audio visualizer unavailable:',error);mxDrawAudioVisualizerIdle();}
+        }
+        function mxDrawAudioVisualizerIdle(){
+            const canvas=document.getElementById('audioVisualizerCanvas');if(!canvas)return;
+            const ctx=canvas.getContext('2d');if(!ctx)return;
+            const w=canvas.width=canvas.clientWidth*(window.devicePixelRatio||1),h=canvas.height=canvas.clientHeight*(window.devicePixelRatio||1);
+            ctx.clearRect(0,0,w,h);const count=42,gap=w*.009,bw=(w-gap*(count-1))/count;
+            for(let i=0;i<count;i++){const envelope=.12+.13*Math.sin(i*.48);const bh=h*envelope;const x=i*(bw+gap),y=(h-bh)/2;
+                const g=ctx.createLinearGradient(0,y,0,y+bh);g.addColorStop(0,'rgba(242,211,126,.45)');g.addColorStop(1,'rgba(171,126,35,.75)');
+                ctx.fillStyle=g;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,bw,bh,bw/2):ctx.rect(x,y,bw,bh);ctx.fill();}
+        }
+        function mxDrawAudioVisualizer(){
+            if(mxVisualizerFrame)return;
+            const canvas=document.getElementById('audioVisualizerCanvas');if(!canvas||!mxVisualizerAnalyser)return;
+            const ctx=canvas.getContext('2d');if(!ctx)return;
+            const draw=()=>{
+                mxVisualizerFrame=requestAnimationFrame(draw);
+                if(!document.getElementById('audioVisualizerCanvas')){cancelAnimationFrame(mxVisualizerFrame);mxVisualizerFrame=0;return;}
+                const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+                if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+                ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+                mxVisualizerAnalyser.getByteFrequencyData(mxVisualizerData);
+                const count=48,gap=2,bw=(w-gap*(count-1))/count,mid=h/2;
+                for(let i=0;i<count;i++){
+                    const bin=Math.min(mxVisualizerData.length-1,Math.floor(Math.pow(i/(count-1),1.65)*(mxVisualizerData.length-1)));
+                    const energy=mxVisualizerData[bin]/255;
+                    const boost=mxVisualizerActive?energy:energy*.18;
+                    const envelope=.08+boost*.88;
+                    const bh=Math.max(3,h*envelope),x=i*(bw+gap),y=mid-bh/2;
+                    const grad=ctx.createLinearGradient(0,y,0,y+bh);
+                    grad.addColorStop(0,'#f7df9b');grad.addColorStop(.52,'#d6ae50');grad.addColorStop(1,'#8e6826');
+                    ctx.fillStyle=grad;ctx.shadowColor='rgba(218,179,83,.34)';ctx.shadowBlur=mxVisualizerActive?7:2;
+                    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,bw/2);else ctx.rect(x,y,bw,bh);ctx.fill();
+                }
+                ctx.shadowBlur=0;
+            };
+            draw();
+        }
+        function mxStartAudioVisualizer(){
+            mxVisualizerActive=true;
+            if(mxVisualizerContext?.state==='suspended')mxVisualizerContext.resume().catch(()=>{});
+            mxDrawAudioVisualizer();
+        }
+        function mxStopAudioVisualizer(){
+            mxVisualizerActive=false;
+            // Keep the spectrum animation running at a calm idle level while paused.
+        }
+        window.addEventListener('resize',()=>{if(!mxVisualizerActive)mxDrawAudioVisualizerIdle();});
+
         let audioEl = null, mxAudioRequest=0, mxOfflineAudioUrl='';
         async function openAudioPlayer(url, name, subject, block, type, subType, event) {
             if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;
@@ -3349,6 +3419,8 @@ document.addEventListener('click', event => {
             document.getElementById('audioTitle').innerText = name;
             document.getElementById('audioSubtitle').innerText = [subject, block, type, subType].filter(Boolean).join(' · ');
             audioEl = document.getElementById('novaAudioPlayer');
+            // Set CORS mode before assigning the remote media URL so Web Audio can analyse it.
+            audioEl.crossOrigin = 'anonymous';
             medixCurrentAudioDownload = {url,name};window.mxAudioBlock=block;
             const request=++mxAudioRequest;
             let driveRetries=0;
@@ -3377,6 +3449,7 @@ document.addEventListener('click', event => {
             }
             if(request!==mxAudioRequest||modal.style.display!=="flex")return;
             audioEl.src = target;
+            mxInitAudioVisualizer(audioEl);
             audioEl.playbackRate = mxAudioSpeed || 1;
             mxInitAudioSpeedDial();
             mxRenderAudioSpeed();
@@ -3397,8 +3470,10 @@ document.addEventListener('click', event => {
                 mxSaveAudioPosition();
                 const stamp=document.getElementById('audioNoteTimestamp');if(stamp)stamp.textContent='عند '+formatAudioTime(audioEl.currentTime);
             };
-            audioEl.onended = () => { document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; };
-            audioEl.play().catch(() => { document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; });
+            audioEl.onended = () => { document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; mxStopAudioVisualizer(); };
+            audioEl.onplay = () => { mxStartAudioVisualizer(); };
+            audioEl.onpause = () => { mxStopAudioVisualizer(); };
+            audioEl.play().then(()=>mxStartAudioVisualizer()).catch(() => { document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; mxStopAudioVisualizer(); });
             document.querySelectorAll('.audio-speed-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
             setLastOpened({ url, name, subject, block, type, subType, fileType: 'audio' });
             updateAudioStatusButtons();
@@ -3406,7 +3481,8 @@ document.addEventListener('click', event => {
         function closeAudioPlayer() {
             mxSaveAudioPosition();
             ++mxAudioRequest;
-            if (audioEl) { audioEl.pause(); audioEl.src = ''; }
+            if (audioEl) { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); }
+            mxStopAudioVisualizer();
             if(mxOfflineAudioUrl){URL.revokeObjectURL(mxOfflineAudioUrl);mxOfflineAudioUrl='';}
             document.getElementById('audioPlayerModal').style.display = 'none';
             document.getElementById('audioMiniPlayer')?.classList.remove('active');
@@ -9043,6 +9119,11 @@ async function start(){
         [data-theme="light"] .audio-speed-quick.active{background:linear-gradient(145deg,#f1d27c,#c49a36);color:#211a0b}
         @media(max-width:420px){.audio-speed-layout{grid-template-columns:44px minmax(112px,1fr) 44px;gap:5px}.audio-speed-quick{width:40px;height:40px;font-size:.68rem}.audio-speed-dial{width:82px;height:82px}.audio-speed-hints{width:100%;font-size:.62rem}.audio-speed-hints span:nth-child(2){font-size:.57rem}}
 
+
+        .audio-visualizer-cover{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:142px;background:radial-gradient(ellipse at 50% 48%,rgba(207,166,68,.18),rgba(24,24,21,.96) 72%)!important;border:1px solid rgba(212,175,55,.2)}
+        #audioVisualizerCanvas{display:block;width:100%;height:100%;min-height:142px;position:absolute;inset:0}
+        .audio-visualizer-caption{position:absolute;bottom:10px;left:14px;font:600 .55rem var(--font-ui);letter-spacing:2px;color:rgba(235,207,139,.48);pointer-events:none}
+        .audio-visualizer-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,10,.1),transparent 20%,transparent 80%,rgba(10,10,10,.1));pointer-events:none}
 </style>
 
 </body>
