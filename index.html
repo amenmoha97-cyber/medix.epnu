@@ -12360,6 +12360,15 @@ header .user-control #novaEditorButton{
  #novaAccessGate .medix-access-actions{margin-top:20px!important}
 }
 @media(prefers-reduced-motion:reduce){#novaAccessGate .medix-access-actions button{transition:none!important}}
+
+/* Critical role-control visibility: hidden must override premium button display */
+html body #novaAdminButton[hidden],
+html body #novaEditorButton[hidden],
+html body #novaOwnerConsoleButton[hidden]{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
 </style>
 </body>
 </html>
