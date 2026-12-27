@@ -3620,16 +3620,63 @@ document.addEventListener('click', event => {
             const s = Math.floor(sec % 60);
             return `${m}:${String(s).padStart(2, '0')}`;
         }
-        function mxSeekAudioFromPointer(event){
-            const bar=event.target.closest('#audioProgressBar');
+        let mxAudioSeekDrag=null;
+        function mxSeekAudioFromPointer(event,bar){
             if(!bar||!audioEl||!Number.isFinite(audioEl.duration)||audioEl.duration<=0)return;
             const rect=bar.getBoundingClientRect();
             if(!rect.width)return;
-            // MEDIX is an RTL interface: the recording starts at the right and ends at the left.
+            // MEDIX RTL timeline: right edge is the beginning, left edge is the end.
             const pct=Math.max(0,Math.min(1,(rect.right-event.clientX)/rect.width));
             audioEl.currentTime=pct*audioEl.duration;
+            const fill=document.getElementById('audioProgressFill');
+            if(fill)fill.style.width=(pct*100)+'%';
+            const current=document.getElementById('audioCurrentTime');
+            if(current)current.textContent=formatAudioTime(audioEl.currentTime);
         }
-        document.addEventListener('pointerdown',mxSeekAudioFromPointer);
+        (function mxEnableAudioScrubbing(){
+            const bar=document.getElementById('audioProgressBar');
+            if(!bar||bar.dataset.mxDragReady==='1')return;
+            bar.dataset.mxDragReady='1';
+            bar.setAttribute('role','slider');
+            bar.setAttribute('tabindex','0');
+            bar.setAttribute('aria-label','موضع التسجيل الصوتي');
+            bar.setAttribute('aria-valuemin','0');
+            bar.addEventListener('pointerdown',event=>{
+                if(event.button!==undefined&&event.button!==0)return;
+                if(!audioEl||!Number.isFinite(audioEl.duration)||audioEl.duration<=0)return;
+                event.preventDefault();
+                mxAudioSeekDrag={pointerId:event.pointerId,bar};
+                bar.classList.add('is-seeking');
+                try{bar.setPointerCapture(event.pointerId);}catch(_){}
+                mxSeekAudioFromPointer(event,bar);
+            });
+            bar.addEventListener('pointermove',event=>{
+                if(!mxAudioSeekDrag||mxAudioSeekDrag.pointerId!==event.pointerId)return;
+                event.preventDefault();
+                mxSeekAudioFromPointer(event,bar);
+            });
+            const finish=event=>{
+                if(!mxAudioSeekDrag||mxAudioSeekDrag.pointerId!==event.pointerId)return;
+                mxSeekAudioFromPointer(event,bar);
+                mxAudioSeekDrag=null;bar.classList.remove('is-seeking');
+                try{if(bar.hasPointerCapture(event.pointerId))bar.releasePointerCapture(event.pointerId);}catch(_){}
+            };
+            bar.addEventListener('pointerup',finish);
+            bar.addEventListener('pointercancel',finish);
+            bar.addEventListener('lostpointercapture',()=>{
+                mxAudioSeekDrag=null;bar.classList.remove('is-seeking');
+            });
+            bar.addEventListener('keydown',event=>{
+                if(!audioEl||!Number.isFinite(audioEl.duration)||audioEl.duration<=0)return;
+                let next=null;
+                if(event.key==='ArrowLeft')next=audioEl.currentTime+5;
+                else if(event.key==='ArrowRight')next=audioEl.currentTime-5;
+                else if(event.key==='Home')next=0;
+                else if(event.key==='End')next=audioEl.duration;
+                if(next===null)return;
+                event.preventDefault();audioEl.currentTime=Math.max(0,Math.min(audioEl.duration,next));
+            });
+        })();
         document.addEventListener('keydown',function(e){
             if(!audioEl||!audioEl.src||!Number.isFinite(audioEl.duration))return;
             if(document.getElementById('audioPlayerModal')?.style.display!=='flex' &&
@@ -10005,6 +10052,13 @@ html[data-theme="light"] #coreSection .subject-resource-counts span{
  #novaWeeklyPanel .nw-card,#nwClose,#novaWeeklyPanel .nw-card a{transition:none!important}
  #novaWeeklyPanel .nw-card:hover,#nwClose:hover{transform:none!important}
 }
+</style>
+
+<style id="medix-audio-scrub-drag">
+#audioProgressBar{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+#audioProgressBar.is-seeking{cursor:grabbing}
+#audioProgressBar:focus-visible{outline:2px solid rgba(226,195,112,.85);outline-offset:5px}
+#audioProgressFill{pointer-events:none;will-change:width}
 </style>
 
 </body>
