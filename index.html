@@ -9858,5 +9858,154 @@ html[data-theme="light"] #coreSection .subject-resource-counts span{
 }
 </style>
 
+
+<style id="medix-weekly-modal-premium">
+/* MEDIX student website — weekly schedules modal only */
+#novaWeeklyModal{
+  padding:clamp(12px,3vw,30px)!important;
+  background:rgba(3,5,6,.84)!important;
+  backdrop-filter:blur(12px) saturate(115%);
+  -webkit-backdrop-filter:blur(12px) saturate(115%);
+}
+#novaWeeklyPanel{
+  position:relative;
+  isolation:isolate;
+  width:min(1120px,100%)!important;
+  height:auto!important;
+  max-height:min(88dvh,900px)!important;
+  overflow:auto!important;
+  padding:clamp(18px,2.5vw,30px)!important;
+  border:1px solid rgba(220,187,105,.58)!important;
+  border-radius:24px!important;
+  color:#f5f0e4!important;
+  background:
+    radial-gradient(ellipse at 88% 0%,rgba(204,164,77,.14),transparent 38%),
+    radial-gradient(ellipse at 0% 100%,rgba(204,164,77,.08),transparent 34%),
+    linear-gradient(145deg,#191b1b 0%,#111313 58%,#171510 100%)!important;
+  box-shadow:0 28px 90px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.07),0 0 35px rgba(204,164,77,.08)!important;
+  scrollbar-width:thin;scrollbar-color:#b7954d #171817;
+}
+#novaWeeklyPanel:before{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 12%,rgba(255,255,255,.025) 48%,transparent 78%);
+}
+#novaWeeklyPanel>div:first-child{
+  position:relative;padding:0 0 17px!important;
+  border-bottom:1px solid rgba(220,187,105,.2);
+}
+#novaWeeklyPanel h2{
+  display:flex;align-items:center;gap:12px;
+  color:#f4e6c4!important;font-size:clamp(22px,2.4vw,29px)!important;
+  font-weight:900;letter-spacing:-.4px;
+}
+#novaWeeklyPanel h2:after{
+  content:"";display:inline-block;width:34px;height:34px;order:-1;
+  border:1px solid rgba(220,187,105,.48);border-radius:11px;
+  background:linear-gradient(145deg,rgba(220,187,105,.2),rgba(220,187,105,.04));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+}
+#nwClose{
+  margin-inline-start:auto!important;
+  min-height:42px;padding:9px 18px!important;
+  border:1px solid rgba(220,187,105,.42)!important;border-radius:12px!important;
+  color:#f0d99e!important;background:linear-gradient(145deg,#292316,#191916)!important;
+  font-weight:800;cursor:pointer;transition:.2s ease;
+}
+#nwClose:hover{border-color:#e3c477!important;background:#342a18!important;transform:translateY(-1px)}
+#novaWeeklyPanel>div:nth-child(2){
+  display:grid!important;grid-template-columns:1.15fr 1fr .8fr;
+  gap:10px!important;margin-top:18px!important;
+}
+#novaWeeklyPanel .nw-select{
+  width:100%;min-width:0!important;min-height:48px;
+  padding:11px 14px!important;border:1px solid rgba(220,187,105,.32)!important;
+  border-radius:13px!important;color:#f2e6c9!important;
+  background:linear-gradient(145deg,#202222,#151717)!important;
+  font:inherit;font-size:14px;font-weight:700;
+  outline:none;transition:border-color .2s ease,box-shadow .2s ease;
+}
+#novaWeeklyPanel .nw-select:focus{
+  border-color:#d8b65f!important;box-shadow:0 0 0 3px rgba(216,182,95,.12);
+}
+#novaWeeklyPanel .nw-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:stretch;gap:14px!important;margin-top:20px!important;
+}
+#novaWeeklyPanel .nw-card{
+  display:flex;flex-direction:column;min-width:0;
+  padding:10px!important;border-radius:18px!important;
+  border:1px solid rgba(220,187,105,.32)!important;
+  background:linear-gradient(155deg,rgba(220,187,105,.105),rgba(30,31,29,.96) 48%,#141615)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 9px 22px rgba(0,0,0,.22)!important;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important;
+}
+#novaWeeklyPanel .nw-card:hover{
+  transform:translateY(-4px)!important;border-color:rgba(235,203,125,.78)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 30px rgba(0,0,0,.34),0 0 20px rgba(220,187,105,.09)!important;
+}
+#novaWeeklyPanel .nw-card img{
+  width:100%;height:auto!important;aspect-ratio:3/4;object-fit:contain!important;
+  padding:5px;border-radius:12px!important;
+  background:linear-gradient(145deg,#090b0b,#171918)!important;
+  border:1px solid rgba(255,255,255,.07);
+}
+#novaWeeklyPanel .nw-card strong{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:10px 4px 6px!important;
+  color:#f0d48d!important;font-size:15px;font-weight:850;text-align:center;
+}
+#novaWeeklyPanel .nw-card strong:before{
+  content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;
+  background:#dfbf70;box-shadow:0 0 10px rgba(223,191,112,.5);
+}
+#novaWeeklyPanel .nw-card a{
+  display:flex!important;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-height:40px;margin-top:auto;padding:8px 10px!important;
+  border:1px solid rgba(220,187,105,.42)!important;border-radius:11px!important;
+  color:#1a160c!important;text-decoration:none!important;font-size:13px;font-weight:850;
+  background:linear-gradient(135deg,#e8cc83,#bd963f)!important;
+  box-shadow:0 5px 13px rgba(0,0,0,.2);transition:filter .2s ease,transform .2s ease;
+}
+#novaWeeklyPanel .nw-card a:hover{filter:brightness(1.08);transform:translateY(-1px)}
+#novaWeeklyPanel .nw-card[data-block="B2"]{--nw-accent:#e5bd59}
+#novaWeeklyPanel .nw-card[data-block="B3"]{--nw-accent:#69c7b4}
+#novaWeeklyPanel .nw-card[data-block="B4"]{--nw-accent:#75a8e8}
+#novaWeeklyPanel .nw-card[data-block="B5"]{--nw-accent:#c08cda}
+#novaWeeklyPanel .nw-card[data-block]:hover strong{color:#fff0c4!important}
+#novaWeeklyPanel ::-webkit-scrollbar{width:8px;height:8px}
+#novaWeeklyPanel ::-webkit-scrollbar-track{background:#151716;border-radius:10px}
+#novaWeeklyPanel ::-webkit-scrollbar-thumb{background:linear-gradient(#e2c477,#8c6a2d);border:2px solid #151716;border-radius:10px}
+#nwLightbox{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#nwLightClose{
+  border:1px solid rgba(220,187,105,.5)!important;border-radius:12px!important;
+  color:#f1d796!important;background:#191a18!important;font-weight:800;cursor:pointer
+}
+#nwDownload a{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 15px;
+  border:1px solid rgba(220,187,105,.45);border-radius:12px;
+  color:#17130b;background:linear-gradient(135deg,#e8cc83,#bd963f);
+  text-decoration:none;font-weight:850
+}
+@media(max-width:850px){
+ #novaWeeklyPanel .nw-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:560px){
+ #novaWeeklyModal{padding:8px!important;align-items:center!important}
+ #novaWeeklyPanel{width:100%!important;max-height:91dvh!important;padding:15px!important;border-radius:18px!important}
+ #novaWeeklyPanel>div:nth-child(2){grid-template-columns:1fr!important;gap:8px!important;margin-top:13px!important}
+ #novaWeeklyPanel .nw-select{min-height:44px;font-size:13px}
+ #novaWeeklyPanel .nw-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-top:14px!important}
+ #novaWeeklyPanel .nw-card{padding:7px!important;border-radius:14px!important}
+ #novaWeeklyPanel .nw-card img{border-radius:9px!important}
+ #novaWeeklyPanel .nw-card strong{min-height:40px;font-size:13px;padding:7px 2px 5px!important}
+ #novaWeeklyPanel .nw-card a{min-height:36px;font-size:12px}
+ #nwClose{min-height:38px;padding:7px 12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #novaWeeklyPanel .nw-card,#nwClose,#novaWeeklyPanel .nw-card a{transition:none!important}
+ #novaWeeklyPanel .nw-card:hover,#nwClose:hover{transform:none!important}
+}
+</style>
+
 </body>
 </html>
