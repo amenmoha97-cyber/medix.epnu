@@ -11490,6 +11490,125 @@ html[data-theme="light"] .user-control .medix-super-refresh{
  .user-control .medix-super-refresh{flex-basis:39px;width:39px;height:39px;min-width:39px;border-radius:12px}
  .user-control .medix-super-refresh svg{width:18px;height:18px}
 }
+
+/* Premium Student ID form — polished hierarchy and spacing */
+#studentCardSection .student-card-shell:first-of-type{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ max-width:1040px!important;
+ padding:clamp(24px,4vw,48px)!important;
+ border:1px solid rgba(221,190,112,.28)!important;
+ border-radius:28px!important;
+ background:
+  radial-gradient(ellipse at 100% 0%,rgba(224,190,105,.14),transparent 43%),
+  radial-gradient(ellipse at 0% 100%,rgba(224,190,105,.055),transparent 38%),
+  linear-gradient(145deg,#191c20 0%,#121519 62%,#101215 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 22px 55px rgba(0,0,0,.27),0 0 32px rgba(221,190,112,.035)!important;
+}
+#studentCardSection .student-card-shell:first-of-type::before{
+ content:"";position:absolute;inset:8px;border:1px solid rgba(221,190,112,.075);
+ border-radius:21px;pointer-events:none;z-index:-1;
+}
+#studentCardSection .student-card-shell:first-of-type::after{
+ content:"";position:absolute;top:0;right:8%;width:150px;height:3px;
+ border-radius:0 0 5px 5px;background:linear-gradient(90deg,transparent,#f0d58e,transparent);
+ box-shadow:0 0 18px rgba(221,190,112,.3);pointer-events:none;
+}
+#studentCardSection .student-card-shell:first-of-type>h3{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ gap:12px!important;margin:0 0 25px!important;padding:0 0 18px!important;
+ border:0!important;border-bottom:1px solid rgba(221,190,112,.16)!important;
+ color:#f3ead7!important;font-size:clamp(21px,2.2vw,27px)!important;
+ font-weight:900!important;letter-spacing:-.035em!important;
+}
+#studentCardSection .student-card-shell:first-of-type>h3 i{
+ display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;
+ border:1px solid rgba(229,199,126,.36);border-radius:13px;
+ background:linear-gradient(145deg,rgba(229,199,126,.2),rgba(126,91,34,.09));
+ color:#efd38b;font-size:18px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.2);
+}
+#studentCardSection .student-card-intro{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ gap:18px!important;margin:0 0 30px!important;
+ padding:20px 21px!important;border:1px solid rgba(221,190,112,.14)!important;
+ border-radius:18px!important;
+ background:linear-gradient(110deg,rgba(221,190,112,.065),rgba(255,255,255,.018) 60%,rgba(221,190,112,.035))!important;
+}
+#studentCardSection .student-card-emblem{
+ width:66px!important;height:66px!important;flex:0 0 66px!important;
+ border:1px solid rgba(229,199,126,.42)!important;border-radius:19px!important;
+ background:radial-gradient(circle at 30% 20%,rgba(255,245,211,.22),transparent 48%),linear-gradient(145deg,rgba(229,199,126,.24),rgba(126,91,34,.1))!important;
+ color:#f0d58e!important;font-size:26px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 9px 22px rgba(0,0,0,.2),0 0 18px rgba(221,190,112,.07)!important;
+}
+#studentCardSection .student-card-intro>div{min-width:0;flex:1}
+#studentCardSection .student-card-kicker{
+ display:inline-block!important;margin-bottom:5px!important;
+ color:#e3c477!important;font-size:11px!important;letter-spacing:2.4px!important;
+ font-weight:900!important;
+}
+#studentCardSection .student-card-intro p{
+ margin:3px 0 0!important;color:rgba(239,233,221,.72)!important;
+ font-size:clamp(13px,1.2vw,15px)!important;line-height:1.9!important;
+}
+#studentCardSection .student-card-fields{gap:17px!important}
+#studentCardSection .student-card-field{gap:10px!important;color:#f0eadf!important;font-size:14px!important}
+#studentCardSection .student-card-field span{
+ display:flex!important;align-items:center!important;gap:9px!important;
+ font-size:14px!important;font-weight:850!important;
+}
+#studentCardSection .student-card-field span i{
+ display:inline-grid;place-items:center;width:27px;height:27px;
+ border:1px solid rgba(221,190,112,.24);border-radius:9px;
+ background:rgba(221,190,112,.09);color:#e8cb83!important;font-size:12px!important;
+}
+#studentCardSection .student-card-field input{
+ min-height:56px!important;padding:14px 17px!important;
+ border:1px solid rgba(221,190,112,.2)!important;border-radius:14px!important;
+ background:linear-gradient(145deg,rgba(9,11,13,.72),rgba(24,26,28,.85))!important;
+ color:#f5efe4!important;font-size:15px!important;
+ box-shadow:inset 0 2px 7px rgba(0,0,0,.18)!important;
+}
+#studentCardSection .student-card-field input:hover{border-color:rgba(221,190,112,.42)!important}
+#studentCardSection .student-card-field input:focus{
+ border-color:#e5c77e!important;box-shadow:0 0 0 3px rgba(221,190,112,.1),inset 0 2px 7px rgba(0,0,0,.15)!important;
+}
+#studentCardSection .student-card-generate{
+ min-height:58px!important;margin-top:22px!important;padding:15px 20px!important;
+ border:1px solid rgba(255,239,194,.3)!important;border-radius:16px!important;
+ background:linear-gradient(112deg,#c49a4b 0%,#e7ca80 48%,#d6b467 100%)!important;
+ color:#21190b!important;font-size:16px!important;font-weight:900!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 25px rgba(184,143,63,.2)!important;
+}
+#studentCardSection .student-card-generate:hover{
+ transform:translateY(-2px)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 14px 30px rgba(184,143,63,.27)!important;
+}
+#studentCardSection .student-card-generate>i:first-child{font-size:18px}
+#studentCardSection .student-card-generate .fa-arrow-left{font-size:16px}
+#studentCardSection .student-card-status{margin-top:12px!important;line-height:1.7!important}
+html[data-theme="light"] #studentCardSection .student-card-shell:first-of-type{
+ background:radial-gradient(ellipse at 100% 0%,rgba(194,151,65,.12),transparent 43%),linear-gradient(145deg,#fffefa,#f1eadc)!important;
+ border-color:rgba(159,122,49,.27)!important;box-shadow:inset 0 1px 0 #fff,0 18px 42px rgba(80,60,20,.08)!important;
+}
+html[data-theme="light"] #studentCardSection .student-card-shell:first-of-type>h3{color:#29251f!important}
+html[data-theme="light"] #studentCardSection .student-card-intro{background:linear-gradient(110deg,rgba(194,151,65,.1),#fffefa)!important;border-color:rgba(159,122,49,.2)!important}
+html[data-theme="light"] #studentCardSection .student-card-intro p{color:#6e6658!important}
+html[data-theme="light"] #studentCardSection .student-card-field{color:#332c20!important}
+html[data-theme="light"] #studentCardSection .student-card-field input{background:linear-gradient(145deg,#fff,#f6f0e5)!important;color:#29251f!important;border-color:rgba(159,122,49,.25)!important}
+@media(max-width:600px){
+ #studentCardSection .student-card-shell:first-of-type{padding:20px 16px!important;border-radius:21px!important}
+ #studentCardSection .student-card-shell:first-of-type::before{inset:5px;border-radius:16px}
+ #studentCardSection .student-card-shell:first-of-type>h3{font-size:20px!important;gap:10px!important;margin-bottom:18px!important;padding-bottom:14px!important}
+ #studentCardSection .student-card-shell:first-of-type>h3 i{width:37px;height:37px;flex-basis:37px;font-size:16px}
+ #studentCardSection .student-card-intro{align-items:flex-start!important;gap:12px!important;padding:14px 12px!important;margin-bottom:21px!important;border-radius:15px!important}
+ #studentCardSection .student-card-emblem{width:48px!important;height:48px!important;flex-basis:48px!important;border-radius:14px!important;font-size:20px!important}
+ #studentCardSection .student-card-kicker{font-size:9px!important;letter-spacing:1.5px!important}
+ #studentCardSection .student-card-intro p{font-size:12px!important;line-height:1.8!important}
+ #studentCardSection .student-card-fields{grid-template-columns:minmax(0,1fr)!important;gap:15px!important}
+ #studentCardSection .student-card-field input{min-height:51px!important;font-size:14px!important}
+ #studentCardSection .student-card-generate{min-height:53px!important;margin-top:19px!important;font-size:14px!important;border-radius:14px!important}
+}
 </style>
 </body>
 </html>
