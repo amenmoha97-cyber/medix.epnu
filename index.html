@@ -6328,9 +6328,18 @@ function downloadStudentQR(){
  // Graduation-cap mark, drawn as vector so the downloaded image is self-contained.
  ctx.save();ctx.translate(76,82);ctx.fillStyle='#d9b45c';ctx.beginPath();ctx.moveTo(0,20);ctx.lineTo(44,0);ctx.lineTo(88,20);ctx.lineTo(44,40);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(18,29);ctx.quadraticCurveTo(44,49,70,29);ctx.lineTo(68,48);ctx.quadraticCurveTo(44,65,20,48);ctx.closePath();ctx.fill();ctx.restore();
  ctx.fillStyle='#d9b45c';ctx.font='800 40px Inter,Arial,sans-serif';ctx.textAlign='right';ctx.fillText('MEDIX',758,92);
- ctx.fillStyle='#fff';ctx.fillRect(72,150,696,696);const qx=qrCanvas||qrImage;ctx.drawImage(qx,92,170,656,656);
- ctx.direction='rtl';ctx.textAlign='center';ctx.fillStyle='#f5ebdf';ctx.font='800 31px Cairo,Arial,sans-serif';ctx.fillText(`${name} · ${code}`,420,930,730);
- ctx.direction='ltr';ctx.fillStyle='#d9b45c';ctx.font='500 25px Inter,Arial,sans-serif';ctx.letterSpacing='4px';ctx.fillText('FOM · EPNU',420,1005);
+ // Premium QR frame with generous quiet zone for reliable scanning.
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.38)';ctx.shadowBlur=28;ctx.shadowOffsetY=12;ctx.fillStyle='#fdfdfb';roundRect(ctx,64,145,712,712,34);ctx.fill();ctx.restore();
+ ctx.strokeStyle='rgba(232,203,131,.8)';ctx.lineWidth=2;roundRect(ctx,64,145,712,712,34);ctx.stroke();
+ const qx=qrCanvas||qrImage;ctx.drawImage(qx,92,173,656,656);
+ // Fine ornamental separators and student identity plaque.
+ ctx.strokeStyle='rgba(217,180,92,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(112,900);ctx.lineTo(728,900);ctx.stroke();
+ ctx.fillStyle='rgba(217,180,92,.12)';roundRect(ctx,76,925,688,112,22);ctx.fill();
+ ctx.strokeStyle='rgba(217,180,92,.35)';ctx.lineWidth=2;roundRect(ctx,76,925,688,112,22);ctx.stroke();
+ ctx.direction='rtl';ctx.textAlign='center';ctx.fillStyle='#fff7e7';ctx.font='800 31px Cairo,Arial,sans-serif';ctx.fillText(name,420,970,640);
+ ctx.fillStyle='#d9b45c';ctx.font='700 23px Inter,Arial,sans-serif';ctx.direction='ltr';ctx.fillText(code,420,1010,640);
+ ctx.strokeStyle='rgba(217,180,92,.35)';ctx.beginPath();ctx.moveTo(230,1080);ctx.lineTo(610,1080);ctx.stroke();
+ ctx.fillStyle='#d9b45c';ctx.font='600 24px Inter,Arial,sans-serif';ctx.letterSpacing='5px';ctx.fillText('FOM · EPNU',420,1125);
  out.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MEDIX-student-card.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');
 }
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
@@ -11608,6 +11617,107 @@ html[data-theme="light"] #studentCardSection .student-card-field input{backgroun
  #studentCardSection .student-card-fields{grid-template-columns:minmax(0,1fr)!important;gap:15px!important}
  #studentCardSection .student-card-field input{min-height:51px!important;font-size:14px!important}
  #studentCardSection .student-card-generate{min-height:53px!important;margin-top:19px!important;font-size:14px!important;border-radius:14px!important}
+}
+
+/* Premium MEDIX student QR card — preview and exported card */
+#studentCardSection .student-card-result{
+ margin-top:25px!important;padding:clamp(17px,3vw,30px)!important;
+ border:1px solid rgba(221,190,112,.22)!important;border-radius:25px!important;
+ background:radial-gradient(ellipse at 50% 0%,rgba(221,190,112,.09),transparent 58%),linear-gradient(145deg,rgba(255,255,255,.035),rgba(0,0,0,.12))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+#studentCardSection .student-card-preview{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ width:min(100%,390px)!important;padding:25px 24px 23px!important;
+ border:1px solid rgba(229,199,126,.48)!important;border-radius:25px!important;
+ background:
+  radial-gradient(circle at 100% 0%,rgba(235,202,126,.17),transparent 38%),
+  radial-gradient(circle at 0% 100%,rgba(193,145,59,.09),transparent 36%),
+  linear-gradient(145deg,#20201d 0%,#141719 52%,#0d1114 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 5px rgba(221,190,112,.025),0 22px 48px rgba(0,0,0,.32),0 0 30px rgba(221,190,112,.07)!important;
+}
+#studentCardSection .student-card-preview::before{
+ content:"";position:absolute;inset:8px;border:1px solid rgba(229,199,126,.14);
+ border-radius:18px;pointer-events:none;z-index:-1;
+}
+#studentCardSection .student-card-preview::after{
+ content:"";position:absolute;top:0;left:12%;width:76%;height:3px;
+ border-radius:0 0 5px 5px;background:linear-gradient(90deg,transparent,#f1d58e 50%,transparent);
+ box-shadow:0 0 18px rgba(221,190,112,.34);pointer-events:none;
+}
+#studentCardSection .student-card-preview-head{
+ position:relative;z-index:1;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;margin:0 0 20px!important;padding:0 3px 15px!important;
+ border-bottom:1px solid rgba(221,190,112,.2)!important;
+ color:#e7c77e!important;font-size:20px!important;letter-spacing:5px!important;
+ text-shadow:0 2px 12px rgba(221,190,112,.18);
+}
+#studentCardSection .student-card-preview-head i{
+ display:grid;place-items:center;width:40px;height:40px;
+ border:1px solid rgba(229,199,126,.3);border-radius:12px;
+ background:linear-gradient(145deg,rgba(229,199,126,.2),rgba(126,91,34,.08));
+ color:#f0d58e!important;font-size:19px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 5px 13px rgba(0,0,0,.18);
+}
+#studentCardSection .student-card-qr{
+ position:relative!important;z-index:1;
+ width:min(100%,292px)!important;height:auto!important;aspect-ratio:1!important;
+ padding:13px!important;margin:0 auto!important;
+ border:1px solid rgba(229,199,126,.45)!important;border-radius:19px!important;
+ background:#fff!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.25),0 0 0 5px rgba(221,190,112,.055)!important;
+}
+#studentCardSection .student-card-qr img,
+#studentCardSection .student-card-qr canvas{
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;
+}
+#studentCardSection .student-card-name{
+ position:relative;z-index:1;margin:20px 0 10px!important;padding:13px 12px!important;
+ border:1px solid rgba(221,190,112,.22)!important;border-radius:13px!important;
+ background:linear-gradient(110deg,rgba(221,190,112,.1),rgba(255,255,255,.025))!important;
+ color:#fff5e2!important;font-size:15px!important;font-weight:850!important;
+ line-height:1.6!important;letter-spacing:.01em;
+}
+#studentCardSection .student-card-preview small{
+ position:relative;z-index:1;display:block!important;margin-top:14px!important;padding-top:13px!important;
+ border-top:1px solid rgba(221,190,112,.2)!important;
+ color:#e2c477!important;font-size:11px!important;font-weight:750!important;
+ letter-spacing:4px!important;
+}
+#studentCardSection .student-card-actions{gap:11px!important;margin-top:20px!important}
+#studentCardSection .student-card-secondary{
+ min-height:46px!important;padding:11px 18px!important;border:1px solid rgba(221,190,112,.35)!important;
+ border-radius:13px!important;background:linear-gradient(145deg,rgba(35,36,36,.98),rgba(18,20,22,.98))!important;
+ color:#e7c77e!important;font-weight:850!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 15px rgba(0,0,0,.16)!important;
+}
+#studentCardSection .student-card-secondary:hover{
+ transform:translateY(-2px);border-color:#e8cb83!important;
+ box-shadow:0 10px 22px rgba(0,0,0,.22),0 0 15px rgba(221,190,112,.08)!important;
+}
+#studentCardSection .student-card-hint{margin-top:17px!important;line-height:1.8!important}
+html[data-theme="light"] #studentCardSection .student-card-result{
+ background:radial-gradient(ellipse at 50% 0%,rgba(194,151,65,.09),transparent 58%),#f4efe4!important;
+ border-color:rgba(159,122,49,.22)!important;
+}
+html[data-theme="light"] #studentCardSection .student-card-preview{
+ background:radial-gradient(circle at 100% 0%,rgba(235,202,126,.2),transparent 38%),linear-gradient(145deg,#fffdf7,#eee5d3)!important;
+ border-color:rgba(159,122,49,.55)!important;
+}
+html[data-theme="light"] #studentCardSection .student-card-preview-head,
+html[data-theme="light"] #studentCardSection .student-card-preview small{color:#8e6827!important}
+html[data-theme="light"] #studentCardSection .student-card-name{color:#29251f!important;background:rgba(194,151,65,.09)!important;border-color:rgba(159,122,49,.22)!important}
+html[data-theme="light"] #studentCardSection .student-card-secondary{background:linear-gradient(145deg,#fffefa,#f1eadb)!important;color:#806027!important}
+@media(max-width:600px){
+ #studentCardSection .student-card-result{padding:13px!important;border-radius:19px!important}
+ #studentCardSection .student-card-preview{width:min(100%,350px)!important;padding:19px 16px 18px!important;border-radius:21px!important}
+ #studentCardSection .student-card-preview-head{margin-bottom:16px!important;padding-bottom:12px!important;font-size:18px!important}
+ #studentCardSection .student-card-preview-head i{width:36px;height:36px;font-size:17px!important}
+ #studentCardSection .student-card-qr{width:min(100%,270px)!important;padding:10px!important;border-radius:15px!important}
+ #studentCardSection .student-card-name{font-size:13px!important;margin-top:16px!important;padding:11px 8px!important}
+ #studentCardSection .student-card-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+ #studentCardSection .student-card-secondary{padding:10px 8px!important;font-size:12px!important}
 }
 </style>
 </body>
