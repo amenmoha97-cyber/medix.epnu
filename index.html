@@ -4397,7 +4397,7 @@ document.addEventListener('click', event => {
         function renderSubjectModalContent(subject, b, type) {
             let contentHTML = '';
             if (type === 'Data') {
-                contentHTML = `<div style="margin-bottom:1rem;">
+                contentHTML = `<div class="subject-data-sections" style="margin-bottom:1rem;">
                     ${renderSubjectFileSection(subject, b, 'Data', 'Lectures', 'Lectures', 'fa-chalkboard-user', 'lectures')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Prelabs', 'Prelabs', 'fa-flask', 'prelabs')}
                     ${renderSubjectFileSection(subject, b, 'Data', 'Book', 'Book', 'fa-book-bookmark', 'book')}
@@ -8843,6 +8843,71 @@ async function start(){
 html[data-theme="light"] #dynamicSubjectModal .subject-modal-header{background:linear-gradient(135deg,#fffdf7,#f2ece0)}
 html[data-theme="light"] #dynamicSubjectModal .subject-modal-panel{background:#fffdf7}
 html[data-theme="light"] #dynamicSubjectModal .subject-file-state-actions .save-btn.saved{color:#17130b}
+</style>
+<style id="medix-data-category-identity">
+@media(max-width:760px){
+ #dynamicSubjectModal .subject-data-sections{display:grid;grid-template-columns:minmax(0,1fr);gap:17px}
+ #dynamicSubjectModal .subject-data-sections>.file-section-lectures{
+  --study-accent:#e3bf70;--study-button-start:#f0da9b;--study-button-end:#cda34f;--study-button-border:#d9b05d
+ }
+ #dynamicSubjectModal .subject-data-sections>.file-section-prelabs{
+  --study-accent:#8ccaff;--study-button-start:#b9e0ff;--study-button-end:#79aee8;--study-button-border:#80b8ec
+ }
+ #dynamicSubjectModal .subject-data-sections>.file-section-book{
+  --study-accent:#c6a7ff;--study-button-start:#e1ceff;--study-button-end:#ad8ce6;--study-button-border:#b997f0
+ }
+ #dynamicSubjectModal .subject-data-sections>.block-card{
+  margin:0!important;padding:8px;border-radius:17px;
+  border:1px solid color-mix(in srgb,var(--study-accent) 27%,var(--border-gold));
+  border-inline-start:3px solid var(--study-accent);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--study-accent) 7%,var(--card-black)),var(--card-black) 65%);
+  box-shadow:0 6px 18px #0001
+ }
+ #dynamicSubjectModal .subject-data-sections .file-section-title{
+  color:var(--study-accent);margin:0 0 9px;padding:8px 9px;gap:9px;
+  border:1px solid color-mix(in srgb,var(--study-accent) 20%,transparent);
+  border-radius:12px;background:color-mix(in srgb,var(--study-accent) 10%,var(--card-black));
+  font-size:14px
+ }
+ #dynamicSubjectModal .subject-data-sections .file-section-title>i{
+  color:var(--study-accent);width:37px;height:37px;border-radius:10px;
+  background:color-mix(in srgb,var(--study-accent) 16%,transparent)
+ }
+ #dynamicSubjectModal .subject-data-sections .subject-file-count{
+  color:var(--study-accent);font-weight:800;border-radius:8px;
+  border-color:color-mix(in srgb,var(--study-accent) 35%,transparent);
+  background:color-mix(in srgb,var(--study-accent) 10%,transparent)
+ }
+ #dynamicSubjectModal .subject-data-sections .file-item{
+  border-color:color-mix(in srgb,var(--study-accent) 15%,var(--border-gold));
+  background:color-mix(in srgb,var(--study-accent) 3%,var(--beige-card))
+ }
+ #dynamicSubjectModal .subject-data-sections .file-item .file-name>i{
+  color:var(--study-accent);
+  background:color-mix(in srgb,var(--study-accent) 14%,transparent)
+ }
+ #dynamicSubjectModal .subject-data-sections .subject-file-open-actions>a:first-child{
+  color:#13151b;
+  background:linear-gradient(125deg,var(--study-button-start),var(--study-button-end));
+  border:1px solid var(--study-button-border)
+ }
+ #dynamicSubjectModal .subject-data-sections .subject-file-open-actions>a[data-medix-download]{
+  color:var(--study-accent);background:color-mix(in srgb,var(--study-accent) 5%,transparent);
+  border-color:color-mix(in srgb,var(--study-accent) 35%,var(--border-gold))
+ }
+ #dynamicSubjectModal .subject-data-sections .no-files-msg{
+  color:var(--beige-light);border-color:color-mix(in srgb,var(--study-accent) 25%,var(--border-gold))
+ }
+ #dynamicSubjectModal .subject-data-sections .no-files-msg::before{background:var(--study-accent)}
+ html[data-theme="light"] #dynamicSubjectModal .subject-data-sections>.file-section-lectures{--study-accent:#956b19}
+ html[data-theme="light"] #dynamicSubjectModal .subject-data-sections>.file-section-prelabs{--study-accent:#215f98}
+ html[data-theme="light"] #dynamicSubjectModal .subject-data-sections>.file-section-book{--study-accent:#7145af}
+}
+@media(max-width:360px){
+ #dynamicSubjectModal .subject-data-sections{gap:13px}
+ #dynamicSubjectModal .subject-data-sections>.block-card{padding:6px}
+ #dynamicSubjectModal .subject-data-sections .file-section-title{padding:7px 8px}
+}
 </style>
 </body>
 </html>
