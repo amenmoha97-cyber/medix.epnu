@@ -122,7 +122,6 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
         <button data-view="content"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v13"/></svg> المحتوى والبلوكات</button>
         <button data-view="timetable"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2"/></svg> الجداول</button>
         <button data-view="settings"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg> إعدادات المنصة</button>
-        <button data-view="security"><svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM9 12l2 2 4-5"/></svg> الأمان والسجل</button>
       </nav>
       <main class="content">
         <section class="view active" id="view-overview">
@@ -1880,7 +1879,6 @@ tbody tr:hover{background:#d4af370b}
  panel.querySelectorAll('[data-reload]').forEach(b=>b.onclick=()=>reload(b.dataset.reload).catch(e=>say('cms'+(b.dataset.reload==='settings'?'Settings':b.dataset.reload==='banner'?'Banner':b.dataset.reload==='section'?'Section':'Navigation')+'Msg',e.message)));
  panel.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{const t=b.dataset.clear;const ids=t==='banner'?['cmsBannerId','cmsBannerKey','cmsBannerTitle','cmsBannerSubtitle','cmsBannerDesktop','cmsBannerMobile','cmsBannerButton','cmsBannerUrl']:t==='section'?['cmsSectionId','cmsSectionKey','cmsSectionTitle','cmsSectionDescription','cmsSectionBody']:['cmsNavId','cmsNavKey','cmsNavLabel','cmsNavUrl'];ids.forEach(id=>$(id).value='');});
  $('cmsGrantPermission').onclick=async()=>{try{await owner();const user=$('cmsPermissionUser').value.trim(),scope=$('cmsPermissionScope').value,key=$('cmsPermissionKey').value.trim();if(!user||!key)throw new Error('أدخل UUID المستخدم ومفتاح النطاق');await rpc('medix_cms_set_permission',{p_user_id:user,p_scope_type:scope,p_scope_key:key,p_can_view:true,p_can_edit:true,p_can_publish:false,p_can_delete:false,p_can_manage_media:false});say('cmsPermissionMsg','تم منح المشاهدة والتعديل. النشر للمالك فقط.');}catch(e){say('cmsPermissionMsg','خطأ: '+e.message);}};
- const nav=document.querySelector('.side');if(nav){const b=document.createElement('button');b.textContent='إدارة الموقع';b.onclick=async()=>{try{await owner();panel.hidden=false;panel.scrollIntoView({behavior:'smooth'});await Promise.all(['settings','banner','section','navigation'].map(reload));}catch(e){alert(e.message);}};nav.append(b);} 
 })();
 </script>
 
