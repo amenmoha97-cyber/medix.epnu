@@ -10166,22 +10166,46 @@ html[data-theme="light"] .medix-smart-panel{background:radial-gradient(ellipse a
 @media(max-width:900px){.medix-learning-dashboard-layout{grid-template-columns:1fr}.medix-smart-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:700px){.medix-smart-columns{grid-template-columns:1fr}.medix-smart-heading{align-items:flex-start}.medix-smart-live{font-size:9px;padding:6px 8px}.medix-smart-card{padding:11px}.medix-smart-panel{padding:13px;border-radius:17px}}
 @media(prefers-reduced-motion:reduce){.medix-recent-learning,.medix-subject-progress-row{transition:none}}
 
-<style id="medix-dashboard-full-width-fix">
+<style id="medix-dashboard-responsive-layout">
+/* Desktop: keep both dashboard panels side-by-side and let them use the full content width. */
 #homeSection .medix-learning-dashboard-layout{
   display:grid!important;
-  width:100%!important;
-  max-width:none!important;
-  min-width:0!important;
-  grid-template-columns:minmax(0,1.35fr) minmax(320px,.9fr)!important;
+  grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)!important;
   gap:18px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
   box-sizing:border-box!important;
+  direction:ltr!important;
   justify-self:stretch!important;
   align-self:stretch!important;
 }
-#homeSection .medix-learning-dashboard-layout>*{min-width:0;width:100%;box-sizing:border-box}
-#homeSection .medix-home-tasks-column{min-width:0;width:100%}
-@media(max-width:900px){
- #homeSection .medix-learning-dashboard-layout{grid-template-columns:minmax(0,1fr)!important}
+#homeSection .medix-learning-dashboard-layout > *{
+  display:flex;
+  flex-direction:column;
+  min-width:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  direction:rtl;
+}
+#homeSection .medix-home-tasks-column .tasks-card{
+  flex:1 1 auto;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+/* Restore the original stacked flow on phones; no side-by-side squeeze or overflow. */
+@media(max-width:760px){
+  #homeSection .medix-learning-dashboard-layout{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+    direction:rtl!important;
+  }
+  #homeSection .medix-learning-dashboard-layout > *{
+    width:100%!important;
+    max-width:100%!important;
+  }
 }
 </style>
 </style>
