@@ -10566,6 +10566,30 @@ html[data-theme="light"] #dynamicSubjectModal .subject-file-state-actions .save-
 
 /* Keep the New/Updated label at the far right of the file title row on desktop and mobile. */
 #dynamicSubjectModal .subject-file-title{direction:ltr}
+
+/* FIX: stretch the file title row so the New/Updated badge reaches the far edge. */
+#dynamicSubjectModal .file-item .file-name{
+  flex:1 1 0% !important;
+  width:100% !important;
+  min-width:0 !important;
+}
+#dynamicSubjectModal .file-item .subject-file-title{
+  display:flex !important;
+  flex:1 1 0% !important;
+  width:100% !important;
+  min-width:0 !important;
+  direction:ltr !important;
+  justify-content:space-between !important;
+  flex-wrap:nowrap !important;
+}
+#dynamicSubjectModal .file-item .subject-file-title-text{
+  flex:0 1 auto !important;
+  min-width:0 !important;
+}
+#dynamicSubjectModal .file-item .subject-file-title .medix-new-badge{
+  flex:0 0 auto !important;
+  margin-left:auto !important;
+}
 </style>
 </body>
 </html>
