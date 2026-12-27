@@ -11324,6 +11324,104 @@ html[data-theme="light"] #subjectDetailSection .bd-stats-row{background:linear-g
  #subjectDetailSection .bd-action-btn{min-height:46px!important;padding:10px 7px!important;font-size:11px!important;gap:6px!important;border-radius:12px!important}
  #subjectDetailSection .bd-action-btn i{font-size:13px!important}
 }
+
+/* Mobile repair — reminder controls become full-width readable panels */
+@media(max-width:700px){
+ #otherSection .alarm-tools-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:11px!important;
+  width:100%!important;
+  margin:17px 0 0!important;
+  direction:rtl!important;
+  align-items:stretch!important;
+ }
+ #otherSection .alarm-tools-row>.medix-alarm-settings{
+  width:100%!important;min-width:0!important;
+  border-radius:16px!important;
+  overflow:visible!important;
+ }
+ #otherSection .alarm-tools-row>.medix-alarm-settings>summary{
+  min-height:64px!important;
+  display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:flex-start!important;
+  gap:12px!important;padding:12px 15px!important;
+  font-size:15px!important;line-height:1.4!important;
+  text-align:right!important;white-space:normal!important;
+ }
+ #otherSection .alarm-tools-row>.medix-alarm-settings>summary i{
+  width:38px!important;height:38px!important;flex:0 0 38px!important;
+  border-radius:12px!important;font-size:16px!important;
+ }
+ #otherSection .alarm-tools-row>.medix-alarm-settings>summary::after{
+  display:block!important;margin-inline-start:auto!important;font-size:18px!important;
+ }
+ #otherSection .alarm-tools-row>.medix-alarm-settings> :not(summary){
+  display:block!important;width:auto!important;max-width:none!important;
+  margin:0 15px 15px!important;
+ }
+ #otherSection .alarm-tools-row .medix-alarm-controls{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  align-items:stretch!important;gap:13px!important;
+ }
+ #otherSection .alarm-tools-row .medix-alarm-controls label{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;min-width:0!important;gap:7px!important;
+  font-size:14px!important;
+ }
+ #otherSection .alarm-tools-row .medix-alarm-controls select{
+  width:100%!important;min-height:46px!important;
+  padding:10px 12px!important;font-size:14px!important;
+ }
+ #otherSection .alarm-tools-row .medix-alarm-controls input[type="range"]{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+ }
+ #otherSection .alarm-tools-row .medix-alarm-controls button{
+  width:100%!important;min-height:48px!important;
+  border-radius:12px!important;font-size:14px!important;
+ }
+ #otherSection #apptHistory{
+  width:100%!important;max-width:100%!important;
+  padding:0!important;margin:0 0 14px!important;
+ }
+ #otherSection #apptHistory .appt-item{
+  width:100%!important;max-width:100%!important;
+  box-sizing:border-box!important;padding:12px!important;
+  border-radius:11px!important;line-height:1.7!important;
+  overflow-wrap:anywhere!important;word-break:normal!important;
+ }
+ #otherSection #apptHistory li:not(.appt-item){
+  padding:13px 10px!important;text-align:center!important;
+  line-height:1.7!important;font-size:13px!important;
+ }
+ #otherSection .alarm-tools-row .medix-calendar-head{
+  display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;
+  align-items:center!important;gap:7px!important;margin:5px 0 13px!important;
+ }
+ #otherSection .alarm-tools-row .medix-calendar-head strong{
+  min-width:0!important;text-align:center!important;font-size:14px!important;
+ }
+ #otherSection .alarm-tools-row .medix-calendar-head .n2-btn{
+  min-height:38px!important;padding:7px 10px!important;
+  white-space:nowrap!important;font-size:12px!important;
+ }
+ #otherSection .alarm-tools-row .medix-calendar-grid{
+  display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  gap:5px!important;width:100%!important;
+ }
+ #otherSection .alarm-tools-row .medix-calendar-grid span,
+ #otherSection .alarm-tools-row .medix-calendar-grid button{
+  display:grid!important;place-items:center!important;
+  min-width:0!important;min-height:38px!important;
+  padding:5px 1px!important;box-sizing:border-box!important;
+  font-size:12px!important;line-height:1.2!important;
+  border-radius:9px!important;
+ }
+ #otherSection #medixCalendarDay{
+  margin-top:12px!important;line-height:1.7!important;
+  overflow-wrap:anywhere!important;
+ }
+}
 </style>
 </body>
 </html>
