@@ -38,7 +38,55 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 .announcement-preview{margin-top:17px;padding:15px;border:1px solid #d4af3738;border-radius:16px;background:linear-gradient(120deg,#1c1e21,#191814)}.announcement-preview-label{display:block;color:var(--gold2);font-size:11px;font-weight:800;margin-bottom:4px}.announcement-preview strong{display:block;font-size:15px;line-height:1.6}.announcement-preview p{margin:4px 0 0;color:#d0cec8;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 .announcement-dialog-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}.announcement-dialog-status{flex:1;min-width:180px;margin:0;color:var(--gold2);font-size:12px;line-height:1.6}.announcement-dialog-actions{display:flex;gap:9px;flex-wrap:wrap}.announcement-dialog-actions .btn{min-width:120px}
 @media(max-width:520px){.announcement-overlay{padding:10px}.announcement-dialog{border-radius:19px}.announcement-dialog-title h2{font-size:19px}.announcement-dialog-footer{align-items:stretch}.announcement-dialog-status{flex-basis:100%}.announcement-dialog-actions{width:100%}.announcement-dialog-actions .btn{flex:1}}
-</style></head>
+</style><style id="medix-editor-upload-premium">
+#editorViewContent>.maincard:first-child{padding:clamp(16px,2vw,24px)}
+#editorViewContent>.maincard:first-child>.sectionhead:first-child{margin-bottom:18px}
+#editorViewContent .editor-upload-card{
+ padding:clamp(16px,2vw,22px);border:1px solid #4b402b;border-radius:18px;
+ background:linear-gradient(145deg,#171613,#111110);
+ box-shadow:inset 0 1px 0 #e6c97912,0 12px 30px #0003;
+}
+.editor-library-head{
+ display:flex;align-items:center;justify-content:space-between;gap:16px;
+ padding:2px 0 15px;margin-bottom:18px;border-bottom:1px solid #3c3425;
+}
+.editor-library-head strong{display:flex;align-items:center;gap:9px;color:#f0d58e;font-size:16px;font-weight:800}
+.editor-library-head strong i{font-size:17px}
+.editor-library-head span{color:var(--ws-muted);font-size:12px;line-height:1.7}
+.editor-upload-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;align-items:end;
+}
+.editor-upload-field{display:grid;gap:8px;min-width:0;color:#e8dfcd;font-size:13px;font-weight:800;line-height:1.6}
+.editor-upload-field .field{
+ width:100%;min-width:0;height:54px;padding:0 15px;border:1px solid #443a29;border-radius:12px;
+ background:#0c0c0b;color:#f4ecdf;font-size:14px;font-weight:700;
+}
+.editor-upload-field .field:hover{border-color:#78643b}
+.editor-upload-field .field:focus{border-color:#d4af37;box-shadow:0 0 0 3px #d4af3718}
+.editor-file-picker{grid-column:1/-1;max-width:50%;width:100%;justify-self:start}
+.editor-file-picker .field[type=file]{height:auto;min-height:54px;padding:7px 9px}
+.editor-file-picker .field[type=file]::file-selector-button{
+ min-height:36px;padding:6px 13px;margin-inline-end:10px;border:1px solid #78643b;border-radius:9px;
+ background:linear-gradient(145deg,#2a2418,#1b1914);color:#f0d58e;font:700 12px Cairo,sans-serif;
+}
+.editor-file-empty{display:none;color:var(--ws-muted);font-size:11px}
+.editor-upload-actions{
+ grid-column:1/-1;display:flex;justify-content:flex-start;align-items:center;gap:10px;
+ padding-top:16px;margin-top:2px;border-top:1px solid #3c3425;
+}
+.editor-upload-actions .btn{min-height:54px;padding:0 24px;border-radius:12px;font-size:15px}
+.editor-upload-actions .btn.primary{box-shadow:0 7px 20px #d4af3725}
+.editor-upload-notice{margin-top:12px;font-size:12px;background:#d4af3709;border-color:#d4af3725}
+#editorContentMsg:not(:empty){margin-top:12px}
+@media(max-width:650px){
+ .editor-library-head{align-items:flex-start;flex-direction:column;gap:5px}
+ .editor-upload-grid{grid-template-columns:1fr;gap:13px}
+ .editor-file-picker{grid-column:auto;max-width:none}
+ .editor-upload-actions{grid-column:auto;flex-wrap:wrap}
+ .editor-upload-actions .btn{flex:1 1 auto}
+}
+</style>
+</head>
 <body>
 <div class="shell">
 <header class="top">
@@ -54,9 +102,23 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
   <div class="editor-content">
   <section class="editor-view active" id="editorViewOverview"><div class="stats"><div class="stat"><strong id="editorFilesTotal">—</strong><span>ملفات البلوكات</span></div><div class="stat"><strong id="editorFilesPublished">—</strong><span>ملفات ظاهرة للطلاب</span></div><div class="stat"><strong id="editorFilesAdded">—</strong><span>ملفات أضفتها</span></div><div class="stat"><strong id="editorChanges30">—</strong><span>تغييرات آخر ٣٠ يومًا</span></div></div><div class="maincard"><h3>كل البلوكات متاحة لك</h3><div id="editorBlockCards" class="coming"></div></div><div class="maincard"><h3>آخر التعديلات</h3><div id="editorRecent" class="editor-recent"></div></div></section>
   <section class="editor-view" id="editorViewContent"><div class="maincard"><div class="sectionhead"><div><h3>إدارة ملفات البلوكات</h3><p>أضف ملفًا أو عدّل بياناته وحالة ظهوره للطلاب.</p></div><select class="field" id="editorBlockFilter" aria-label="فلترة الملفات حسب البلوك"></select></div>
-   <div class="sectionhead"><div><h3 id="editorFileFormTitle">إضافة محاضرة أو تسجيل صوتي</h3><p>Supabase Storage فقط — حتى 50 MB لكل ملف.</p></div></div>
-   <form id="editorContentForm"><input id="editorContentId" type="hidden"><div class="editor-upload-grid"><label class="editor-upload-field">قسم المحتوى<select class="field" id="editorContentArea" aria-label="قسم المحتوى"><option value="core">المواد الأساسية</option></select></label><label class="editor-upload-field">عنوان الملف<input class="field" id="editorContentTitle" maxlength="200" placeholder="عنوان المحاضرة / الملف" required></label><label class="editor-upload-field">المادة<select class="field" id="editorContentSubject" aria-label="المادة" required></select></label><label class="editor-upload-field">البلوك<select class="field" id="editorContentBlock" aria-label="البلوك" required></select></label><label class="editor-upload-field">نوع الملف<select class="field" id="editorContentCategory" aria-label="نوع الملف"><option>Lectures</option><option>Prelabs</option><option>Book</option><option value="Summary">Lecture sum.</option><option value="Prelab Summary">Prelab sum.</option><option>Lecture Records</option><option>Prelab Records</option><option value="Records">Records (قديم)</option><option value="From Doctor">Doctors&#39; Quistions</option><option>Past Exams</option><option>Question Bank</option></select></label><label class="editor-upload-field" id="editorStorageField">مكان التخزين<select class="field" id="editorContentStorage" aria-label="مكان حفظ الملف"><option value="supabase">Supabase — حتى 50 MB</option></select></label><label class="editor-upload-field" id="editorFileField">ملف PDF أو صوت<input class="field" id="editorContentFile" type="file" accept="application/pdf,audio/mpeg,audio/mp4,.pdf,.mp3,.m4a"></label><label class="editor-upload-field" id="editorUrlField" hidden>رابط التسجيل<input class="field" id="editorContentUrl" type="url" inputmode="url" placeholder="رابط مباشر يبدأ بـ https://"></label><div class="editor-upload-actions"><button class="btn primary" id="editorContentSave" type="submit"><i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ الملف</button><button class="btn hidden" id="editorContentCancel" type="button" onclick="resetEditorContentForm()">إلغاء التعديل</button></div></div></form>
-   <div class="msg" id="editorContentMsg" role="status" aria-live="polite"></div><div class="notice" id="editorContentNotice">PDF أو MP3 أو M4A. التخزين عبر Supabase فقط — حتى 50 MB للملف.</div></div>
+   <div class="sectionhead"><div><h3 id="editorFileFormTitle">إضافة محاضرة أو تسجيل صوتي</h3><p>إدارة منظمة لملفات MEDIX — رفع مباشر وآمن عبر Supabase، بحد أقصى 50 MB لكل ملف.</p></div></div>
+   <div class="editor-upload-card">
+    <div class="editor-library-head"><strong><i class="fa-solid fa-folder-open"></i> مكتبة MEDIX</strong><span>نظّم الملف حسب القسم والمادة والبلوك قبل رفعه</span></div>
+    <form id="editorContentForm"><input id="editorContentId" type="hidden"><div class="editor-upload-grid">
+     <label class="editor-upload-field">قسم المحتوى<select class="field" id="editorContentArea" aria-label="قسم المحتوى"><option value="core">المواد الأساسية</option></select></label>
+     <label class="editor-upload-field">عنوان المحاضرة / الملف<input class="field" id="editorContentTitle" maxlength="200" placeholder="اكتب عنوانًا واضحًا للملف" required></label>
+     <label class="editor-upload-field">المادة<select class="field" id="editorContentSubject" aria-label="المادة" required></select></label>
+     <label class="editor-upload-field">البلوك<select class="field" id="editorContentBlock" aria-label="البلوك" required></select></label>
+     <label class="editor-upload-field">نوع المحتوى<select class="field" id="editorContentCategory" aria-label="نوع المحتوى"><option>Lectures</option><option>Prelabs</option><option>Book</option><option value="Summary">Lecture sum.</option><option value="Prelab Summary">Prelab sum.</option><option>Lecture Records</option><option>Prelab Records</option><option value="Records">Records (قديم)</option><option value="From Doctor">Doctors&#39; Questions</option><option>Past Exams</option><option>Question Bank</option></select></label>
+     <label class="editor-upload-field" id="editorStorageField">مكان التخزين<select class="field" id="editorContentStorage" aria-label="مكان حفظ الملف"><option value="supabase">Supabase — حتى 50 MB</option></select></label>
+     <label class="editor-upload-field editor-file-picker" id="editorFileField">اختيار الملف<input class="field" id="editorContentFile" type="file" accept="application/pdf,audio/mpeg,audio/mp4,.pdf,.mp3,.m4a"><span class="editor-file-empty">لم يتم اختيار ملف</span></label>
+     <label class="editor-upload-field editor-file-picker" id="editorUrlField" hidden>رابط التسجيل<input class="field" id="editorContentUrl" type="url" inputmode="url" placeholder="رابط مباشر يبدأ بـ https://"></label>
+     <div class="editor-upload-actions"><button class="btn primary" id="editorContentSave" type="submit"><i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ الملف</button><button class="btn hidden" id="editorContentCancel" type="button" onclick="resetEditorContentForm()">إلغاء التعديل</button></div>
+    </div></form>
+    <div class="msg" id="editorContentMsg" role="status" aria-live="polite"></div>
+    <div class="notice editor-upload-notice" id="editorContentNotice">PDF أو MP3 أو M4A. التخزين عبر Supabase فقط — حتى 50 MB للملف.</div>
+   </div></div>
    <div class="maincard"><div class="tablewrap"><table><thead><tr><th>العنوان</th><th>المادة</th><th>البلوك</th><th>النوع</th><th>التخزين</th><th>الظهور</th><th>الإجراءات</th></tr></thead><tbody id="editorFilesBody"><tr><td colspan="7">اختر بلوكًا لعرض ملفاته.</td></tr></tbody></table></div></div>
   </section>
   <section class="editor-view" id="editorViewAnalytics"><div class="maincard"><h3>إحصائيات المحرر</h3><div class="stats"><div class="stat"><strong id="editorAnalyticsAdded">—</strong><span>إجمالي ملفاتك</span></div><div class="stat"><strong id="editorAnalyticsChanges">—</strong><span>تعديلات آخر ٣٠ يومًا</span></div></div><div id="editorAnalyticsRecent" class="editor-recent"></div></div></section>
