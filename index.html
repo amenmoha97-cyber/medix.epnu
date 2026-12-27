@@ -11969,6 +11969,50 @@ html[data-medix-color="custom"]{--gold-secondary:var(--gold-primary)}
  #novaOwnerConsoleButton .medix-owner-label small{font-size:6px;letter-spacing:.8px}
  #novaOwnerConsoleButton .medix-owner-chevron{display:none}
 }
+
+/* Fix owner console title/subtitle collision and prevent flex compression */
+#novaOwnerConsoleButton.medix-owner-console-button{
+ flex:0 0 auto!important;flex-shrink:0!important;
+ min-width:max-content!important;width:auto!important;
+ align-items:center!important;justify-content:flex-start!important;
+ gap:10px!important;padding:7px 12px!important;
+}
+#novaOwnerConsoleButton .medix-owner-label{
+ flex:0 0 auto!important;min-width:max-content!important;
+ display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:center!important;
+ gap:4px!important;line-height:normal!important;
+ text-align:right!important;white-space:nowrap!important;
+}
+#novaOwnerConsoleButton .medix-owner-label strong{
+ display:block!important;position:static!important;
+ margin:0!important;padding:0!important;
+ font-size:13px!important;line-height:1.35!important;
+ letter-spacing:0!important;white-space:nowrap!important;
+}
+#novaOwnerConsoleButton .medix-owner-label small{
+ display:block!important;position:static!important;
+ margin:0!important;padding:0!important;
+ font-size:7px!important;line-height:1.4!important;
+ letter-spacing:1px!important;white-space:nowrap!important;
+}
+#novaOwnerConsoleButton .medix-owner-crown,
+#novaOwnerConsoleButton .medix-owner-chevron{flex-shrink:0!important}
+@media(max-width:600px){
+ #novaOwnerConsoleButton.medix-owner-console-button{
+  min-width:0!important;max-width:190px!important;
+  gap:7px!important;padding:5px 8px!important;
+ }
+ #novaOwnerConsoleButton .medix-owner-label{
+  min-width:0!important;gap:3px!important;
+ }
+ #novaOwnerConsoleButton .medix-owner-label strong{
+  font-size:11px!important;line-height:1.35!important;
+ }
+ #novaOwnerConsoleButton .medix-owner-label small{
+  font-size:6px!important;line-height:1.35!important;letter-spacing:.55px!important;
+ }
+}
 </style>
 </body>
 </html>
