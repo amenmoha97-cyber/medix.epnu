@@ -4578,6 +4578,7 @@ document.addEventListener('click', event => {
             document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
             document.getElementById('subjectDetailSection').classList.add('active');
             document.getElementById('subjectDetailTitle').innerText = subjectName;
+            if(!window.medixRestoringLastView)medixSaveLastView({section:'core',subject:subjectName});
             const container = document.getElementById('subjectBlocksContainer');
             container.innerHTML = '';
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -4757,6 +4758,7 @@ document.addEventListener('click', event => {
             if(!mxBlockCanOpen(b))return false;
             document.querySelectorAll('.modal').forEach(m => { if (m.id !== 'audioPlayerModal' && m.id !== 'pdfViewerModal') m.style.display = 'none'; });
             currentSubjectModal = { subject, b, type, subType: '' };
+            if(!window.medixRestoringLastView)medixSaveLastView({section:'core',subject,modal:{block:b,type}});
             const modal = document.createElement('div');
             modal.className = 'modal';
             modal.style.display = 'flex';
@@ -4816,6 +4818,46 @@ document.addEventListener('click', event => {
             medixScrollToSection('coreSection');
         }
 
+
+/* Restore the student's last workspace after Super Refresh or a normal reload. */
+window.medixRestoringLastView=false;
+function medixLastViewKey(){return 'medix_last_view:'+getUserKey();}
+function medixSaveLastView(patch={}){
+ try{
+  const key=medixLastViewKey(),old=JSON.parse(localStorage.getItem(key)||'{}');
+  const active=document.querySelector('.section-content.active');
+  const section=patch.section||({home:'homeSection',core:'coreSection',extra:'extraSection',portfolio:'portfolioSection',saved:'savedSection',studentCard:'studentCardSection',other:'otherSection'}[active?.id]||'home');
+  const state={...old,section,subject:patch.subject===undefined?old.subject:patch.subject,modal:patch.modal===undefined?null:patch.modal,scrollY:window.scrollY||document.documentElement.scrollTop||0,updatedAt:Date.now()};
+  if(section!=='core'){state.subject=null;state.modal=null;}
+  localStorage.setItem(key,JSON.stringify(state));
+ }catch(e){console.debug('MEDIX last view save skipped',e);}
+}
+function medixRestoreLastView(){
+ let state=null;
+ try{state=JSON.parse(localStorage.getItem(medixLastViewKey())||'null')}catch(_){}
+ const allowed=['home','core','extra','portfolio','saved','studentCard','other'];
+ const section=allowed.includes(state?.section)?state.section:'home';
+ window.medixRestoringLastView=true;
+ try{
+  const tab=document.querySelector('.tab-btn[onclick*="'+section+'"]');
+  showSection(section,tab||null);
+  if(section==='core'&&state?.subject&&Array.isArray(coreSubjects)&&coreSubjects.some(x=>x.name===state.subject)){
+   setTimeout(()=>{
+    try{
+     openSubject(state.subject,{preserveScroll:true});
+     if(state.modal?.block&&state.modal?.type){
+      setTimeout(()=>{try{handleIconClick(state.subject,state.modal.block,state.modal.type);}catch(e){console.debug('MEDIX modal restore skipped',e);}},900);
+     }
+     setTimeout(()=>window.scrollTo({top:Math.max(0,Number(state.scrollY)||0),behavior:'instant'}),250);
+    }catch(e){console.debug('MEDIX subject restore skipped',e);}
+    finally{window.medixRestoringLastView=false;}
+   },350);
+  }else{
+   setTimeout(()=>{window.scrollTo({top:Math.max(0,Number(state?.scrollY)||0),behavior:'instant'});window.medixRestoringLastView=false;},180);
+  }
+ }catch(e){window.medixRestoringLastView=false;console.warn('MEDIX last view restore failed',e);showSection('home',document.querySelector('.tab-btn[onclick*="home"]'));}
+}
+
         function showSection(section, btnElement) {
             const loader = document.getElementById('globalLoader');
             if (loader) loader.style.display = 'block';
@@ -4838,6 +4880,7 @@ document.addEventListener('click', event => {
                 if (section === 'other') renderTimer();
                 if (section === 'other' && typeof rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63 === 'function') { rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63(); renderMedixCalendar(); renderMedixRecent(); }
                 if (section === 'studentCard') loadStudentCard();
+                if(!window.medixRestoringLastView)medixSaveLastView({section,subject:null});
                 document.querySelector('.user-badge')?.setAttribute('aria-current', section === 'studentCard' ? 'page' : 'false');
                 document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
                 if (btnElement) btnElement.classList.add('active');
@@ -5288,7 +5331,7 @@ function renderHomeOverview() {
                 overlay.style.display = "none";
                 overlay.classList.remove("hiding");
             }, 520);
-            showSection("home", document.querySelector('.tab-btn[onclick*="home"]'));
+            medixRestoreLastView();
             startAppointmentsCountdown();
         }
         async function logout() {
@@ -8003,6 +8046,7 @@ async function medixSuperRefresh(){
    await Promise.all(registrations.map(registration=>registration.update().catch(()=>{})));
   }
  }catch(error){console.warn('MEDIX super refresh cleanup:',error);}
+ try{medixSaveLastView();}catch(_){}
  const freshUrl=new URL(window.location.href);
  freshUrl.searchParams.set('_medix_refresh',Date.now().toString());
  window.location.replace(freshUrl.href);
