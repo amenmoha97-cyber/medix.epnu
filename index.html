@@ -10590,6 +10590,82 @@ html[data-theme="light"] #dynamicSubjectModal .subject-file-state-actions .save-
   flex:0 0 auto !important;
   margin-left:auto !important;
 }
+
+/* Desktop file card layout: actions on the right in two compact rows. */
+@media (min-width:761px){
+ #dynamicSubjectModal .file-item{
+  display:flex !important;
+  flex-direction:row-reverse !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:18px !important;
+  flex-wrap:nowrap !important;
+  direction:rtl !important;
+ }
+ #dynamicSubjectModal .file-item .file-actions{
+  order:0 !important;
+  flex:0 0 clamp(300px,38%,430px) !important;
+  width:clamp(300px,38%,430px) !important;
+  min-width:0 !important;
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:7px !important;
+  align-items:stretch !important;
+  justify-content:stretch !important;
+ }
+ #dynamicSubjectModal .file-item .subject-file-open-actions{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  gap:7px !important;
+  min-width:0 !important;
+ }
+ #dynamicSubjectModal .file-item .subject-file-open-actions>a{
+  min-width:0 !important;
+  min-height:34px !important;
+  justify-content:center !important;
+  padding:5px 9px !important;
+  font-size:.78rem !important;
+  white-space:nowrap !important;
+ }
+ #dynamicSubjectModal .file-item .subject-file-state-actions{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px !important;
+  gap:7px !important;
+  min-width:0 !important;
+ }
+ #dynamicSubjectModal .file-item .subject-file-state-actions button{
+  min-width:0 !important;
+  min-height:32px !important;
+  justify-content:center !important;
+  padding:4px 7px !important;
+  font-size:.75rem !important;
+  gap:5px !important;
+  white-space:nowrap !important;
+ }
+ #dynamicSubjectModal .file-item .subject-file-state-actions .save-btn{
+  width:36px !important;
+  height:32px !important;
+ }
+ #dynamicSubjectModal .file-item .file-name{
+  order:1 !important;
+  flex:1 1 0% !important;
+  width:auto !important;
+  min-width:0 !important;
+  gap:10px !important;
+ }
+ #dynamicSubjectModal .file-item .subject-file-title{
+  flex:1 1 0% !important;
+  width:100% !important;
+  min-width:0 !important;
+  direction:ltr !important;
+  justify-content:space-between !important;
+  flex-wrap:nowrap !important;
+ }
+ #dynamicSubjectModal .file-item .subject-file-title .medix-new-badge{
+  flex:0 0 auto !important;
+  margin-left:auto !important;
+ }
+}
 </style>
 </body>
 </html>
