@@ -2211,7 +2211,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                 <button class="student-card-generate" type="button" onclick="generateStudentQR()"><i class="fa-solid fa-qrcode"></i><span>إنشاء بطاقتي</span><i class="fa-solid fa-arrow-left"></i></button>
                 <div id="studentQrStatus" class="student-card-status" role="status" aria-live="polite"></div>
                 <div id="studentQrResult" class="student-card-result" hidden>
-                    <div class="student-card-preview"><div class="student-card-preview-head"><span>MEDIX</span><i class="fa-solid fa-graduation-cap"></i></div><div id="studentQrCode" class="student-card-qr"></div><div id="studentQrLabel" class="student-card-name"></div><small>FOM · EPNU</small></div>
+                    <div class="student-card-preview"><div class="student-card-preview-head"><span>MEDIX</span><i class="fa-solid fa-graduation-cap"></i></div><div id="studentQrCode" class="student-card-qr"></div><div id="studentQrLabel" class="student-card-name"><span class="student-card-display-name"></span><span class="student-card-display-id"></span></div><small>FOM · EPNU</small></div>
                     <div class="student-card-actions"><button class="student-card-secondary" type="button" onclick="downloadStudentQR()"><i class="fa-solid fa-download"></i> تنزيل البطاقة</button><button class="student-card-secondary" type="button" onclick="window.print()"><i class="fa-solid fa-print"></i> طباعة</button></div>
                     <p class="student-card-hint"><i class="fa-solid fa-circle-info"></i> جرّب مسح الرمز بكاميرا موبايل للتأكد من ظهور بياناتك.</p>
                 </div>
@@ -6316,7 +6316,7 @@ function renderStudentQR(name,code,status){
  try{
   const payload=`${name} | ${code}`;
   const canvas=document.createElement('canvas');target.appendChild(canvas);
-  window.MedixQR.toCanvas(canvas,payload,{errorCorrectionLevel:'L',width:280,margin:4,color:{dark:'#111111',light:'#ffffff'}},error=>{if(error){console.error('Student QR generation failed:',error);target.replaceChildren();status.textContent='فشل إنشاء QR: '+(error.message||'تعذر رسم الرمز.');return;}document.getElementById('studentQrLabel').textContent=`${name} · ${code}`;document.getElementById('studentQrResult').hidden=false;try{localStorage.setItem(studentCardStorageKey(),JSON.stringify({name,code}));}catch(storageError){console.warn('تعذر حفظ بيانات بطاقة الطالب:',storageError);}status.textContent='اتعمل QR Code بنجاح. جرّب تمسحه بكاميرا موبايل.';});
+  window.MedixQR.toCanvas(canvas,payload,{errorCorrectionLevel:'L',width:280,margin:4,color:{dark:'#111111',light:'#ffffff'}},error=>{if(error){console.error('Student QR generation failed:',error);target.replaceChildren();status.textContent='فشل إنشاء QR: '+(error.message||'تعذر رسم الرمز.');return;}document.querySelector('#studentQrLabel .student-card-display-name').textContent=name;document.querySelector('#studentQrLabel .student-card-display-id').textContent=code;document.getElementById('studentQrResult').hidden=false;try{localStorage.setItem(studentCardStorageKey(),JSON.stringify({name,code}));}catch(storageError){console.warn('تعذر حفظ بيانات بطاقة الطالب:',storageError);}status.textContent='اتعمل QR Code بنجاح. جرّب تمسحه بكاميرا موبايل.';});
  }catch(error){console.error('Student QR generation failed:',error);status.textContent='فشل إنشاء QR: '+(error?.message||'تعذر رسم الرمز في المتصفح.');}
 }
 function downloadStudentQR(){
@@ -11718,6 +11718,27 @@ html[data-theme="light"] #studentCardSection .student-card-secondary{background:
  #studentCardSection .student-card-name{font-size:13px!important;margin-top:16px!important;padding:11px 8px!important}
  #studentCardSection .student-card-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
  #studentCardSection .student-card-secondary{padding:10px 8px!important;font-size:12px!important}
+}
+
+/* Student ID hierarchy: name first, university ID directly beneath */
+#studentCardSection .student-card-name{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:5px!important;
+}
+#studentCardSection .student-card-display-name{
+ display:block!important;order:1!important;color:#fff7e7!important;
+ font-size:16px!important;font-weight:900!important;line-height:1.55!important;
+}
+#studentCardSection .student-card-display-id{
+ display:block!important;order:2!important;color:#e2c477!important;
+ font-family:var(--font-ui)!important;font-size:13px!important;
+ font-weight:750!important;letter-spacing:1.2px!important;line-height:1.5!important;
+}
+html[data-theme="light"] #studentCardSection .student-card-display-name{color:#29251f!important}
+html[data-theme="light"] #studentCardSection .student-card-display-id{color:#8e6827!important}
+@media(max-width:600px){
+ #studentCardSection .student-card-display-name{font-size:14px!important}
+ #studentCardSection .student-card-display-id{font-size:12px!important}
 }
 </style>
 </body>
