@@ -1260,15 +1260,54 @@ async function wsgLoad(){
   await verifyOwner();
   const {data,error}=await supabaseClient.from('nova_weekly_schedules').select('*').order('block_code').order('week_number').order('sort_order');
   if(error)throw error;wsgRows=data||[];
-  if(!wsgRows.length){box.textContent='لا توجد صور جداول حتى الآن.';return;}
-  box.innerHTML='';
-  for(const row of wsgRows){
-   const {data:signed,error:se}=await supabaseClient.storage.from(WSG_BUCKET).createSignedUrl(row.image_path,900);
-   const card=document.createElement('article');card.className='maincard';
-   card.innerHTML=`${!se&&signed?.signedUrl?`<img src="${signed.signedUrl}" alt="جدول ${wsgEsc(row.block_code)} — ${wsgEsc(wsgRowTitle(row))}" style="width:100%;height:170px;object-fit:contain;background:#101010;border-radius:10px">`:'<div class="notice">تعذر تحميل معاينة الصورة</div>'}
-    <h4>${wsgEsc(row.block_code)} — ${wsgEsc(wsgRowTitle(row))}</h4><p>${wsgScheduleLabel(row.schedule_type)}</p><p>${row.is_published?'منشور':'مخفي'}</p>
-    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" data-wsg-toggle="${row.id}">${row.is_published?'إخفاء':'نشر'}</button><button class="btn danger" data-wsg-delete="${row.id}">حذف</button></div>`;
-   box.append(card);
+  if(!wsgRows.length){box.innerHTML='<div class="wsg-empty"><i class="fa-regular fa-images"></i><strong>لا توجد صور جداول حتى الآن</strong><span>ستظهر الصور المرفوعة هنا، مرتبة حسب البلوك ونوع الجدول.</span></div>';return;}
+  const grouped=new Map();
+  for(const row of wsgRows){const block=String(row.block_code||'عام');if(!grouped.has(block))grouped.set(block,[]);grouped.get(block).push(row);}
+  const typeOrder=['weekly','content_to_date','exam'];
+  const typeTitles={weekly:'الجداول الأسبوعية',content_to_date:'المحتوى حتى الآن',exam:'جداول الامتحانات'};
+  const typeIcons={weekly:'fa-calendar-week',content_to_date:'fa-book-open',exam:'fa-clipboard-check'};
+  box.replaceChildren();
+  for(const [block,items] of grouped){
+   const section=document.createElement('section');section.className='wsg-block-section';
+   const head=document.createElement('header');head.className='wsg-block-heading';
+   const headingCopy=document.createElement('div');headingCopy.className='wsg-block-heading-copy';
+   const kicker=document.createElement('span');kicker.className='wsg-section-kicker';kicker.textContent='ACADEMIC SCHEDULES';
+   const title=document.createElement('h4');title.textContent=block;
+   const subtitle=document.createElement('p');subtitle.textContent='الجداول والمواد المنشورة لهذا البلوك';
+   headingCopy.append(kicker,title,subtitle);
+   const total=document.createElement('span');total.className='wsg-block-total';total.textContent=items.length+' '+(items.length===1?'ملف':'ملفات');
+   head.append(headingCopy,total);section.append(head);
+   for(const type of typeOrder){
+    const subset=items.filter(row=>(row.schedule_type||'weekly')===type);if(!subset.length)continue;
+    const group=document.createElement('div');group.className='wsg-type-group';
+    const groupHead=document.createElement('div');groupHead.className='wsg-type-heading';
+    const icon=document.createElement('span');icon.className='wsg-type-icon';icon.innerHTML='<i class="fa-solid '+typeIcons[type]+'"></i>';
+    const label=document.createElement('h5');label.textContent=typeTitles[type];
+    const count=document.createElement('span');count.className='wsg-type-count';count.textContent=String(subset.length).padStart(2,'0');
+    groupHead.append(icon,label,count);
+    const grid=document.createElement('div');grid.className='wsg-premium-grid';
+    for(const row of subset){
+     const {data:signed,error:se}=await supabaseClient.storage.from(WSG_BUCKET).createSignedUrl(row.image_path,900);
+     const card=document.createElement('article');card.className='wsg-premium-card';
+     const visual=document.createElement('div');visual.className='wsg-premium-visual';
+     if(!se&&signed?.signedUrl){const img=document.createElement('img');img.src=signed.signedUrl;img.alt='جدول '+block+' — '+wsgRowTitle(row);img.loading='lazy';visual.append(img);}
+     else{const fallback=document.createElement('div');fallback.className='wsg-image-fallback';fallback.innerHTML='<i class="fa-regular fa-image"></i><span>تعذرت معاينة الصورة</span>';visual.append(fallback);}
+     const index=document.createElement('span');index.className='wsg-card-index';index.textContent=type==='weekly'?'W'+String(row.week_number).padStart(2,'0'):type==='exam'?'EX'+String(row.week_number).padStart(2,'0'):'INDEX';visual.append(index);
+     const body=document.createElement('div');body.className='wsg-premium-body';
+     const name=document.createElement('h6');name.textContent=wsgRowTitle(row);
+     const meta=document.createElement('div');meta.className='wsg-premium-meta';
+     const kind=document.createElement('span');kind.textContent=wsgScheduleLabel(type);
+     const status=document.createElement('span');status.className='wsg-publish-state '+(row.is_published?'is-published':'is-hidden');
+     const statusDot=document.createElement('i');statusDot.className='fa-solid '+(row.is_published?'fa-circle-check':'fa-eye-slash');status.append(statusDot,document.createTextNode(row.is_published?'منشور':'مسودة'));
+     meta.append(kind,status);
+     const actions=document.createElement('div');actions.className='wsg-premium-actions';
+     const toggle=document.createElement('button');toggle.type='button';toggle.className='wsg-card-action '+(row.is_published?'is-hide':'is-publish');toggle.dataset.wsgToggle=String(row.id);toggle.innerHTML='<i class="fa-solid '+(row.is_published?'fa-eye-slash':'fa-paper-plane')+'"></i><span>'+(row.is_published?'إخفاء':'نشر')+'</span>';
+     const del=document.createElement('button');del.type='button';del.className='wsg-card-action is-delete';del.dataset.wsgDelete=String(row.id);del.innerHTML='<i class="fa-regular fa-trash-can"></i><span>حذف</span>';
+     actions.append(toggle,del);body.append(name,meta,actions);card.append(visual,body);grid.append(card);
+    }
+    group.append(groupHead,grid);section.append(group);
+   }
+   box.append(section);
   }
  }catch(e){box.textContent='تعذر تحميل الصور: '+e.message;}
 }
@@ -1855,6 +1894,37 @@ tbody tr:hover{background:#d4af370b}
 .content-files-filters .btn{min-height:43px;white-space:nowrap}
 @media(max-width:1100px){.content-files-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.content-files-filters #contentSearch{grid-column:span 2}}
 @media(max-width:650px){.content-files-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.content-files-stat{padding:10px}.content-files-stat strong{font-size:18px}.content-files-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.content-files-filters #contentSearch{grid-column:1/-1}.content-files-filters .btn{grid-column:1/-1;width:100%}}
+</style>
+<style id="medix-premium-weekly-gallery">
+#wsgAdminList{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important}
+.wsg-block-section{min-width:0;padding:18px;border:1px solid rgba(212,175,55,.25);border-radius:21px;background:radial-gradient(ellipse at 100% 0%,rgba(212,175,55,.08),transparent 42%),linear-gradient(150deg,#191914,#111312);box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 12px 28px rgba(0,0,0,.18)}
+.wsg-block-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 15px;border-bottom:1px solid rgba(212,175,55,.2)}
+.wsg-section-kicker{display:block;margin-bottom:5px;color:#c6a65a;font:800 9px/1.4 Inter,Arial,sans-serif;letter-spacing:.2em}
+.wsg-block-heading-copy h4{margin:0;color:#f2dfad;font-size:21px;font-weight:850}
+.wsg-block-heading-copy p{margin:4px 0 0;color:#aaa18e;font-size:11px}
+.wsg-block-total,.wsg-type-count{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:6px 10px;border:1px solid rgba(212,175,55,.28);border-radius:999px;background:rgba(212,175,55,.08);color:#e2c77e;font-size:11px;font-weight:800}
+.wsg-type-group{margin-top:17px}.wsg-type-heading{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.wsg-type-heading h5{margin:0;color:#e9e1d0;font-size:14px;font-weight:800}
+.wsg-type-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid rgba(212,175,55,.3);border-radius:10px;background:linear-gradient(145deg,rgba(212,175,55,.16),rgba(212,175,55,.035));color:#dfc176}
+.wsg-type-count{margin-inline-start:auto;min-width:28px;padding:4px 8px;font-size:10px}
+.wsg-premium-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:13px;align-items:stretch}
+.wsg-premium-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid rgba(212,175,55,.25);border-radius:18px;background:linear-gradient(155deg,#20201c,#141615 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 8px 22px rgba(0,0,0,.22);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.wsg-premium-card:hover{transform:translateY(-4px);border-color:rgba(231,198,119,.68);box-shadow:0 15px 30px rgba(0,0,0,.3),0 0 20px rgba(212,175,55,.08)}
+.wsg-premium-visual{position:relative;display:grid;place-items:center;min-height:155px;padding:12px;overflow:hidden;border-bottom:1px solid rgba(212,175,55,.2);background:radial-gradient(ellipse at 50% 42%,rgba(212,175,55,.14),transparent 58%),linear-gradient(145deg,#29251b,#171714)}
+.wsg-premium-visual img{display:block;width:100%;height:170px;object-fit:contain;border-radius:9px;filter:drop-shadow(0 7px 13px rgba(0,0,0,.3))}
+.wsg-card-index{position:absolute;top:10px;inset-inline-start:10px;padding:5px 8px;border:1px solid rgba(225,194,119,.4);border-radius:8px;background:rgba(10,11,11,.7);backdrop-filter:blur(8px);color:#ead08f;font:800 9px/1.2 Inter,Arial,sans-serif;letter-spacing:.08em}
+.wsg-image-fallback{display:grid;gap:8px;justify-items:center;color:#cbb474;font-size:12px}.wsg-image-fallback i{font-size:30px}
+.wsg-premium-body{display:flex;flex:1;flex-direction:column;gap:11px;padding:14px}.wsg-premium-body h6{margin:0;min-height:42px;color:#f4efe4;font-size:14px;font-weight:850;line-height:1.55}
+.wsg-premium-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px solid rgba(212,175,55,.13);color:#aaa18e;font-size:10px}
+.wsg-publish-state{display:inline-flex;align-items:center;gap:5px;font-weight:750;white-space:nowrap}.wsg-publish-state.is-published{color:#9bc99e}.wsg-publish-state.is-hidden{color:#d8b96c}
+.wsg-premium-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.wsg-card-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:8px 10px;border:1px solid rgba(212,175,55,.25);border-radius:11px;background:rgba(212,175,55,.055);color:#e8d59e;font:750 11px Cairo,Arial,sans-serif;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.wsg-card-action:hover{transform:translateY(-1px);background:rgba(212,175,55,.13);border-color:rgba(212,175,55,.55)}
+.wsg-card-action.is-delete{border-color:rgba(209,105,98,.35);background:rgba(160,55,50,.07);color:#e99a92}.wsg-card-action.is-delete:hover{background:rgba(160,55,50,.16);border-color:rgba(209,105,98,.65)}
+.wsg-empty{display:grid;justify-items:center;gap:9px;padding:42px 18px;border:1px dashed rgba(212,175,55,.3);border-radius:17px;color:#a99d83;text-align:center}
+.wsg-empty i{font-size:32px;color:#c8a85b}.wsg-empty strong{color:#eee2c6;font-size:15px}.wsg-empty span{font-size:12px}
+@media(max-width:650px){.wsg-block-section{padding:12px;border-radius:16px}.wsg-block-heading-copy h4{font-size:18px}.wsg-premium-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.wsg-premium-visual{min-height:115px;padding:7px}.wsg-premium-visual img{height:125px}.wsg-premium-body{gap:8px;padding:10px}.wsg-premium-body h6{font-size:12px;min-height:38px}.wsg-premium-meta{align-items:flex-start;flex-direction:column;gap:5px;font-size:9px}.wsg-card-action{min-height:36px;padding:7px 5px;font-size:10px}}
+@media(max-width:380px){.wsg-premium-grid{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.wsg-premium-card,.wsg-card-action{transition:none}}
 </style>
 </body>
 </html>
