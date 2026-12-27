@@ -2031,6 +2031,9 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         </div>
         <div class="user-control"><button id="novaAdminButton" class="theme-toggle" hidden onclick="novaAdminOpen()"><i class="fa-solid fa-shield-halved"></i> Admin</button><button id="novaEditorButton" class="theme-toggle" hidden onclick="novaEditorOpen()"><i class="fa-solid fa-user-pen"></i> محرر</button><button id="novaOwnerConsoleButton" class="theme-toggle" hidden onclick="novaOwnerConsoleOpen()"><i class="fa-solid fa-crown"></i> لوحة تحكم المالك</button>
     <div class="medix-notifications-wrap" id="medixNotificationsWrap" hidden><button type="button" class="theme-toggle medix-notifications-button" id="medixNotificationsButton" aria-label="الإشعارات" aria-expanded="false" onclick="medixNotificationsToggle()"><svg class="medix-header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9zM10 21h4"/></svg><span id="medixNotificationsBadge" hidden>0</span></button><section class="medix-notifications-panel" id="medixNotificationsPanel" hidden role="dialog" aria-modal="true" aria-label="إشعارات الطالب"><header><strong><i class="fa-solid fa-bell"></i> الإشعارات</strong><span><button type="button" onclick="medixNotificationsClear()">مسح الكل</button><button type="button" aria-label="إغلاق" onclick="medixNotificationsClose()">×</button></span></header><div id="medixNotificationsList" class="medix-notifications-list"><p>جارٍ تحميل الإشعارات...</p></div></section></div>
+    <button type="button" class="medix-super-refresh" id="medixSuperRefresh" onclick="medixSuperRefresh()" title="تحديث شامل — Super Refresh" aria-label="تحديث شامل ومسح كاش التطبيق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 7.8A8.5 8.5 0 0 0 5.4 5.3L3.5 7.5"/><path d="M3.5 3.8v3.7h3.7M3.8 16.2a8.5 8.5 0 0 0 14.8 2.5l1.9-2.2"/><path d="M20.5 20.2v-3.7h-3.7"/></svg>
+    </button>
     <button type="button" class="user-badge" onclick="showSection('studentCard')" title="حسابي وبطاقتي">
         <span class="user-avatar">
             <span class="avatar-glow"></span>
@@ -7929,6 +7932,26 @@ function showMedixOfflineFile(r){
  }
  const link=document.createElement('a');link.href=medixOfflineObjectUrl;link.download=medixDownloadFilename(r.name,r.url);link.textContent='تنزيل النسخة';host.append(link);
 }
+
+async function medixSuperRefresh(){
+ const button=document.getElementById('medixSuperRefresh');
+ if(button?.disabled)return;
+ if(button){button.disabled=true;button.classList.add('is-refreshing');button.setAttribute('aria-busy','true');}
+ try{
+  if('caches' in window){
+   const keys=await caches.keys();
+   await Promise.all(keys.filter(key=>key.startsWith('medix-app-shell-')).map(key=>caches.delete(key)));
+  }
+  if('serviceWorker' in navigator){
+   const registrations=await navigator.serviceWorker.getRegistrations();
+   await Promise.all(registrations.map(registration=>registration.update().catch(()=>{})));
+  }
+ }catch(error){console.warn('MEDIX super refresh cleanup:',error);}
+ const freshUrl=new URL(window.location.href);
+ freshUrl.searchParams.set('_medix_refresh',Date.now().toString());
+ window.location.replace(freshUrl.href);
+}
+
 document.addEventListener('DOMContentLoaded',()=>{
  const b=document.getElementById('medixOfflineLogin');if(b)b.hidden=!localStorage.getItem('medix_offline_last_user');
  const d=document.getElementById('medixOfflineDialog');if(d)d.addEventListener('close',clearMedixOfflineViewer);
@@ -11421,6 +11444,51 @@ html[data-theme="light"] #subjectDetailSection .bd-stats-row{background:linear-g
   margin-top:12px!important;line-height:1.7!important;
   overflow-wrap:anywhere!important;
  }
+}
+
+/* MEDIX Super Refresh — premium gold utility button */
+.user-control .medix-super-refresh{
+ position:relative;isolation:isolate;
+ display:inline-grid;place-items:center;
+ flex:0 0 48px;width:48px;height:48px;min-width:48px;
+ padding:0!important;margin:0;
+ border:1px solid rgba(224,190,105,.58);
+ border-radius:15px;
+ color:#f0d58e;
+ background:linear-gradient(145deg,rgba(221,190,112,.17),rgba(139,103,39,.09) 55%,rgba(25,23,18,.88));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -5px 12px rgba(0,0,0,.17),0 4px 15px rgba(0,0,0,.2),0 0 13px rgba(221,190,112,.08);
+ cursor:pointer;
+ transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease;
+}
+.user-control .medix-super-refresh::before{
+ content:"";position:absolute;inset:3px;border:1px solid rgba(240,213,142,.13);
+ border-radius:11px;pointer-events:none;
+}
+.user-control .medix-super-refresh svg{
+ position:relative;width:21px;height:21px;fill:none;stroke:currentColor;
+ stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+ filter:drop-shadow(0 1px 4px rgba(231,196,111,.35));
+}
+.user-control .medix-super-refresh:hover{
+ transform:translateY(-2px);
+ border-color:#f1d58d;
+ color:#fff0bd;
+ background:linear-gradient(145deg,rgba(231,199,121,.29),rgba(153,115,44,.16));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 7px 20px rgba(0,0,0,.25),0 0 19px rgba(221,190,112,.2);
+}
+.user-control .medix-super-refresh:active{transform:scale(.94)}
+.user-control .medix-super-refresh:focus-visible{outline:2px solid #f1d58d;outline-offset:3px}
+.user-control .medix-super-refresh.is-refreshing svg{animation:medixSuperRefreshSpin .7s linear infinite}
+.user-control .medix-super-refresh:disabled{cursor:wait;opacity:.85}
+@keyframes medixSuperRefreshSpin{to{transform:rotate(360deg)}}
+html[data-theme="light"] .user-control .medix-super-refresh{
+ color:#9a7128;border-color:rgba(159,122,49,.55);
+ background:linear-gradient(145deg,#fff9e9,#eee0bd);
+ box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(80,60,20,.1);
+}
+@media(max-width:600px){
+ .user-control .medix-super-refresh{flex-basis:39px;width:39px;height:39px;min-width:39px;border-radius:12px}
+ .user-control .medix-super-refresh svg{width:18px;height:18px}
 }
 </style>
 </body>
