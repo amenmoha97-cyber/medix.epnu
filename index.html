@@ -12013,6 +12013,74 @@ html[data-medix-color="custom"]{--gold-secondary:var(--gold-primary)}
   font-size:6px!important;line-height:1.35!important;letter-spacing:.55px!important;
  }
 }
+
+/* MEDIX signature WhatsApp contact CTA — premium gold glass */
+#homeSection .contact-btn-wrapper{
+ display:flex!important;justify-content:center!important;align-items:center!important;
+ margin:clamp(24px,4vw,42px) auto 14px!important;padding:8px 14px!important;
+}
+#homeSection a.contact-btn{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:15px!important;min-width:min(310px,100%)!important;min-height:66px!important;
+ padding:14px 34px!important;border:1px solid rgba(255,239,194,.72)!important;
+ border-radius:22px!important;
+ background:
+  linear-gradient(112deg,rgba(255,255,255,.48) 0%,transparent 20%),
+  linear-gradient(135deg,#f5e4b4 0%,#e5c879 34%,#cda956 68%,#ead28f 100%)!important;
+ color:#17130b!important;
+ font-family:'Cairo',sans-serif!important;font-size:clamp(17px,2vw,21px)!important;
+ font-weight:900!important;letter-spacing:-.25px!important;text-decoration:none!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 8px rgba(116,79,20,.14),
+  0 10px 28px rgba(191,151,65,.26),0 0 0 5px rgba(218,184,103,.075)!important;
+ transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,border-color .3s ease!important;
+ animation:medixContactBreathe 4.5s ease-in-out infinite!important;
+}
+#homeSection a.contact-btn::before{
+ content:"";position:absolute;inset:5px;border:1px solid rgba(255,255,255,.28);
+ border-radius:16px;pointer-events:none;z-index:-1;
+}
+#homeSection a.contact-btn::after{
+ content:"";position:absolute;top:-30%;bottom:-30%;left:-55%;width:28%;
+ transform:skewX(-22deg);
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.52),transparent);
+ pointer-events:none;animation:medixContactShimmer 5.5s ease-in-out infinite;
+}
+#homeSection a.contact-btn i{
+ display:grid!important;place-items:center!important;flex:0 0 38px!important;
+ width:38px!important;height:38px!important;margin:0!important;
+ border:1px solid rgba(42,32,13,.2)!important;border-radius:12px!important;
+ background:rgba(255,255,255,.2)!important;color:#17130b!important;
+ font-size:23px!important;filter:drop-shadow(0 2px 2px rgba(65,43,10,.12));
+}
+#homeSection a.contact-btn:hover{
+ transform:translateY(-4px) scale(1.025)!important;
+ border-color:#fff2cc!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.78),0 16px 38px rgba(191,151,65,.34),
+  0 0 0 6px rgba(218,184,103,.11),0 0 28px rgba(232,202,130,.22)!important;
+}
+#homeSection a.contact-btn:active{transform:translateY(-1px) scale(.99)!important}
+#homeSection a.contact-btn:focus-visible{outline:3px solid var(--gold-primary)!important;outline-offset:5px}
+@keyframes medixContactShimmer{
+ 0%,62%{left:-55%}100%{left:135%}
+}
+@keyframes medixContactBreathe{
+ 0%,100%{box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 8px rgba(116,79,20,.14),0 10px 28px rgba(191,151,65,.22),0 0 0 5px rgba(218,184,103,.06)}
+ 50%{box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 8px rgba(116,79,20,.14),0 12px 32px rgba(191,151,65,.3),0 0 0 7px rgba(218,184,103,.09)}
+}
+@media(max-width:600px){
+ #homeSection .contact-btn-wrapper{margin:22px auto 12px!important;padding:6px 12px!important}
+ #homeSection a.contact-btn{
+  width:min(100%,340px)!important;min-width:0!important;min-height:58px!important;
+  padding:11px 22px!important;gap:12px!important;border-radius:18px!important;
+  font-size:17px!important;
+ }
+ #homeSection a.contact-btn i{width:34px!important;height:34px!important;flex-basis:34px!important;font-size:21px!important;border-radius:10px!important}
+ #homeSection a.contact-btn::before{inset:4px;border-radius:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ #homeSection a.contact-btn,#homeSection a.contact-btn::after{animation:none!important;transition:none!important}
+}
 </style>
 </body>
 </html>
