@@ -8845,7 +8845,6 @@ html[data-theme="light"] #dynamicSubjectModal .subject-modal-panel{background:#f
 html[data-theme="light"] #dynamicSubjectModal .subject-file-state-actions .save-btn.saved{color:#17130b}
 </style>
 <style id="medix-data-category-identity">
-@media(max-width:760px){
  #dynamicSubjectModal .subject-identity-sections{display:grid;grid-template-columns:minmax(0,1fr);gap:17px}
  #dynamicSubjectModal .subject-identity-sections>.file-section-lectures{
   --study-accent:#e3bf70;--study-button-start:#f0da9b;--study-button-end:#cda34f;--study-button-border:#d9b05d
@@ -8932,11 +8931,50 @@ html[data-theme="light"] #dynamicSubjectModal .subject-file-state-actions .save-
  html[data-theme="light"] #dynamicSubjectModal .subject-identity-sections>.file-section-exams{--study-accent:#3c7939}
  html[data-theme="light"] #dynamicSubjectModal .subject-identity-sections>.file-section-questionbank{--study-accent:#16718b}
 
-}
 @media(max-width:360px){
  #dynamicSubjectModal .subject-identity-sections{gap:13px}
  #dynamicSubjectModal .subject-identity-sections>.block-card{padding:6px}
  #dynamicSubjectModal .subject-identity-sections .file-section-title{padding:7px 8px}
+}
+
+@media(min-width:761px){
+ #dynamicSubjectModal .subject-modal-panel{width:min(94vw,940px);max-width:940px;max-height:86vh}
+ #dynamicSubjectModal .subject-identity-sections{gap:20px}
+ #dynamicSubjectModal .subject-identity-sections>.block-card{padding:13px;border-radius:19px}
+ #dynamicSubjectModal .subject-identity-sections .file-section-title{padding:10px 12px;margin-bottom:12px;font-size:16px}
+ #dynamicSubjectModal .subject-identity-sections .file-section-title>i{width:42px;height:42px;font-size:18px}
+ #dynamicSubjectModal .subject-identity-sections .subject-file-count{font-size:12px;padding:6px 10px}
+ #dynamicSubjectModal .subject-identity-sections .file-item{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(265px,.95fr);
+  align-items:center;gap:16px;padding:13px 14px;margin:0 0 10px;border-radius:14px;
+ }
+ #dynamicSubjectModal .subject-identity-sections .file-item:last-child{margin-bottom:0}
+ #dynamicSubjectModal .subject-identity-sections .file-item .file-name{
+  display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;direction:ltr;text-align:start;align-items:center
+ }
+ #dynamicSubjectModal .subject-identity-sections .file-item .file-name>i{width:42px;height:42px;border-radius:11px;font-size:18px}
+ #dynamicSubjectModal .subject-identity-sections .subject-file-title-text{font-size:14px;font-weight:650;line-height:1.5}
+ #dynamicSubjectModal .subject-identity-sections .file-item .file-actions{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:7px;width:100%;min-width:0;direction:rtl
+ }
+ #dynamicSubjectModal .subject-identity-sections .subject-file-open-actions{
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px
+ }
+ #dynamicSubjectModal .subject-identity-sections .subject-file-open-actions>a:only-child{grid-column:1/-1}
+ #dynamicSubjectModal .subject-identity-sections .subject-file-open-actions>a{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;
+  padding:8px 12px;border-radius:10px;font-size:13px;font-weight:800;white-space:nowrap
+ }
+ #dynamicSubjectModal .subject-identity-sections .subject-file-state-actions{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;gap:8px
+ }
+ #dynamicSubjectModal .subject-identity-sections .subject-file-state-actions button{
+  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;
+  background:transparent;padding:6px 8px;border-radius:9px;font-size:12px;white-space:nowrap
+ }
+ #dynamicSubjectModal .subject-identity-sections .subject-file-state-actions .status-btn.memorized.active{background:rgba(46,204,113,.15);border-color:#2ecc71;color:#2ecc71}
+ #dynamicSubjectModal .subject-identity-sections .subject-file-state-actions .status-btn.reviewed.active{background:rgba(52,152,219,.15);border-color:#3498db;color:#3498db}
+ #dynamicSubjectModal .subject-identity-sections .subject-file-state-actions .save-btn.saved{background:var(--gold-primary);border-color:var(--gold-primary);color:#17130b}
 }
 </style>
 </body>
