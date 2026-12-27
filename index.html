@@ -10165,6 +10165,25 @@ html[data-theme="light"] #coreSection .subject-resource-counts span{
 html[data-theme="light"] .medix-smart-panel{background:radial-gradient(ellipse at 100% 0%,rgba(212,175,55,.1),transparent 40%),linear-gradient(145deg,#fffdf7,#f3efe5);border-color:rgba(155,120,45,.22)}html[data-theme="light"] .medix-smart-card{background:rgba(255,255,255,.62);border-color:rgba(155,120,45,.14)}html[data-theme="light"] .medix-recent-learning,html[data-theme="light"] .medix-subject-progress-row{background:rgba(255,255,255,.72);border-color:rgba(155,120,45,.16)}
 @media(max-width:900px){.medix-learning-dashboard-layout{grid-template-columns:1fr}.medix-smart-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:700px){.medix-smart-columns{grid-template-columns:1fr}.medix-smart-heading{align-items:flex-start}.medix-smart-live{font-size:9px;padding:6px 8px}.medix-smart-card{padding:11px}.medix-smart-panel{padding:13px;border-radius:17px}}
 @media(prefers-reduced-motion:reduce){.medix-recent-learning,.medix-subject-progress-row{transition:none}}
+
+<style id="medix-dashboard-full-width-fix">
+#homeSection .medix-learning-dashboard-layout{
+  display:grid!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  grid-template-columns:minmax(0,1.35fr) minmax(320px,.9fr)!important;
+  gap:18px!important;
+  box-sizing:border-box!important;
+  justify-self:stretch!important;
+  align-self:stretch!important;
+}
+#homeSection .medix-learning-dashboard-layout>*{min-width:0;width:100%;box-sizing:border-box}
+#homeSection .medix-home-tasks-column{min-width:0;width:100%}
+@media(max-width:900px){
+ #homeSection .medix-learning-dashboard-layout{grid-template-columns:minmax(0,1fr)!important}
+}
+</style>
 </style>
 </body>
 </html>
