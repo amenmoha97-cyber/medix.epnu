@@ -7652,11 +7652,24 @@ function renderMedixCalendar(){
 }
 const medixColors={gold:['#d9b96c','#9c762b'],blue:['#72b5f2','#2467a8'],teal:['#65d4be','#167b70'],violet:['#c49af5','#7950ac'],rose:['#f497b0','#a93662']};
 function medixApplyColor(){
- const color=medixFeatureRead('account_color','gold');
- if(medixColors[color])document.documentElement.dataset.medixColor=color;
+ const root=document.documentElement,color=medixFeatureRead('account_color','gold');
+ root.style.removeProperty('--gold-primary');root.style.removeProperty('--gold-secondary');root.style.removeProperty('--border-gold');
+ if(color==='custom'){
+  const hex=medixFeatureRead('account_custom_color','#d9b96c');
+  if(/^#[0-9a-fA-F]{6}$/.test(hex)){
+   root.dataset.medixColor='custom';root.style.setProperty('--gold-primary',hex);
+   root.style.setProperty('--gold-secondary',hex);root.style.setProperty('--border-gold',hex+'66');return;
+  }
+ }
+ if(medixColors[color])root.dataset.medixColor=color;else root.dataset.medixColor='gold';
 }
 function setMedixColor(color){
  if(!medixColors[color])return;medixFeatureWrite('account_color',color);medixApplyColor();renderMedixColorChoices();
+}
+function setMedixCustomColor(hex){
+ if(!/^#[0-9a-fA-F]{6}$/.test(hex))return;
+ medixFeatureWrite('account_custom_color',hex);medixFeatureWrite('account_color','custom');
+ medixApplyColor();renderMedixColorChoices();
 }
 function renderMedixColorChoices(){
  const host=document.getElementById('medixColorChoices');if(!host)return;
@@ -7664,6 +7677,13 @@ function renderMedixColorChoices(){
  host.replaceChildren();
  Object.keys(medixColors).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=labels[k];
   b.style.setProperty('--swatch',medixColors[k][0]);b.setAttribute('aria-pressed',String(k===chosen));b.onclick=()=>setMedixColor(k);host.append(b);});
+ const custom=medixFeatureRead('account_custom_color','#d9b96c'),wrap=document.createElement('label');
+ wrap.className='medix-custom-color';wrap.innerHTML='<span>لون مخصص</span>';
+ const picker=document.createElement('input');picker.type='color';picker.value=/^#[0-9a-fA-F]{6}$/.test(custom)?custom:'#d9b96c';
+ picker.setAttribute('aria-label','اختر لونك المخصص');picker.addEventListener('input',()=>{const value=picker.value;wrap.style.setProperty('--custom-swatch',value);});
+ const apply=document.createElement('button');apply.type='button';apply.className='medix-custom-color-apply';apply.textContent='تطبيق اللون';
+ apply.setAttribute('aria-pressed',String(chosen==='custom'));apply.onclick=()=>setMedixCustomColor(picker.value);
+ wrap.style.setProperty('--custom-swatch',picker.value);wrap.append(picker,apply);host.append(wrap);
 }
 function medixLogActivity(type,detail={}){
  const uid=getUserKey();if(uid==='guest')return;
@@ -11739,6 +11759,40 @@ html[data-theme="light"] #studentCardSection .student-card-display-id{color:#8e6
 @media(max-width:600px){
  #studentCardSection .student-card-display-name{font-size:14px!important}
  #studentCardSection .student-card-display-id{font-size:12px!important}
+}
+
+/* Custom per-student accent color picker */
+html[data-medix-color="custom"]{--gold-secondary:var(--gold-primary)}
+.medix-custom-color{
+ display:inline-flex!important;align-items:center!important;gap:9px!important;
+ min-height:43px;padding:5px 8px 5px 12px!important;
+ border:1px solid var(--border-gold)!important;border-radius:12px!important;
+ background:var(--card-black)!important;color:var(--beige-main)!important;
+ font-size:.88rem!important;font-weight:750!important;
+}
+.medix-custom-color>span{white-space:nowrap}
+.medix-custom-color input[type="color"]{
+ appearance:none!important;-webkit-appearance:none!important;
+ width:29px!important;height:29px!important;min-width:29px!important;
+ padding:2px!important;border:1px solid var(--custom-swatch,#d9b96c)!important;
+ border-radius:9px!important;background:transparent!important;cursor:pointer!important;
+}
+.medix-custom-color input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+.medix-custom-color input[type="color"]::-webkit-color-swatch{border:0;border-radius:6px}
+.medix-custom-color input[type="color"]::-moz-color-swatch{border:0;border-radius:6px}
+.medix-color-choices .medix-custom-color-apply{
+ padding:7px 11px!important;border-radius:9px!important;
+ border:1px solid var(--custom-swatch,#d9b96c)!important;
+ background:color-mix(in srgb,var(--custom-swatch,#d9b96c) 16%,var(--card-black))!important;
+ color:var(--gold-primary)!important;font-weight:850!important;
+}
+.medix-color-choices .medix-custom-color-apply[aria-pressed="true"]{
+ outline:2px solid var(--custom-swatch,#d9b96c);outline-offset:2px;
+}
+@media(max-width:600px){
+ .medix-color-choices{gap:7px!important}
+ .medix-custom-color{flex:1 1 100%;justify-content:space-between!important}
+ .medix-color-choices>button{padding:8px 10px!important;font-size:13px!important}
 }
 </style>
 </body>
