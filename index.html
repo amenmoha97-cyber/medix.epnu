@@ -12081,6 +12081,167 @@ html[data-medix-color="custom"]{--gold-secondary:var(--gold-primary)}
 @media(prefers-reduced-motion:reduce){
  #homeSection a.contact-btn,#homeSection a.contact-btn::after{animation:none!important;transition:none!important}
 }
+
+/* MEDIX premium header control suite */
+header .user-control{
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ gap:9px!important;flex-wrap:wrap!important;
+}
+header .user-control>.theme-toggle,
+header .user-control>.logout-btn,
+header .user-control>.medix-super-refresh,
+header .user-control>.user-badge,
+header .user-control>.medix-owner-console-button,
+header .user-control>.medix-notifications-wrap{
+ flex:0 0 auto!important;
+}
+header .user-control .theme-toggle,
+header .user-control .logout-btn,
+header .user-control .medix-super-refresh,
+header .user-control .user-badge{
+ position:relative!important;isolation:isolate!important;
+ min-height:43px!important;display:inline-flex!important;
+ align-items:center!important;justify-content:center!important;
+ gap:8px!important;padding:7px 12px!important;
+ border-radius:14px!important;
+ backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+ transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 4px 13px rgba(0,0,0,.17)!important;
+}
+header .user-control .theme-toggle:hover,
+header .user-control .logout-btn:hover,
+header .user-control .medix-super-refresh:hover,
+header .user-control .user-badge:hover{
+ transform:translateY(-2px)!important;
+}
+header .user-control .medix-header-icon,
+header .user-control .theme-toggle>i,
+header .user-control .logout-btn>i{
+ width:19px!important;height:19px!important;flex:0 0 auto!important;
+ font-size:16px!important;
+}
+header .user-control .n2-header-search{
+ min-width:96px!important;gap:9px!important;
+ border:1px solid rgba(205,177,112,.45)!important;
+ background:linear-gradient(145deg,rgba(42,37,29,.92),rgba(17,18,19,.96))!important;
+ color:#e5c77e!important;
+}
+header .user-control .n2-header-search .n2-search-key{
+ color:rgba(235,215,169,.8)!important;font-size:11px!important;
+ font-weight:750!important;letter-spacing:.25px!important;
+}
+header .user-control .n2-header-search:hover{
+ border-color:#e7ca82!important;box-shadow:0 7px 20px rgba(210,174,92,.16),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+header .user-control #medixThemeToggle{
+ width:48px!important;min-width:48px!important;padding:0!important;
+ border:1px solid rgba(205,177,112,.48)!important;
+ background:linear-gradient(145deg,#24221d,#111314)!important;color:#e9ce8d!important;
+}
+header .user-control #medixThemeToggle:hover{
+ background:linear-gradient(145deg,#4a3d25,#201d17)!important;
+ border-color:#e8ca82!important;box-shadow:0 0 20px rgba(220,184,99,.18)!important;
+}
+header .user-control #medixThemeToggle .medix-header-icon{width:20px!important;height:20px!important}
+header .user-control .logout-btn{
+ border:1px solid rgba(211,103,91,.52)!important;
+ background:linear-gradient(145deg,rgba(66,29,28,.42),rgba(24,17,18,.92))!important;
+ color:#e58b80!important;font-weight:850!important;
+ padding:7px 14px!important;
+}
+header .user-control .logout-btn:hover{
+ border-color:#e58b80!important;background:linear-gradient(145deg,#7b3730,#3b1d1c)!important;
+ color:#fff!important;box-shadow:0 7px 20px rgba(180,69,58,.2)!important;
+}
+header .user-control .medix-super-refresh{
+ width:45px!important;min-width:45px!important;height:43px!important;padding:0!important;
+ border:1px solid rgba(222,190,111,.55)!important;
+ background:radial-gradient(circle at 25% 0%,rgba(240,211,143,.18),transparent 58%),linear-gradient(145deg,#30291c,#131516)!important;
+ color:#e9cb82!important;
+}
+header .user-control .medix-super-refresh svg{width:19px!important;height:19px!important;stroke:currentColor!important;fill:none!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+header .user-control .medix-super-refresh:hover{
+ border-color:#f0d58e!important;box-shadow:0 0 20px rgba(220,184,99,.2)!important;
+}
+header .user-control .user-badge{
+ min-height:43px!important;padding:4px 10px 4px 7px!important;gap:8px!important;
+ border:1px solid rgba(218,187,116,.55)!important;
+ background:linear-gradient(145deg,rgba(48,42,30,.96),rgba(18,19,19,.98))!important;
+ color:#f2dfb1!important;
+}
+header .user-control .user-badge .user-avatar{
+ width:33px!important;height:33px!important;
+ border:1px solid rgba(224,193,117,.52)!important;border-radius:11px!important;
+ background:linear-gradient(145deg,rgba(224,193,117,.2),rgba(111,83,35,.12))!important;
+}
+header .user-control .user-badge .user-info{
+ color:#fff4dc!important;font-weight:900!important;font-size:13px!important;
+}
+header .user-control .user-badge .medix-account-label{
+ color:#d9bd7a!important;font-size:11px!important;font-weight:750!important;
+ border-inline-start:1px solid rgba(218,187,116,.32)!important;padding-inline-start:9px!important;
+}
+header .user-control .medix-notifications-wrap{display:inline-flex!important;position:relative!important}
+header .user-control .medix-notifications-button{
+ position:relative!important;width:45px!important;min-width:45px!important;height:43px!important;padding:0!important;
+ border:1px solid rgba(218,187,116,.48)!important;
+ background:linear-gradient(145deg,#29251e,#131516)!important;color:#e9cc87!important;
+}
+header .user-control .medix-notifications-button:hover{
+ border-color:#f0d58e!important;box-shadow:0 0 18px rgba(220,184,99,.17)!important;
+}
+header .user-control #medixNotificationsBadge{
+ position:absolute!important;top:-6px!important;right:-5px!important;
+ min-width:18px!important;height:18px!important;padding:0 4px!important;
+ display:grid!important;place-items:center!important;border:2px solid #151515!important;
+ border-radius:99px!important;background:#c94e49!important;color:#fff!important;
+ font-size:10px!important;font-weight:900!important;
+}
+header .user-control #novaAdminButton,
+header .user-control #novaEditorButton{
+ border:1px solid rgba(218,187,116,.42)!important;
+ background:linear-gradient(145deg,#29251e,#131516)!important;color:#e9cc87!important;
+}
+[data-theme="light"] header .user-control .theme-toggle,
+[data-theme="light"] header .user-control .medix-super-refresh,
+[data-theme="light"] header .user-control .user-badge,
+[data-theme="light"] header .user-control .medix-notifications-button{
+ background:linear-gradient(145deg,#fffaf0,#eee3c9)!important;
+ color:#75571f!important;border-color:#c6a65f!important;
+}
+[data-theme="light"] header .user-control .user-badge .user-info{color:#302719!important}
+[data-theme="light"] header .user-control .user-badge .medix-account-label{color:#8c6c31!important}
+[data-theme="light"] header .user-control .logout-btn{background:linear-gradient(145deg,#fff5f2,#f1dfdc)!important}
+@media(max-width:760px){
+ header{padding:10px 12px!important;gap:10px!important;align-items:center!important;flex-wrap:wrap!important}
+ header .user-control{
+  width:100%!important;justify-content:center!important;gap:7px!important;
+  flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:visible!important;
+  padding:5px 2px 7px!important;scrollbar-width:none!important;
+ }
+ header .user-control::-webkit-scrollbar{display:none!important}
+ header .user-control .theme-toggle,
+ header .user-control .logout-btn,
+ header .user-control .medix-super-refresh,
+ header .user-control .user-badge,
+ header .user-control .medix-notifications-button{
+  min-height:40px!important;height:40px!important;border-radius:12px!important;
+ }
+ header .user-control .logout-btn{padding:6px 10px!important;font-size:12px!important}
+ header .user-control .n2-header-search{min-width:76px!important;padding:6px 9px!important}
+ header .user-control .n2-header-search .n2-search-key{font-size:9px!important}
+ header .user-control #medixThemeToggle{width:40px!important;min-width:40px!important}
+ header .user-control .medix-super-refresh,
+ header .user-control .medix-notifications-button{width:40px!important;min-width:40px!important}
+ header .user-control .user-badge{padding:3px 8px 3px 5px!important;gap:6px!important}
+ header .user-control .user-badge .user-avatar{width:29px!important;height:29px!important}
+ header .user-control .user-badge .user-info{font-size:11px!important}
+ header .user-control .user-badge .medix-account-label{font-size:10px!important;padding-inline-start:6px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ header .user-control .theme-toggle,header .user-control .logout-btn,
+ header .user-control .medix-super-refresh,header .user-control .user-badge{transition:none!important}
+}
 </style>
 </body>
 </html>
