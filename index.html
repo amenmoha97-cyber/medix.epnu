@@ -9500,5 +9500,96 @@ async function start(){
 }
 </style>
 
+
+<style id="medix-premium-dashboard-stats">
+/* MEDIX dashboard metric cards — visual-only refresh */
+#homeSection .home-overview .dash-stats{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:13px;margin:0 0 20px;align-items:stretch;
+}
+#homeSection .home-overview .dash-stat-card{
+ position:relative;isolation:isolate;overflow:hidden;
+ display:grid;grid-template-columns:46px minmax(0,1fr);
+ grid-template-rows:auto auto auto;column-gap:13px;row-gap:2px;
+ align-content:center;align-items:center;text-align:right;
+ min-width:0;min-height:112px;padding:17px 16px;
+ border:1px solid rgba(211,177,99,.23)!important;border-radius:19px!important;
+ background:
+  radial-gradient(ellipse at 100% 0%,rgba(212,175,55,.105),transparent 45%),
+  linear-gradient(145deg,rgba(27,29,31,.99),rgba(17,19,21,.99) 72%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 9px 24px rgba(0,0,0,.18)!important;
+ transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+#homeSection .home-overview .dash-stat-card:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(125deg,transparent 28%,rgba(255,255,255,.035) 50%,transparent 72%);
+ opacity:.55;
+}
+#homeSection .home-overview .dash-stat-card:after{
+ content:"";position:absolute;top:0;right:18px;left:auto;width:42px;height:2px;
+ border-radius:0 0 3px 3px;background:linear-gradient(90deg,#b88a39,#f0d58c);
+ opacity:.85;transform:none;
+}
+#homeSection .home-overview .dash-stat-card:hover{
+ transform:translateY(-3px);border-color:rgba(226,194,119,.58)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 30px rgba(0,0,0,.27),0 0 18px rgba(212,175,55,.055)!important;
+}
+#homeSection .home-overview .dash-stat-icon{
+ grid-column:1;grid-row:1/4;display:grid;place-items:center;align-self:center;
+ width:44px;height:44px;margin:0;border-radius:13px;
+ border:1px solid rgba(212,175,55,.29);
+ background:linear-gradient(145deg,rgba(212,175,55,.13),rgba(212,175,55,.035));
+ color:#e2c477;font-size:17px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+}
+#homeSection .home-overview .dash-stat-icon .medix-stat-svg{width:21px;height:21px}
+#homeSection .home-overview .dash-stat-value{
+ grid-column:2;grid-row:1;align-self:end;min-width:0;
+ color:#e5c77e;font:850 clamp(19px,2vw,27px)/1.12 var(--font-ui);
+ letter-spacing:-.035em;font-variant-numeric:tabular-nums;
+ overflow-wrap:anywhere;text-shadow:0 2px 14px rgba(212,175,55,.11);
+}
+#homeSection .home-overview .dash-stat-label{
+ grid-column:2;grid-row:2;align-self:start;margin:5px 0 0;
+ color:#f0eee8;font:750 12px/1.5 var(--font-ui);
+}
+#homeSection .home-overview .dash-stat-desc{
+ grid-column:2;grid-row:3;margin:3px 0 0;
+ color:rgba(222,216,204,.43);font:500 9px/1.35 var(--font-ui);
+ letter-spacing:.035em;
+}
+html[data-theme="light"] #homeSection .home-overview .dash-stat-card{
+ background:radial-gradient(ellipse at 100% 0%,rgba(212,175,55,.12),transparent 45%),linear-gradient(145deg,#fffefa,#f5f0e5)!important;
+ border-color:rgba(160,125,54,.25)!important;
+ box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(65,48,17,.065)!important;
+}
+html[data-theme="light"] #homeSection .home-overview .dash-stat-icon{
+ background:linear-gradient(145deg,#f8edcf,#f0e2bd);border-color:#dfc98e;color:#9d762d;
+}
+html[data-theme="light"] #homeSection .home-overview .dash-stat-value{color:#98712b;text-shadow:none}
+html[data-theme="light"] #homeSection .home-overview .dash-stat-label{color:#29251f}
+html[data-theme="light"] #homeSection .home-overview .dash-stat-desc{color:#877d6b}
+@media(max-width:767px){
+ #homeSection .home-overview .dash-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #homeSection .home-overview .dash-stat-card{min-height:91px;padding:12px 10px;grid-template-columns:37px minmax(0,1fr);column-gap:9px;border-radius:15px!important}
+ #homeSection .home-overview .dash-stat-icon{width:36px;height:36px;border-radius:11px;font-size:15px}
+ #homeSection .home-overview .dash-stat-icon .medix-stat-svg{width:19px;height:19px}
+ #homeSection .home-overview .dash-stat-value{font-size:clamp(17px,4.5vw,23px)}
+ #homeSection .home-overview .dash-stat-label{font-size:11px;margin-top:4px}
+ #homeSection .home-overview .dash-stat-desc{font-size:8px}
+ #homeSection .home-overview .dash-stat-card:after{right:12px;width:32px}
+}
+@media(max-width:360px){
+ #homeSection .home-overview .dash-stats{gap:7px}
+ #homeSection .home-overview .dash-stat-card{padding:10px 8px;grid-template-columns:32px minmax(0,1fr);column-gap:7px}
+ #homeSection .home-overview .dash-stat-icon{width:31px;height:31px}
+ #homeSection .home-overview .dash-stat-value{font-size:16px}
+ #homeSection .home-overview .dash-stat-label{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ #homeSection .home-overview .dash-stat-card{transition:none}
+}
+</style>
+
 </body>
 </html>
