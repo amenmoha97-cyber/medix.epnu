@@ -3516,7 +3516,7 @@ document.addEventListener('click', event => {
             if(savedAudioState&&Number.isFinite(savedAudioState.playbackSpeed)){mxAudioSpeed=Math.max(.5,Math.min(3,savedAudioState.playbackSpeed));audioEl.playbackRate=mxAudioSpeed;mxRenderAudioSpeed();}
             mxAudioLoopState=savedAudioState?.loopAB&&Number.isFinite(savedAudioState.loopAB.a)&&Number.isFinite(savedAudioState.loopAB.b)?{a:savedAudioState.loopAB.a,b:savedAudioState.loopAB.b}:null;
             mxRenderAudioLoop();
-            const silencePref=localStorage.getItem(mxAudioSilenceKey());
+            let silencePref='0';try{silencePref=localStorage.getItem(mxAudioSilenceKey())||'0';}catch(_){}
             const silenceToggle=document.getElementById('audioSilenceToggle');if(silenceToggle)silenceToggle.checked=silencePref==='1';mxAudioSilenceEnabled=silencePref==='1';
             document.getElementById('audioProgressFill').style.width = (audioEl.duration ? (audioEl.currentTime/audioEl.duration*100) : 0) + '%';
             document.getElementById('audioNoteInput').value='';
