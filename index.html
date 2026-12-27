@@ -3628,8 +3628,15 @@ document.addEventListener('click', event => {
             if(!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
             const target=e.target;
             if(target?.isContentEditable||target?.closest?.('#audioSpeedDial')||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target?.tagName||''))return;
-            if(e.code==='Space'){e.preventDefault();audioTogglePlay();}
-            else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();audioSeek(5);}
+            if(e.code==='Space'){
+                e.preventDefault();e.stopImmediatePropagation();audioTogglePlay();
+            }else if(e.key==='ArrowLeft'){
+                // User-requested PC mapping: LEFT advances the recording by 5 seconds.
+                e.preventDefault();e.stopImmediatePropagation();audioSeek(5);
+            }else if(e.key==='ArrowRight'){
+                // User-requested PC mapping: RIGHT rewinds the recording by 5 seconds.
+                e.preventDefault();e.stopImmediatePropagation();audioSeek(-5);
+            }
         });
 
         let pdfCurrentFile = null;
