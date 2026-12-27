@@ -2162,7 +2162,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         <div class="section-content" id="extraSection">
             <div class="extra-tabs">
                 <button class="extra-tab-btn active" data-tab="tab1" onclick="switchExtraTab('tab1', this)"><i class="fa-solid fa-star"></i> مواد تضاف للمجموع</button>
-                <button class="extra-tab-btn" data-tab="tab2" onclick="switchExtraTab('tab2', this)"><i class="fa-regular fa-circle-xmark"></i> مواد لا تضاف للمجموع</button>
+                <button class="extra-tab-btn" data-tab="tab2" onclick="switchExtraTab('tab2', this)"><i class="fa-regular fa-circle-xmark"></i> مواد خارج المجموع</button>
             </div>
             <div class="extra-tab-content active" id="tab1">
                 <div class="grid-container">
@@ -2280,7 +2280,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                 </div>
 
                 <div class="study-timer-section">
-                    <h3><i class="fa-solid fa-stopwatch"></i> مؤقت المذاكرة (Pomodoro)</h3>
+                    <h3><i class="fa-solid fa-stopwatch"></i> وضع التركيز</h3>
                     <p class="timer-cycle-info" id="focusCycleInfo"></p>
                     <details class="medix-alarm-settings focus-settings">
                         <summary><i class="fa-solid fa-sliders"></i> إعدادات Focus Time</summary>
@@ -3336,7 +3336,7 @@ document.addEventListener('click', event => {
             }
             const groups=new Map();
             for(const item of list){
-                const key=item.areaType==='portfolio'?`البورتفوليو · ${item.block||item.subject||''}`:item.areaType==='extra_added'?'مواد مضافة للمجموع':item.areaType==='extra_unadded'?'مواد لا تضاف للمجموع':item.block?`المواد الأساسية · ${item.block}`:item.subject||'موارد أخرى';
+                const key=item.areaType==='portfolio'?`البورتفوليو · ${item.block||item.subject||''}`:item.areaType==='extra_added'?'مواد تضاف للمجموع':item.areaType==='extra_unadded'?'مواد خارج المجموع':item.block?`المواد الأساسية · ${item.block}`:item.subject||'موارد أخرى';
                 if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);
             }
             let groupIndex=0;
