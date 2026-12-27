@@ -7664,7 +7664,8 @@ function medixApplyColor(){
  const root=document.documentElement,color=medixFeatureRead('account_color','gold');
  root.dataset.medixColor=medixColors[color]?color:'gold';
  Object.entries(medixThemeFields).forEach(([id,field])=>{
-  const value=medixFeatureRead('theme_'+id,field.fallback);
+  const fallback=id==='accent'?(medixColors[color]?.[0]||field.fallback):field.fallback;
+  const value=medixFeatureRead('theme_'+id,fallback);
   if(/^#[0-9a-fA-F]{6}$/.test(value))root.style.setProperty(field.key,value);
  });
  const accent=medixFeatureRead('theme_accent',medixColors[color]?.[0]||'#d9b96c');
