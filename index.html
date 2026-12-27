@@ -9268,10 +9268,7 @@ async function start(){
 
 
 
-<!-- MEDIX UI cleanup: hide the standalone Endocrine/Data tile and header Admin shortcut -->
-<style id="medix-hide-requested-shortcuts">
-  #novaAdminButton { display: none !important; }
-</style>
+<!-- MEDIX UI cleanup: remove only the standalone Endocrine/Data tile; role-based header actions stay controlled by access checks. -->
 <script id="medix-remove-requested-shortcuts">
 (function () {
   function removeEndocrineTile() {
@@ -9291,11 +9288,7 @@ async function start(){
     const tile = matches[0].closest('.subject-card, .card, .tile, .quick-card') || matches[0];
     tile.remove();
   }
-  function hideAdminShortcut() {
-    const admin = document.getElementById('novaAdminButton');
-    if (admin) { admin.hidden = true; admin.style.display = 'none'; }
-  }
-  function cleanup() { hideAdminShortcut(); removeEndocrineTile(); }
+  function cleanup() { removeEndocrineTile(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cleanup, { once: true });
   else cleanup();
   const observer = new MutationObserver(cleanup);
