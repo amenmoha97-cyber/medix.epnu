@@ -2361,7 +2361,8 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
 
     <div id="audioPlayerModal" class="modal" style="display:none;">
         <div class="modal-content">
-            <button class="close-btn" onclick="closeAudioPlayer()">إغلاق</button>
+            <button class="close-btn" onclick="minimizeAudioPlayer()" title="تصغير المشغل">تصغير</button>
+            <button class="close-btn" style="margin-inline-start:8px;background:transparent;border:1px solid var(--border-gold);color:var(--gold-primary)" onclick="closeAudioPlayer()">إغلاق</button>
             <div class="audio-player-body">
                 <div class="audio-cover"><i class="fa-solid fa-headphones"></i></div>
                 <div>
@@ -2372,6 +2373,15 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                     <span class="audio-time" id="audioCurrentTime">0:00</span>
                     <div class="audio-progress-bar" id="audioProgressBar"><div class="audio-progress-fill" id="audioProgressFill"></div></div>
                     <span class="audio-time" id="audioDuration">0:00</span>
+                </div>
+                <div class="audio-study-tools">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                        <strong style="color:var(--gold-primary);font-size:.9rem">ملاحظات وعلامات المحاضرة</strong>
+                        <button class="audio-status-btn" type="button" onclick="audioAddMarker()"><i class="fa-solid fa-bookmark"></i> حفظ نقطة الاستماع</button>
+                    </div>
+                    <textarea id="audioNoteInput" class="audio-note-input" placeholder="اكتب ملاحظة مرتبطة بالثانية الحالية من التسجيل..."></textarea>
+                    <div class="audio-note-actions"><span id="audioNoteTimestamp" style="font-size:.75rem;color:var(--beige-light)">عند 0:00</span><button class="audio-status-btn" type="button" onclick="audioSaveNote()"><i class="fa-solid fa-plus"></i> حفظ الملاحظة</button></div>
+                    <div id="audioNotesList" class="audio-note-list" aria-live="polite"></div>
                 </div>
                 <div class="audio-controls">
                     <button class="audio-ctrl-btn" onclick="audioSeek(-10)" title="-10s"><i class="fa-solid fa-rotate-left"></i></button>
@@ -2393,6 +2403,11 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         </div>
     </div>
 
+    <div id="audioMiniPlayer" aria-label="مشغل صوت مصغر">
+        <button class="audio-mini-play" id="audioMiniPlayBtn" type="button" onclick="audioTogglePlay()" aria-label="تشغيل أو إيقاف"><i class="fa-solid fa-pause"></i></button>
+        <div class="audio-mini-meta" onclick="restoreAudioPlayer()" role="button" tabindex="0"><span class="audio-mini-title" id="audioMiniTitle">التسجيل الصوتي</span><span class="audio-mini-subtitle" id="audioMiniSubtitle">MEDIX</span></div>
+        <button class="audio-mini-close" type="button" onclick="closeAudioPlayer()" aria-label="إغلاق المشغل"><i class="fa-solid fa-xmark"></i></button>
+    </div>
     <div id="telegramRecordModal" class="modal" style="display:none;">
         <div class="modal-content" style="max-width:760px;width:min(760px,96vw);">
             <button class="close-btn" onclick="document.getElementById('telegramRecordModal').style.display='none'">إغلاق</button>
@@ -3347,8 +3362,12 @@ document.addEventListener('click', event => {
             if(request!==mxAudioRequest||modal.style.display!=="flex")return;
             audioEl.src = target;
             audioEl.playbackRate = 1;
-            audioEl.currentTime = 0;
-            document.getElementById('audioProgressFill').style.width = '0%';
+            const savedAudioState=mxGetAudioState(url);
+            audioEl.currentTime = savedAudioState && Number.isFinite(savedAudioState.position) ? Math.max(0,savedAudioState.position) : 0;
+            document.getElementById('audioProgressFill').style.width = (audioEl.duration ? (audioEl.currentTime/audioEl.duration*100) : 0) + '%';
+            document.getElementById('audioNoteInput').value='';
+            mxRenderAudioNotes(url);
+            mxUpdateAudioMini();
             document.getElementById('audioCurrentTime').innerText = '0:00';
             document.getElementById('audioDuration').innerText = '0:00';
             document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
@@ -3357,6 +3376,8 @@ document.addEventListener('click', event => {
                 const pct = audioEl.duration ? (audioEl.currentTime / audioEl.duration) * 100 : 0;
                 document.getElementById('audioProgressFill').style.width = pct + '%';
                 document.getElementById('audioCurrentTime').innerText = formatAudioTime(audioEl.currentTime);
+                mxSaveAudioPosition();
+                const stamp=document.getElementById('audioNoteTimestamp');if(stamp)stamp.textContent='عند '+formatAudioTime(audioEl.currentTime);
             };
             audioEl.onended = () => { document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; };
             audioEl.play().catch(() => { document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; });
@@ -3365,20 +3386,39 @@ document.addEventListener('click', event => {
             updateAudioStatusButtons();
         }
         function closeAudioPlayer() {
+            mxSaveAudioPosition();
             ++mxAudioRequest;
             if (audioEl) { audioEl.pause(); audioEl.src = ''; }
             if(mxOfflineAudioUrl){URL.revokeObjectURL(mxOfflineAudioUrl);mxOfflineAudioUrl='';}
             document.getElementById('audioPlayerModal').style.display = 'none';
+            document.getElementById('audioMiniPlayer')?.classList.remove('active');
         }
+        function mxAudioStateKey(url){return 'medix_audio_state:'+getUserKey()+':'+btoa(unescape(encodeURIComponent(String(url||'')))).replace(/=+$/,'').slice(0,180);}
+        function mxGetAudioState(url){try{return JSON.parse(localStorage.getItem(mxAudioStateKey(url))||'null')}catch(e){return null}}
+        function mxSaveAudioPosition(){const url=medixCurrentAudioDownload?.url;if(!url||!audioEl)return;try{const old=mxGetAudioState(url)||{};localStorage.setItem(mxAudioStateKey(url),JSON.stringify({...old,position:Number(audioEl.currentTime)||0,duration:Number(audioEl.duration)||old.duration||0,updatedAt:Date.now()}));}catch(e){}}
+        function minimizeAudioPlayer(){if(!audioEl||!audioEl.src)return;mxSaveAudioPosition();document.getElementById('audioPlayerModal').style.display='none';document.getElementById('audioMiniPlayer').classList.add('active');mxUpdateAudioMini();}
+        function restoreAudioPlayer(){if(!audioEl||!audioEl.src)return;document.getElementById('audioMiniPlayer').classList.remove('active');document.getElementById('audioPlayerModal').style.display='flex';}
+        function mxUpdateAudioMini(){const mini=document.getElementById('audioMiniPlayer');if(!mini||!audioEl?.src)return;document.getElementById('audioMiniTitle').textContent=document.getElementById('audioTitle')?.textContent||'التسجيل الصوتي';document.getElementById('audioMiniSubtitle').textContent=document.getElementById('audioSubtitle')?.textContent||'MEDIX';document.getElementById('audioMiniPlayBtn').innerHTML=audioEl.paused?'<i class="fa-solid fa-play"></i>':'<i class="fa-solid fa-pause"></i>';}
+        function mxAudioNotesKey(url){return 'medix_audio_notes:'+getUserKey()+':'+btoa(unescape(encodeURIComponent(String(url||'')))).replace(/=+$/,'').slice(0,180);}
+        function mxGetAudioNotes(url){try{return JSON.parse(localStorage.getItem(mxAudioNotesKey(url))||'[]')}catch(e){return []}}
+        function mxSaveAudioNotes(url,items){try{localStorage.setItem(mxAudioNotesKey(url),JSON.stringify(items))}catch(e){alert('مساحة التخزين المحلية ممتلئة؛ تعذر حفظ الملاحظة.');}}
+        function mxRenderAudioNotes(url){const list=document.getElementById('audioNotesList');if(!list)return;const items=mxGetAudioNotes(url);list.innerHTML=items.length?items.map((n,i)=>'<div class="audio-note-item"><button type="button" onclick="audioJumpToNote('+Number(n.time||0)+')" title="الانتقال للنقطة">'+formatAudioTime(Number(n.time)||0)+'</button><span>'+escapeHtml(n.text||'نقطة محفوظة')+'</span><button type="button" onclick="audioDeleteNote('+i+')" aria-label="حذف الملاحظة"><i class="fa-solid fa-trash"></i></button></div>').join(''):'<div style="font-size:.78rem;color:var(--beige-light);opacity:.7;text-align:center;padding:5px">لا توجد علامات أو ملاحظات بعد.</div>';}
+        function audioAddMarker(){if(!audioEl||!medixCurrentAudioDownload?.url)return;const url=medixCurrentAudioDownload.url,items=mxGetAudioNotes(url);items.push({time:Math.floor(audioEl.currentTime||0),text:'نقطة مهمة',kind:'marker',createdAt:Date.now()});mxSaveAudioNotes(url,items);mxRenderAudioNotes(url);}
+        function audioSaveNote(){if(!audioEl||!medixCurrentAudioDownload?.url)return;const input=document.getElementById('audioNoteInput'),value=String(input?.value||'').trim();if(!value){input?.focus();return;}const url=medixCurrentAudioDownload.url,items=mxGetAudioNotes(url);items.push({time:Math.floor(audioEl.currentTime||0),text:value,kind:'note',createdAt:Date.now()});mxSaveAudioNotes(url,items);input.value='';mxRenderAudioNotes(url);}
+        function audioDeleteNote(index){const url=medixCurrentAudioDownload?.url;if(!url)return;const items=mxGetAudioNotes(url);items.splice(index,1);mxSaveAudioNotes(url,items);mxRenderAudioNotes(url);}
+        function audioJumpToNote(time){if(!audioEl)return;audioEl.currentTime=Math.max(0,Math.min(Number(audioEl.duration)||Number(time),Number(time)||0));restoreAudioPlayer();if(audioEl.paused)audioTogglePlay();}
+        document.addEventListener('visibilitychange',()=>{if(document.hidden)mxSaveAudioPosition();});
+        window.addEventListener('pagehide',mxSaveAudioPosition);
         function audioTogglePlay() {
             if (!audioEl) return;
             if (audioEl.paused) {
-                audioEl.play();
+                audioEl.play().catch(()=>{});
                 document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
             } else {
                 audioEl.pause();
                 document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
             }
+            mxUpdateAudioMini();
         }
         function audioSeek(seconds) {
             if (!audioEl || !audioEl.duration) return;
@@ -8854,6 +8894,41 @@ async function start(){
   }
   #novaWeeklyOpen i { font-size: 16px !important; }
 }
+
+        /* MEDIX premium audio player */
+        #audioPlayerModal .modal-content{position:relative;max-width:680px;width:min(680px,94vw);max-height:min(92dvh,900px);overflow-y:auto;padding:clamp(18px,3vw,30px);border:1px solid rgba(220,190,112,.58);background:radial-gradient(ellipse at 50% 0%,rgba(194,153,62,.13),transparent 48%),linear-gradient(145deg,#171817,#0e1011 72%);box-shadow:0 28px 90px rgba(0,0,0,.68),0 0 42px rgba(212,175,55,.08)}
+        .audio-player-body{gap:18px}
+        .audio-cover{height:clamp(112px,22vw,174px);position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(222,190,105,.2),rgba(212,175,55,.035) 58%,transparent 78%),linear-gradient(135deg,#24231d,#121313);font-size:clamp(2.8rem,7vw,4.2rem);box-shadow:inset 0 1px rgba(255,255,255,.05)}
+        .audio-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.035) 48%,transparent 70%);pointer-events:none}
+        .audio-title{font-size:clamp(1.15rem,3vw,1.45rem);line-height:1.5;overflow-wrap:anywhere}
+        .audio-subtitle{line-height:1.8}
+        .audio-progress-wrap{gap:12px}.audio-progress-bar{height:10px;position:relative;touch-action:pan-y}
+        .audio-progress-bar:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.11) 0 2px,transparent 2px 7px);opacity:.5}
+        .audio-progress-fill{position:relative;z-index:1;transition:width .12s linear}
+        .audio-ctrl-btn{width:46px;height:46px}.audio-ctrl-btn.play-btn{width:66px;height:66px;box-shadow:0 7px 24px rgba(212,175,55,.2)}
+        .audio-speed-wrap{flex-wrap:wrap;gap:8px}.audio-speed-btn{min-width:54px;padding:.5rem .85rem}
+        .audio-status-wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.audio-status-btn{min-height:42px;padding:.55rem .95rem;border-radius:24px}
+        .audio-study-tools{display:grid;grid-template-columns:1fr;gap:10px;margin-top:2px;padding-top:16px;border-top:1px solid var(--border-gold)}
+        .audio-note-input{width:100%;min-height:74px;resize:vertical;background:rgba(0,0,0,.24);color:var(--beige-main);border:1px solid var(--border-gold);border-radius:12px;padding:11px 13px;font:inherit;line-height:1.7}
+        .audio-note-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+        .audio-note-list{display:flex;flex-direction:column;gap:7px;max-height:150px;overflow:auto}
+        .audio-note-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(212,175,55,.2);border-radius:10px;background:rgba(255,255,255,.025)}
+        .audio-note-item button{background:transparent;border:0;color:var(--gold-primary);cursor:pointer}
+        .audio-note-item span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.82rem;color:var(--beige-light)}
+        #audioMiniPlayer{position:fixed;z-index:1450;bottom:18px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 28px));display:none;align-items:center;gap:12px;padding:11px 14px;border:1px solid rgba(220,190,112,.55);border-radius:18px;background:rgba(17,19,20,.96);backdrop-filter:blur(18px);box-shadow:0 12px 42px rgba(0,0,0,.55)}
+        #audioMiniPlayer.active{display:flex}.audio-mini-play{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:50%;background:var(--gold-primary);color:#17130a;cursor:pointer}
+        .audio-mini-meta{flex:1;min-width:0;cursor:pointer}.audio-mini-title{display:block;color:#f5ebd7;font-size:.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .audio-mini-subtitle{display:block;color:#b8ad96;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .audio-mini-close{border:0;background:transparent;color:#d9cba9;padding:8px;cursor:pointer}
+        [data-theme="light"] #audioMiniPlayer{background:rgba(255,252,247,.97)}[data-theme="light"] .audio-mini-title{color:#29251f}[data-theme="light"] .audio-note-input{background:#fff;color:#29251f}
+        @media(max-width:600px){
+          #audioPlayerModal{padding:10px!important;align-items:flex-end!important}
+          #audioPlayerModal .modal-content{width:100%;max-width:none;max-height:92dvh;border-radius:22px 22px 14px 14px;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+          .audio-player-body{gap:15px}.audio-cover{height:112px;border-radius:15px}.audio-progress-wrap{gap:7px}.audio-time{min-width:36px;font-size:.7rem}
+          .audio-ctrl-btn{width:44px;height:44px}.audio-ctrl-btn.play-btn{width:62px;height:62px}.audio-speed-btn{min-width:50px;padding:.48rem .7rem}
+          #audioMiniPlayer{bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100vw - 20px);padding:9px 11px}
+        }
+
 </style>
 
 </body>
