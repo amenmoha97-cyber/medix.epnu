@@ -9283,5 +9283,87 @@ async function start(){
 
 </style>
 
+
+<style id="medix-premium-resume-card">
+/* Premium resume tile — visual-only enhancement; keep the existing resume action/data intact. */
+#dashResumeLastFile.dash-resume-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:96px;padding:18px 22px;margin:0 0 20px;gap:17px;
+  border:1px solid rgba(221,190,112,.38);border-radius:20px;
+  background:
+    radial-gradient(ellipse at 92% 50%,rgba(215,180,98,.14),transparent 38%),
+    linear-gradient(112deg,rgba(26,27,27,.98),rgba(19,20,21,.98) 58%,rgba(31,29,23,.98));
+  box-shadow:inset 0 1px 0 rgba(255,245,213,.07),0 12px 30px rgba(0,0,0,.22);
+  color:#f3ead4;text-align:right;
+}
+#dashResumeLastFile.dash-resume-card:before{
+  content:"";position:absolute;inset:0 auto 0 0;width:3px;
+  background:linear-gradient(180deg,transparent,#e0bd70 22%,#b88b3e 78%,transparent);
+  opacity:.9;pointer-events:none;
+}
+#dashResumeLastFile.dash-resume-card:after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.035) 50%,transparent 72%);
+  transform:translateX(-100%);transition:transform .65s ease;pointer-events:none;
+}
+#dashResumeLastFile.dash-resume-card:hover{
+  transform:translateY(-2px);border-color:rgba(230,197,119,.72);
+  box-shadow:inset 0 1px 0 rgba(255,245,213,.1),0 16px 34px rgba(0,0,0,.3),0 0 22px rgba(212,175,55,.09);
+}
+#dashResumeLastFile.dash-resume-card:hover:after{transform:translateX(100%)}
+#dashResumeLastFile .dash-resume-icon{
+  position:relative;width:54px;height:54px;flex:0 0 54px;border-radius:17px;
+  background:linear-gradient(145deg,#f0d58e 0%,#d4af55 52%,#a77b32 100%);
+  color:#17140d;font-size:18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 7px 18px rgba(212,175,55,.2);
+}
+#dashResumeLastFile .dash-resume-icon:after{
+  content:"";position:absolute;inset:5px;border:1px solid rgba(55,39,13,.2);border-radius:12px;
+}
+#dashResumeLastFile .dash-resume-copy{gap:5px}
+#dashResumeLastFile .dash-resume-copy strong{
+  display:flex;align-items:center;gap:8px;font-size:.91rem;font-weight:800;
+  color:#e4c579;letter-spacing:.01em;
+}
+#dashResumeLastFile .dash-resume-copy strong:before{
+  content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;
+  background:#dfbd70;box-shadow:0 0 10px rgba(223,189,112,.6);
+}
+#dashResumeLastFile .dash-resume-copy span{
+  color:#f7f3e9;font-size:1.02rem;font-weight:750;line-height:1.45;
+}
+#dashResumeLastFile .dash-resume-copy small{
+  color:rgba(220,216,205,.64);font-size:.76rem;line-height:1.5;opacity:1;
+}
+#dashResumeLastFile .dash-resume-arrow{
+  width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;
+  border:1px solid rgba(220,190,118,.23);border-radius:50%;
+  background:rgba(212,175,55,.07);color:#dfbd70;font-size:14px;
+  transition:transform .2s ease,background .2s ease;
+}
+#dashResumeLastFile:hover .dash-resume-arrow{transform:translateX(-3px);background:rgba(212,175,55,.14)}
+[data-theme="light"] #dashResumeLastFile.dash-resume-card{
+  background:radial-gradient(ellipse at 92% 50%,rgba(212,175,55,.12),transparent 42%),linear-gradient(112deg,#fffdf8,#f5f0e5);
+  border-color:rgba(160,125,54,.35);color:#29251f;
+  box-shadow:inset 0 1px 0 #fff,0 10px 26px rgba(65,48,17,.09);
+}
+[data-theme="light"] #dashResumeLastFile .dash-resume-copy span{color:#29251f}
+[data-theme="light"] #dashResumeLastFile .dash-resume-copy small{color:#746b5a}
+@media(max-width:600px){
+  #dashResumeLastFile.dash-resume-card{min-height:84px;padding:13px 14px;gap:11px;border-radius:17px;margin-bottom:15px}
+  #dashResumeLastFile .dash-resume-icon{width:46px;height:46px;flex-basis:46px;border-radius:14px}
+  #dashResumeLastFile .dash-resume-icon:after{inset:4px;border-radius:10px}
+  #dashResumeLastFile .dash-resume-copy{gap:3px}
+  #dashResumeLastFile .dash-resume-copy strong{font-size:.82rem}
+  #dashResumeLastFile .dash-resume-copy span{font-size:.9rem}
+  #dashResumeLastFile .dash-resume-copy small{font-size:.68rem}
+  #dashResumeLastFile .dash-resume-arrow{width:30px;height:30px;flex-basis:30px}
+}
+@media(prefers-reduced-motion:reduce){
+  #dashResumeLastFile.dash-resume-card,#dashResumeLastFile.dash-resume-card:after,
+  #dashResumeLastFile .dash-resume-arrow{transition:none}
+}
+</style>
+
 </body>
 </html>
