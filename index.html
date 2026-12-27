@@ -2112,7 +2112,15 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                 <div class="dash-stat-card"><div class="dash-stat-icon"><svg class="medix-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-5 0-8-3-8-7 0-3 2-6 5-8 0 3 1 5 3 6 0-5 2-8 4-10 0 5 5 8 5 13 0 4-4 6-9 6zM12 21c-3-1-4-3-3-5 1-2 3-3 4-5 0 3 4 5 3 8"/></svg></div><div class="dash-stat-value" id="n2DashStreak">0</div><div class="dash-stat-label">سلسلة المذاكرة</div><div class="dash-stat-desc">Study Streak · أيام</div></div>
                 <div class="dash-stat-card"><div class="dash-stat-icon"><svg class="medix-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg></div><div class="dash-stat-value" id="n2DashFocus">0</div><div class="dash-stat-label">دقائق التركيز</div><div class="dash-stat-desc">Focus minutes</div></div>
             </div>
-            </div></div><div class="home-overview medix-home-activities"><details class="medix-feature-panel" id="medixWeeklyReport">
+            </div>
+            <section class="medix-smart-panel" id="medixSmartDashboard" aria-label="مساحة متابعة التعلم">
+              <div class="medix-smart-heading"><div><span class="medix-overline">YOUR LEARNING SPACE</span><h2>كمّل رحلتك التعليمية</h2><p>آخر الملفات التي فتحتها، وتقدمك في المواد الأساسية.</p></div><span class="medix-smart-live"><i></i> مساحتك الدراسية</span></div>
+              <div class="medix-smart-columns">
+                <section class="medix-smart-card"><div class="medix-smart-card-head"><h3><i class="fa-regular fa-clock"></i> فتحتها مؤخرًا</h3><span>آخر 3 ملفات</span></div><div id="medixDashboardRecent" class="medix-dashboard-recent"><p class="medix-smart-empty">ستظهر هنا الملفات التي تفتحها أثناء المذاكرة.</p></div></section>
+                <section class="medix-smart-card"><div class="medix-smart-card-head"><h3><i class="fa-solid fa-chart-line"></i> تقدم المواد</h3><span>أعلى 3 مواد</span></div><div id="medixDashboardSubjects" class="medix-dashboard-subjects"><p class="medix-smart-empty">ابدأ بمذاكرة الملفات لتظهر نسبة تقدمك هنا.</p></div></section>
+              </div>
+            </section>
+            </div><div class="home-overview medix-home-activities"><details class="medix-feature-panel" id="medixWeeklyReport">
                 <summary><i class="fa-solid fa-chart-column"></i> تقريري الأسبوعي</summary>
                 <div id="medixWeeklyContent" class="medix-feature-grid"></div>
                 <button type="button" class="n2-btn" onclick="downloadMedixWeeklyReport()">تنزيل التقرير</button>
@@ -5228,8 +5236,26 @@ document.addEventListener('click', event => {
             }
         }
 
-        function renderHomeOverview() {
+        function renderMedixSmartDashboard(){
+ const recentHost=document.getElementById('medixDashboardRecent'),subjectHost=document.getElementById('medixDashboardSubjects');
+ if(recentHost){
+  let recent=[];try{recent=medixFeatureRead('recent',[])}catch(_){}
+  recent=(Array.isArray(recent)?recent:[]).filter(f=>f&&f.url&&mxBlockCanOpen(f.block)&&mxResourceCanOpen(f.url));
+  const seen=new Set();recent=recent.filter(f=>{const k=medixResourceKey(f.url);if(seen.has(k))return false;seen.add(k);return true}).slice(0,3);
+  recentHost.replaceChildren();
+  if(!recent.length){const e=document.createElement('p');e.className='medix-smart-empty';e.textContent='لسه مفيش ملفات اتفتحت مؤخرًا. افتح أول محاضرة وهتظهر هنا.';recentHost.append(e);}
+  recent.forEach(file=>{const b=document.createElement('button');b.type='button';b.className='medix-recent-learning';const icon=document.createElement('span');icon.className='medix-recent-icon';const glyph=document.createElement('i');glyph.className='fa-solid '+(isAudioUrl(file.url)||file.fileType==='audio'?'fa-headphones':file.fileType==='record'?'fa-microphone-lines':'fa-file-pdf');icon.append(glyph);const copy=document.createElement('span');copy.className='medix-recent-copy';const title=document.createElement('strong');title.textContent=file.name||'ملف دراسي';const meta=document.createElement('small');meta.textContent=[file.subject,file.block,file.type||file.subType].filter(Boolean).join(' · ');copy.append(title,meta);const arrow=document.createElement('i');arrow.className='fa-solid fa-arrow-up-left';b.append(icon,copy,arrow);b.onclick=()=>openMedixFeatureFile(file);recentHost.append(b);});
+ }
+ if(subjectHost){
+  subjectHost.replaceChildren();const subjects=(Array.isArray(coreSubjects)?coreSubjects:[]).map(s=>({subject:s,progress:computeSubjectProgress(s.name)})).filter(x=>x.progress>0).sort((a,b)=>b.progress-a.progress).slice(0,3);
+  if(!subjects.length){const e=document.createElement('p');e.className='medix-smart-empty';e.textContent='ابدأ بمذاكرة ملفات المواد لتظهر نسبة تقدمك هنا.';subjectHost.append(e);}
+  subjects.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='medix-subject-progress-row';b.onclick=()=>openSubject(x.subject.name);const top=document.createElement('span');top.className='medix-subject-progress-top';const name=document.createElement('strong');name.textContent=x.subject.name;const pct=document.createElement('b');pct.textContent=x.progress+'%';top.append(name,pct);const track=document.createElement('span');track.className='medix-subject-progress-track';const fill=document.createElement('i');fill.style.width=x.progress+'%';track.append(fill);b.append(top,track);subjectHost.append(b);});
+ }
+}
+
+function renderHomeOverview() {
             renderDashboardLastOpened();
+            renderMedixSmartDashboard();
             updateDashboardStats();
             updateDashExamCard();
             const streak = document.getElementById('n2DashStreak');
@@ -10127,6 +10153,21 @@ html[data-theme="light"] #coreSection .subject-resource-counts span{
 .audio-mini-skip:hover{border-color:rgba(220,190,112,.75);background:rgba(220,190,112,.1)}
 .audio-mini-meta{min-width:0}
 @media(max-width:520px){#audioMiniPlayer{gap:7px;padding:8px}.audio-mini-skip{min-width:30px;height:31px;font-size:.62rem}.audio-mini-play{width:38px;height:38px;flex-basis:38px}.audio-mini-title{font-size:.78rem}}
+</style>
+<style id="medix-smart-student-dashboard">
+.medix-smart-panel{margin:20px 0 8px;padding:clamp(15px,2vw,22px);border:1px solid rgba(212,175,55,.23);border-radius:22px;background:radial-gradient(ellipse at 100% 0%,rgba(212,175,55,.09),transparent 40%),linear-gradient(145deg,rgba(30,29,24,.96),rgba(16,19,19,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 14px 32px rgba(0,0,0,.16)}
+.medix-smart-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:17px}.medix-smart-heading h2{margin:4px 0 3px;color:var(--beige-main);font-size:clamp(18px,2vw,23px);font-weight:850}.medix-smart-heading p{margin:0;color:var(--beige-light);font-size:12px;opacity:.78}
+.medix-smart-live{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(212,175,55,.22);border-radius:999px;color:var(--gold-primary);font-size:10px;white-space:nowrap}.medix-smart-live i{width:6px;height:6px;border-radius:50%;background:#8fc69a;box-shadow:0 0 9px rgba(143,198,154,.6)}
+.medix-smart-columns{display:grid;grid-template-columns:1.1fr .9fr;gap:13px}.medix-smart-card{min-width:0;padding:14px;border:1px solid rgba(212,175,55,.15);border-radius:16px;background:rgba(255,255,255,.018)}
+.medix-smart-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.medix-smart-card-head h3{display:flex;align-items:center;gap:8px;margin:0;color:var(--beige-main);font-size:13px;font-weight:800}.medix-smart-card-head h3 i{color:var(--gold-primary)}.medix-smart-card-head>span{color:var(--beige-light);font-size:10px;opacity:.65}
+.medix-dashboard-recent,.medix-dashboard-subjects{display:grid;gap:7px}.medix-recent-learning,.medix-subject-progress-row{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:9px;border:1px solid rgba(212,175,55,.12);border-radius:12px;background:rgba(255,255,255,.018);color:var(--beige-main);text-align:right;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}.medix-recent-learning:hover,.medix-subject-progress-row:hover{border-color:rgba(212,175,55,.42);background:rgba(212,175,55,.055);transform:translateY(-1px)}
+.medix-recent-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(212,175,55,.25);border-radius:10px;background:rgba(212,175,55,.08);color:var(--gold-primary)}
+.medix-recent-copy{display:grid;gap:3px;flex:1;min-width:0}.medix-recent-copy strong{overflow:hidden;color:var(--beige-main);font-size:11px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}.medix-recent-copy small{overflow:hidden;color:var(--beige-light);font-size:9px;opacity:.7;text-overflow:ellipsis;white-space:nowrap}
+.medix-subject-progress-row{display:grid;gap:8px}.medix-subject-progress-top{display:flex;justify-content:space-between;gap:8px}.medix-subject-progress-top strong{overflow:hidden;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.medix-subject-progress-top b{color:var(--gold-primary);font-size:11px;font-variant-numeric:tabular-nums}.medix-subject-progress-track{display:block;height:5px;overflow:hidden;border-radius:10px;background:rgba(255,255,255,.08)}.medix-subject-progress-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#9c762f,#e2c477)}
+.medix-smart-empty{margin:0;padding:16px 8px;color:var(--beige-light);font-size:11px;line-height:1.8;opacity:.7;text-align:center}
+html[data-theme="light"] .medix-smart-panel{background:radial-gradient(ellipse at 100% 0%,rgba(212,175,55,.1),transparent 40%),linear-gradient(145deg,#fffdf7,#f3efe5);border-color:rgba(155,120,45,.22)}html[data-theme="light"] .medix-smart-card{background:rgba(255,255,255,.62);border-color:rgba(155,120,45,.14)}html[data-theme="light"] .medix-recent-learning,html[data-theme="light"] .medix-subject-progress-row{background:rgba(255,255,255,.72);border-color:rgba(155,120,45,.16)}
+@media(max-width:700px){.medix-smart-columns{grid-template-columns:1fr}.medix-smart-heading{align-items:flex-start}.medix-smart-live{font-size:9px;padding:6px 8px}.medix-smart-card{padding:11px}.medix-smart-panel{padding:13px;border-radius:17px}}
+@media(prefers-reduced-motion:reduce){.medix-recent-learning,.medix-subject-progress-row{transition:none}}
 </style>
 </body>
 </html>
