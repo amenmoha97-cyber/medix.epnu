@@ -3361,39 +3361,57 @@ document.addEventListener('click', event => {
                 mxDrawAudioVisualizer();
             }catch(error){console.warn('MEDIX audio visualizer unavailable:',error);mxDrawAudioVisualizerIdle();}
         }
-        function mxDrawAudioVisualizerIdle(){
-            const canvas=document.getElementById('audioVisualizerCanvas');if(!canvas)return;
+        function mxRenderECGVisualizer(canvas,energy=.12,bass=.12,active=false){
+            if(!canvas)return;
             const ctx=canvas.getContext('2d');if(!ctx)return;
-            const w=canvas.width=canvas.clientWidth*(window.devicePixelRatio||1),h=canvas.height=canvas.clientHeight*(window.devicePixelRatio||1);
-            ctx.clearRect(0,0,w,h);const count=42,gap=w*.009,bw=(w-gap*(count-1))/count;
-            for(let i=0;i<count;i++){const envelope=.12+.13*Math.sin(i*.48);const bh=h*envelope;const x=i*(bw+gap),y=(h-bh)/2;
-                const g=ctx.createLinearGradient(0,y,0,y+bh);g.addColorStop(0,'rgba(242,211,126,.45)');g.addColorStop(1,'rgba(171,126,35,.75)');
-                ctx.fillStyle=g;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,bw,bh,bw/2):ctx.rect(x,y,bw,bh);ctx.fill();}
+            const dpr=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;
+            if(!w||!h)return;
+            if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+            ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+            // Subtle clinical ECG grid, kept within the MEDIX gold palette.
+            ctx.strokeStyle='rgba(218,179,83,.075)';ctx.lineWidth=.6;
+            const small=14,large=70;
+            for(let x=0;x<=w;x+=small){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+            for(let y=0;y<=h;y+=small){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+            ctx.strokeStyle='rgba(218,179,83,.12)';ctx.lineWidth=.8;
+            for(let x=0;x<=w;x+=large){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+            for(let y=0;y<=h;y+=large){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+            const mid=h*.53,period=w/(3.2+Math.min(.9,bass)*1.6),amp=Math.min(h*.39,h*(.16+energy*.52))*(active?1:.28);
+            const shift=active?(performance.now()*.035)%period:0;
+            const ecg=(x)=>{
+                const phase=((x+shift)%period)/period;
+                const gauss=(at,width,height)=>height*Math.exp(-Math.pow((phase-at)/width,2));
+                // P wave, sharp QRS complex, and T wave: stylized ECG morphology.
+                return gauss(.19,.055,.13)+gauss(.385,.018,-.16)+gauss(.415,.012,1.05)+gauss(.445,.022,-.28)+gauss(.69,.105,.31);
+            };
+            ctx.beginPath();
+            for(let x=0;x<=w;x+=2){
+                const y=mid-ecg(x)*amp;
+                if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+            }
+            const gradient=ctx.createLinearGradient(0,mid,0,mid-amp);
+            gradient.addColorStop(0,'#9c762e');gradient.addColorStop(.45,'#d7b65f');gradient.addColorStop(1,'#fff0b5');
+            ctx.strokeStyle=gradient;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
+            ctx.shadowColor='rgba(230,190,91,.58)';ctx.shadowBlur=active?10:3;ctx.stroke();ctx.shadowBlur=0;
+            // Fine baseline for a clean medical-monitor appearance.
+            ctx.strokeStyle='rgba(235,211,151,.22)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(w,mid);ctx.stroke();
+        }
+        function mxDrawAudioVisualizerIdle(){
+            const canvas=document.getElementById('audioVisualizerCanvas');
+            mxRenderECGVisualizer(canvas,.10,.10,false);
         }
         function mxDrawAudioVisualizer(){
             if(mxVisualizerFrame)return;
             const canvas=document.getElementById('audioVisualizerCanvas');if(!canvas||!mxVisualizerAnalyser)return;
-            const ctx=canvas.getContext('2d');if(!ctx)return;
             const draw=()=>{
                 mxVisualizerFrame=requestAnimationFrame(draw);
                 if(!document.getElementById('audioVisualizerCanvas')){cancelAnimationFrame(mxVisualizerFrame);mxVisualizerFrame=0;return;}
-                const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
-                if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
-                ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
                 mxVisualizerAnalyser.getByteFrequencyData(mxVisualizerData);
-                const count=48,gap=2,bw=(w-gap*(count-1))/count,mid=h/2;
-                for(let i=0;i<count;i++){
-                    const bin=Math.min(mxVisualizerData.length-1,Math.floor(Math.pow(i/(count-1),1.65)*(mxVisualizerData.length-1)));
-                    const energy=mxVisualizerData[bin]/255;
-                    const boost=mxVisualizerActive?energy:energy*.18;
-                    const envelope=.08+boost*.88;
-                    const bh=Math.max(3,h*envelope),x=i*(bw+gap),y=mid-bh/2;
-                    const grad=ctx.createLinearGradient(0,y,0,y+bh);
-                    grad.addColorStop(0,'#f7df9b');grad.addColorStop(.52,'#d6ae50');grad.addColorStop(1,'#8e6826');
-                    ctx.fillStyle=grad;ctx.shadowColor='rgba(218,179,83,.34)';ctx.shadowBlur=mxVisualizerActive?7:2;
-                    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,bw/2);else ctx.rect(x,y,bw,bh);ctx.fill();
-                }
-                ctx.shadowBlur=0;
+                let total=0,bassTotal=0;
+                for(let i=0;i<mxVisualizerData.length;i++){const v=mxVisualizerData[i]/255;total+=v;if(i<Math.max(3,mxVisualizerData.length*.12))bassTotal+=v;}
+                const energy=total/mxVisualizerData.length,bass=bassTotal/Math.max(3,mxVisualizerData.length*.12);
+                // Loudness controls ECG height; low-frequency energy subtly changes beat spacing.
+                mxRenderECGVisualizer(canvas,energy,bass,mxVisualizerActive);
             };
             draw();
         }
@@ -9159,6 +9177,9 @@ async function start(){
             #audioPlayerModal .audio-player-body{gap:14px}
         }
 
+
+        .audio-visualizer-cover{background:radial-gradient(ellipse at 50% 52%,rgba(212,175,55,.09),rgba(15,17,17,.98) 76%)!important}
+        #audioVisualizerCanvas{width:100%;height:100%;min-height:142px}
 </style>
 
 </body>
