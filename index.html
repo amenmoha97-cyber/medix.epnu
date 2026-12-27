@@ -2145,7 +2145,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         </div></div>
         <div class="section-content" id="coreSection">
             <h2 class="section-title">
-                <span>المواد الأساسية (Core Subjects)</span>
+                <span>المواد الأساسية</span>
                 <input type="text" class="search-bar" id="coreSearch" placeholder="بحث في المواد..." oninput="filterCoreSubjects(this.value)">
             </h2>
             <div class="grid-container" id="coreGrid"></div>
@@ -2179,7 +2179,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         </div>
 
         <div class="section-content" id="portfolioSection">
-            <h2 class="section-title">قسم البورتفوليو (Portfolio)</h2>
+            <h2 class="section-title">البورتفوليو</h2>
             <div class="grid-container">
                 <div class="subject-card" data-mx-block="B2" onclick="openPortfolioBlock('B2')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B2 — CVS</h3></div>
                 <div class="subject-card" data-mx-block="B3" onclick="openPortfolioBlock('B3')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B3 — Endocrine &amp; Reproductive</h3></div>
@@ -2190,7 +2190,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
 
         <div class="section-content" id="savedSection">
             <h2 class="section-title">
-                <span><i class="fa-solid fa-star"></i> My Saved Resources — المحفوظات</span>
+                <span><i class="fa-solid fa-star"></i> المحفوظات</span>
                 <span id="savedCount" style="font-size:0.85rem;color:var(--beige-light);opacity:0.8;font-family:var(--font-ui);"></span>
             </h2>
             <div id="savedContent"></div>
@@ -10739,6 +10739,90 @@ html[data-theme="light"] #dynamicSubjectModal .subject-file-state-actions .save-
   flex:0 0 auto !important;
   margin-left:auto !important;
  }
+}
+
+/* MEDIX premium icon treatment — Extra Materials and Portfolio cards */
+#extraSection .extra-tab-content .subject-card,
+#portfolioSection .subject-card{
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ border:1px solid rgba(221,190,112,.28);
+ border-radius:22px;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(231,198,119,.13),transparent 58%),
+  linear-gradient(145deg,rgba(31,32,31,.98),rgba(17,19,20,.99) 72%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.065),0 12px 30px rgba(0,0,0,.22);
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s;
+}
+#extraSection .extra-tab-content .subject-card::before,
+#portfolioSection .subject-card::before{
+ content:"";
+ position:absolute;inset:1px;
+ border-radius:20px;
+ pointer-events:none;
+ background:linear-gradient(125deg,rgba(255,255,255,.075),transparent 34%,transparent 70%,rgba(221,190,112,.045));
+ z-index:-1;
+}
+#extraSection .extra-tab-content .subject-card:hover,
+#portfolioSection .subject-card:hover{
+ transform:translateY(-5px);
+ border-color:rgba(235,205,133,.7);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 18px 38px rgba(0,0,0,.32),0 0 24px rgba(221,190,112,.09);
+}
+#extraSection .extra-tab-content .subject-card>i,
+#portfolioSection .subject-card>i{
+ position:relative;
+ display:grid;
+ place-items:center;
+ width:76px;height:76px;
+ margin:0 auto 13px;
+ border:1px solid rgba(229,199,126,.42);
+ border-radius:22px;
+ background:
+  radial-gradient(circle at 32% 22%,rgba(255,244,204,.28),transparent 42%),
+  linear-gradient(145deg,rgba(224,190,105,.27),rgba(126,91,34,.14) 58%,rgba(28,25,19,.8));
+ color:#f0d58e;
+ font-size:37px;
+ line-height:1;
+ text-shadow:0 1px 0 rgba(255,255,255,.28),0 0 15px rgba(232,196,111,.22);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -7px 14px rgba(0,0,0,.2),0 8px 20px rgba(0,0,0,.25),0 0 22px rgba(221,190,112,.08);
+}
+#extraSection .extra-tab-content .subject-card>i::after,
+#portfolioSection .subject-card>i::after{
+ content:"";
+ position:absolute;inset:5px;
+ border:1px solid rgba(255,239,194,.13);
+ border-radius:17px;
+ pointer-events:none;
+}
+#extraSection .extra-tab-content .subject-card h3,
+#portfolioSection .subject-card h3{
+ color:#f3eee3;
+ font-weight:800;
+ letter-spacing:-.02em;
+ text-shadow:0 1px 12px rgba(0,0,0,.3);
+}
+#portfolioSection .subject-card>i{font-size:39px}
+html[data-theme="light"] #extraSection .extra-tab-content .subject-card,
+html[data-theme="light"] #portfolioSection .subject-card{
+ background:radial-gradient(ellipse at 50% 0%,rgba(194,151,65,.12),transparent 58%),linear-gradient(145deg,#fffefa,#f0eadc);
+ border-color:rgba(159,122,49,.3);
+ box-shadow:inset 0 1px 0 #fff,0 10px 25px rgba(80,60,20,.08);
+}
+html[data-theme="light"] #extraSection .extra-tab-content .subject-card>i,
+html[data-theme="light"] #portfolioSection .subject-card>i{
+ color:#a77a28;
+ border-color:rgba(159,122,49,.38);
+ background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.8),transparent 42%),linear-gradient(145deg,#f7e9c4,#e7d29d 58%,#d9c18a);
+ text-shadow:0 1px 0 rgba(255,255,255,.6);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -6px 12px rgba(117,82,24,.1),0 8px 18px rgba(80,60,20,.1);
+}
+html[data-theme="light"] #extraSection .extra-tab-content .subject-card h3,
+html[data-theme="light"] #portfolioSection .subject-card h3{color:#29251f}
+@media(max-width:600px){
+ #extraSection .extra-tab-content .subject-card>i,
+ #portfolioSection .subject-card>i{width:64px;height:64px;border-radius:19px;font-size:31px}
 }
 </style>
 </body>
