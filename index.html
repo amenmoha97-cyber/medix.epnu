@@ -2097,7 +2097,12 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
             <div class="home-credit"><strong>MEDIX</strong> — FOM-EPNU</div>
         </div>
         <div class="home-overview medix-home-summary" aria-label="نظرة عامة على الدراسة">
-            <div class="n2-heading"><h2>نظرة عامة على الدراسة</h2></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12px"><span role="status" id="mxSyncLabel" style="overflow-wrap:anywhere">في انتظار المزامنة</span><button type="button" class="n2-btn" onclick="syncStudentProgressFromCloud()">مزامنة الآن</button></div>
+            <div class="n2-heading"><h2>نظرة عامة على الدراسة</h2></div>
+            <button type="button" id="dashResumeLastFile" class="dash-resume-card" onclick="openLastOpenedFromDashboard()" hidden>
+                <span class="dash-resume-icon"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
+                <span class="dash-resume-copy"><strong>متابعة آخر ملف</strong><span id="dashResumeLastFileName">آخر ملف فتحته</span><small id="dashResumeLastFileMeta">تابع من حيث توقفت</small></span>
+                <span class="dash-resume-arrow"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
+            </button>
             <div class="dash-stats">
                 <div class="dash-stat-card"><div class="dash-stat-icon"><svg class="medix-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h12a3 3 0 0 1 3 3V20H7a3 3 0 0 1-3-3zM4 17a3 3 0 0 1 3-3h12M11 7v5m-2.5-2.5h5"/></svg></div><div class="dash-stat-value">B2 — CVS</div><div class="dash-stat-label">البلوك الحالي</div><div class="dash-stat-desc">Current Block</div></div>
                 <div class="dash-stat-card"><div class="dash-stat-icon"><svg class="medix-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15l4-5 3 3 6-8m-4 0h4v4"/></svg></div><div class="dash-stat-value" id="dashStatProgress">0%</div><div class="dash-stat-label">التقدم الأكاديمي</div><div class="dash-stat-desc">Academic Progress</div></div>
@@ -3273,6 +3278,26 @@ document.addEventListener('click', event => {
         }
         function getLastOpened() {
             try { const r = localStorage.getItem('nova_last_opened:'+getUserKey()); const item = r ? JSON.parse(r) : null; if(item?.storagePath)rememberMedixDownload(item.url,item.storagePath); return item && !/^B(?:1|6)$/i.test(item.block || '') ? item : null; } catch (e) { return null; }
+        }
+        function renderDashboardLastOpened(){
+            const card=document.getElementById('dashResumeLastFile');
+            if(!card)return;
+            const item=getLastOpened();
+            if(!item||!item.url){card.hidden=true;return;}
+            const name=document.getElementById('dashResumeLastFileName');
+            const meta=document.getElementById('dashResumeLastFileMeta');
+            if(name)name.textContent=item.name||'آخر ملف فتحته';
+            if(meta)meta.textContent=[item.subject,item.block,item.fileType==='audio'?'تسجيل صوتي':item.fileType==='pdf'?'ملف PDF':'ملف دراسي'].filter(Boolean).join(' · ');
+            card.hidden=false;
+        }
+        function openLastOpenedFromDashboard(){
+            const item=getLastOpened();if(!item?.url)return;
+            if(!mxBlockCanOpen(item.block)||!mxResourceCanOpen(item.url))return;
+            const {url,name='ملف دراسي',subject='',block='',type='',subType='',fileType='record'}=item;
+            if(fileType==='audio'||isAudioUrl(url))openAudioPlayer(url,name,subject,block,type,subType);
+            else if(fileType==='pdf')openPDFViewer(url,name,subject,block,type,subType);
+            else if(fileType==='image')openMedixImage(url,name,subject,block,type,subType);
+            else openNOVARecord(url,name,subject,block,type,subType);
         }
         function getSavedResources() {
             try { const r = readMedixScopedLegacy('nova_saved_resources'); const list=(r ? JSON.parse(r) : []).filter(item => !/^B(?:1|6)$/i.test(item.block || '')); list.forEach(item=>{if(item.storagePath)rememberMedixDownload(item.url,item.storagePath);}); return list; } catch (e) { return []; }
@@ -5131,6 +5156,7 @@ document.addEventListener('click', event => {
         }
 
         function renderHomeOverview() {
+            renderDashboardLastOpened();
             updateDashboardStats();
             updateDashExamCard();
             const streak = document.getElementById('n2DashStreak');
@@ -9249,6 +9275,27 @@ async function start(){
             }
             #audioPlayerModal .audio-player-body{gap:14px!important}
         }
+
+
+        .dash-resume-card{
+            width:100%;min-height:82px;display:flex;align-items:center;gap:14px;
+            margin:0 0 16px;padding:15px 18px;border-radius:18px;
+            border:1px solid rgba(212,175,55,.72);
+            background:linear-gradient(105deg,rgba(212,175,55,.20),rgba(212,175,55,.09) 58%,rgba(212,175,55,.15));
+            color:var(--beige-main);text-align:right;cursor:pointer;
+            box-shadow:inset 0 1px 0 rgba(255,232,165,.12),0 8px 24px rgba(0,0,0,.13);
+            transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+        }
+        .dash-resume-card[hidden]{display:none!important}
+        .dash-resume-card:hover{transform:translateY(-2px);border-color:var(--gold-primary);box-shadow:0 10px 28px rgba(212,175,55,.16)}
+        .dash-resume-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:14px;background:var(--gold-primary);color:#17130a;font-size:17px}
+        .dash-resume-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+        .dash-resume-copy strong{font-size:.95rem;font-weight:800;color:var(--gold-primary)}
+        .dash-resume-copy span{font-size:.9rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--beige-main)}
+        .dash-resume-copy small{font-size:.72rem;color:var(--beige-light);opacity:.8}
+        .dash-resume-arrow{font-size:17px;color:var(--gold-primary);padding-inline:5px}
+        [data-theme="light"] .dash-resume-card{color:#29251f;background:linear-gradient(105deg,rgba(212,175,55,.22),rgba(212,175,55,.11))}
+        @media(max-width:600px){.dash-resume-card{min-height:74px;padding:12px;gap:10px}.dash-resume-icon{width:40px;height:40px;flex-basis:40px}.dash-resume-copy span{font-size:.82rem}}
 
 </style>
 
