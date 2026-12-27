@@ -3605,7 +3605,7 @@ document.addEventListener('click', event => {
         function mxRenderAudioLoop(){const readout=document.getElementById('audioLoopReadout');if(readout)readout.textContent=mxAudioLoopState?'A '+formatAudioTime(mxAudioLoopState.a)+'  —  B '+formatAudioTime(mxAudioLoopState.b):'التكرار غير مفعل';['audioSetA','audioSetB'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('active',!!mxAudioLoopState&&(id==='audioSetA'?Number.isFinite(mxAudioLoopState.a):Number.isFinite(mxAudioLoopState.b)));});}
         function audioSetLoopPoint(point){if(!audioEl||!Number.isFinite(audioEl.currentTime))return;const t=audioEl.currentTime;if(point==='A'){mxAudioLoopState={a:t,b:mxAudioLoopState?.b};}else{if(!mxAudioLoopState||!Number.isFinite(mxAudioLoopState.a)){mxAudioLoopState={a:Math.max(0,t-5),b:t};}else if(t<=mxAudioLoopState.a){mxAudioLoopState={a:t,b:mxAudioLoopState.a};}else mxAudioLoopState={a:mxAudioLoopState.a,b:t};}if(Number.isFinite(mxAudioLoopState.a)&&Number.isFinite(mxAudioLoopState.b)&&mxAudioLoopState.b-mxAudioLoopState.a<1){mxAudioLoopState=null;window.novaToast?.('حدد نقطتين بينهما ثانية واحدة على الأقل','warning');}mxRenderAudioLoop();mxRenderAudioTimelineMarkers();mxSaveAudioPosition();}
         function audioClearLoop(){mxAudioLoopState=null;mxRenderAudioLoop();mxRenderAudioTimelineMarkers();mxSaveAudioPosition();}
-        function mxRenderAudioTimelineMarkers(){const bar=document.getElementById('audioProgressBar'),layer=document.getElementById('audioTimelineMarkers');if(!bar||!layer)return;const duration=Number(audioEl?.duration);if(!Number.isFinite(duration)||duration<=0){layer.innerHTML='';return;}const notes=medixCurrentAudioDownload?.url?mxGetAudioNotes(medixCurrentAudioDownload.url):[];const markers=notes.map(n=>({time:Number(n.time)||0,kind:n.kind||'note',label:n.text||'ملاحظة'}));if(mxAudioLoopState){markers.push({time:mxAudioLoopState.a,kind:'loop-a',label:'A'});markers.push({time:mxAudioLoopState.b,kind:'loop-b',label:'B'});}layer.innerHTML=markers.filter(m=>m.time>=0&&m.time<=duration).map(m=>'<button type="button" class="audio-timeline-marker '+m.kind+'" style="right:'+Math.min(100,m.time/duration*100)+'%" title="'+escapeHtml(m.label)+' · '+formatAudioTime(m.time)+'" aria-label="انتقال إلى '+formatAudioTime(m.time)+'" onclick="event.stopPropagation();audioJumpToNote('+m.time+')"></button>').join('');}
+        function mxRenderAudioTimelineMarkers(){const bar=document.getElementById('audioProgressBar'),layer=document.getElementById('audioTimelineMarkers');if(!bar||!layer)return;const duration=Number(audioEl?.duration);if(!Number.isFinite(duration)||duration<=0){layer.innerHTML='';return;}const notes=medixCurrentAudioDownload?.url?mxGetAudioNotes(medixCurrentAudioDownload.url):[];const markers=notes.map(n=>({time:Number(n.time)||0,kind:n.kind||'note',label:n.text||'ملاحظة'}));if(mxAudioLoopState){markers.push({time:mxAudioLoopState.a,kind:'loop-a',label:'A'});markers.push({time:mxAudioLoopState.b,kind:'loop-b',label:'B'});}layer.innerHTML=markers.filter(m=>m.time>=0&&m.time<=duration).map(m=>'<button type="button" class="audio-timeline-marker '+m.kind+'" style="left:'+Math.min(100,m.time/duration*100)+'%" title="'+escapeHtml(m.label)+' · '+formatAudioTime(m.time)+'" aria-label="انتقال إلى '+formatAudioTime(m.time)+'" onclick="event.stopPropagation();audioJumpToNote('+m.time+')"></button>').join('');}
         function audioToggleFocusMode(){const modal=document.getElementById('audioPlayerModal');if(!modal)return;modal.classList.toggle('audio-focus-mode');const active=modal.classList.contains('audio-focus-mode');const btn=document.getElementById('audioFocusToggle');if(btn){btn.classList.toggle('active',active);btn.innerHTML=active?'<i class="fa-solid fa-expand"></i> إنهاء التركيز':'<i class="fa-solid fa-bullseye"></i> تركيز';}}
         function mxAudioSilenceKey(){return 'medix_audio_skip_silence:'+getUserKey();}
         let mxAudioSilenceEnabled=false,mxSilenceSince=0,mxLastSilenceJump=0;
@@ -3697,8 +3697,8 @@ document.addEventListener('click', event => {
             if(!bar||!audioEl||!Number.isFinite(audioEl.duration)||audioEl.duration<=0)return;
             const rect=bar.getBoundingClientRect();
             if(!rect.width)return;
-            // MEDIX RTL timeline: right edge is the beginning, left edge is the end.
-            const pct=Math.max(0,Math.min(1,(rect.right-event.clientX)/rect.width));
+            // LTR timeline: left edge is the beginning, right edge is the end.
+            const pct=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
             audioEl.currentTime=pct*audioEl.duration;
             const fill=document.getElementById('audioProgressFill');
             if(fill)fill.style.width=(pct*100)+'%';
@@ -3756,7 +3756,7 @@ document.addEventListener('click', event => {
             });
             });
         })();
-        function mxShowAudioSeekPreview(event,bar){const tip=document.getElementById('audioSeekPreview');if(!tip||!audioEl||!Number.isFinite(audioEl.duration)||!audioEl.duration)return;const rect=bar.getBoundingClientRect(),pct=Math.max(0,Math.min(1,(rect.right-event.clientX)/rect.width));tip.textContent=formatAudioTime(pct*audioEl.duration);tip.style.right=(pct*100)+'%';tip.classList.add('visible');}
+        function mxShowAudioSeekPreview(event,bar){const tip=document.getElementById('audioSeekPreview');if(!tip||!audioEl||!Number.isFinite(audioEl.duration)||!audioEl.duration)return;const rect=bar.getBoundingClientRect(),pct=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));tip.textContent=formatAudioTime(pct*audioEl.duration);tip.style.left=(pct*100)+'%';tip.style.right='auto';tip.classList.add('visible');}
         document.addEventListener('keydown',function(e){
             if(!audioEl||!audioEl.src||!Number.isFinite(audioEl.duration)||audioEl.duration<=0)return;
             if(document.getElementById('audioPlayerModal')?.style.display!=='flex' &&
@@ -12535,6 +12535,14 @@ html body #novaOwnerConsoleButton[hidden]{
  z-index:4;pointer-events:none;
 }
 #audioProgressBar:focus-visible{outline:2px solid rgba(232,197,112,.8);outline-offset:5px}
+
+
+/* Audio timeline direction: 0:00 at the left, end at the right */
+#audioProgressBar,#audioMiniProgressBar{direction:ltr!important}
+#audioProgressFill,#audioMiniProgressFill{direction:ltr!important;margin-left:0!important;margin-right:auto!important}
+#audioProgressFill:after{right:-7px!important;left:auto!important}
+#audioTimelineMarkers{direction:ltr!important;inset-inline:0}
+.audio-seek-preview{direction:ltr}
 
 </style>
 </body>
