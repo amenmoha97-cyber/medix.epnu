@@ -8817,18 +8817,18 @@ async function start(){
  #dynamicSubjectModal .file-item .file-name>i{width:36px;height:36px;border-radius:10px;font-size:16px}
  #dynamicSubjectModal .subject-file-title{align-self:center;display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap}
  #dynamicSubjectModal .subject-file-title-text{font-size:13px;font-weight:650;line-height:1.55;text-align:start;overflow-wrap:anywhere}
- #dynamicSubjectModal .file-item .file-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;width:100%;max-width:270px;min-width:0;justify-self:center;direction:rtl}
- #dynamicSubjectModal .subject-file-open-actions{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:5px}
- #dynamicSubjectModal .subject-file-open-actions>a:only-child{grid-column:1/-1}
- #dynamicSubjectModal .subject-file-open-actions>a{min-height:35px;display:flex;align-items:center;justify-content:center;gap:5px;margin:0;padding:5px 7px;border-radius:8px;font-size:11px;font-weight:800;white-space:nowrap;text-decoration:none}
- #dynamicSubjectModal .subject-file-open-actions>a i{font-size:12px;line-height:1}
- #dynamicSubjectModal .subject-file-open-actions>a:first-child{color:#17130b;background:linear-gradient(125deg,#f0d99a,#c69a43);border:1px solid #d3ac57}
+ #dynamicSubjectModal .file-item .file-actions{display:flex;align-items:stretch;flex-wrap:nowrap;gap:4px;width:100%;max-width:none;min-width:0;direction:rtl;padding-top:8px;border-top:1px solid var(--border-gold)}
+ #dynamicSubjectModal .subject-file-open-actions,#dynamicSubjectModal .subject-file-state-actions{display:contents}
+ #dynamicSubjectModal .subject-file-open-actions>a{flex:1 1 0;min-width:0;min-height:34px;display:flex;align-items:center;justify-content:center;gap:3px;margin:0;padding:4px 3px;border-radius:8px;font-size:clamp(8.7px,2.55vw,11px);font-weight:800;white-space:nowrap;text-decoration:none}
+ #dynamicSubjectModal .subject-file-open-actions>a i{font-size:10px;line-height:1;flex:none}
+ #dynamicSubjectModal .subject-file-open-actions>a:first-child{flex:1.65 1 0;color:#17130b;background:linear-gradient(125deg,#f0d99a,#c69a43);border:1px solid #d3ac57}
  #dynamicSubjectModal .subject-file-open-actions>a[data-medix-download]{background:rgba(212,175,55,.035);color:var(--gold-primary);border:1px solid var(--border-gold)}
- #dynamicSubjectModal .subject-file-state-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 35px;gap:5px}
- #dynamicSubjectModal .subject-file-state-actions .status-btn,#dynamicSubjectModal .subject-file-state-actions .save-btn{min-height:33px;width:100%;display:flex;align-items:center;justify-content:center;gap:4px;font-size:10.5px;padding:4px 5px;border-radius:8px;white-space:nowrap}
- #dynamicSubjectModal .subject-file-state-actions .status-btn i,#dynamicSubjectModal .subject-file-state-actions .save-btn i{font-size:12px}
+ 
+ #dynamicSubjectModal .subject-file-state-actions .status-btn,#dynamicSubjectModal .subject-file-state-actions .save-btn{flex:1.12 1 0;min-width:0;min-height:34px;width:auto;display:flex;align-items:center;justify-content:center;gap:3px;font-size:clamp(8.7px,2.55vw,11px);padding:4px 3px;border-radius:8px;white-space:nowrap}
+ #dynamicSubjectModal .subject-file-state-actions .status-btn i,#dynamicSubjectModal .subject-file-state-actions .save-btn i{font-size:10px;flex:none}
  #dynamicSubjectModal .subject-file-state-actions .status-btn:not(.active){background:rgba(255,255,255,.025)}
- #dynamicSubjectModal .subject-file-state-actions .save-btn{color:var(--gold-primary);width:35px}
+ #dynamicSubjectModal .subject-file-state-actions .save-btn{color:var(--gold-primary);flex:0 0 30px;width:30px}
+ #dynamicSubjectModal .subject-file-state-actions .save-btn i{font-size:13px}
  #dynamicSubjectModal .subject-file-state-actions .save-btn.saved{color:#17130b}
  #dynamicSubjectModal .no-files-msg{padding:16px 10px;border-radius:12px}
 }
@@ -8838,8 +8838,9 @@ async function start(){
  #dynamicSubjectModal .file-item{padding:10px}
  #dynamicSubjectModal .subject-modal-title{font-size:19px}
  #dynamicSubjectModal .subject-modal-controls button{width:38px;height:40px}
- #dynamicSubjectModal .subject-file-state-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 33px}
- #dynamicSubjectModal .subject-file-state-actions .save-btn{width:33px}
+ #dynamicSubjectModal .file-item .file-actions{gap:3px}
+ #dynamicSubjectModal .subject-file-open-actions>a,#dynamicSubjectModal .subject-file-state-actions .status-btn,#dynamicSubjectModal .subject-file-state-actions .save-btn{gap:2px;padding:4px 2px}
+ #dynamicSubjectModal .subject-file-state-actions .save-btn{flex-basis:27px;width:27px}
 }
 html[data-theme="light"] #dynamicSubjectModal .subject-modal-header{background:linear-gradient(135deg,#fffdf7,#f2ece0)}
 html[data-theme="light"] #dynamicSubjectModal .subject-modal-panel{background:#fffdf7}
