@@ -2255,6 +2255,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                     </form>
                     <p id="apptFormStatus" role="status" aria-live="polite"></p>
                     <ul class="appt-list" id="apptList"></ul>
+                    <div class="alarm-tools-row">
                     <details class="medix-alarm-settings">
                         <summary><i class="fa-solid fa-volume-high"></i> صوت المنبه</summary>
                         <div class="medix-alarm-controls">
@@ -2277,6 +2278,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                         <div id="medixCalendarGrid" class="medix-calendar-grid"></div>
                         <div id="medixCalendarDay" role="status"></div>
                     </details>
+                    </div>
                 </div>
 
                 <div class="study-timer-section">
@@ -11133,6 +11135,36 @@ html[data-theme="light"] .study-timer-section .timer-controls .timer-btn{backgro
  .study-timer-section .timer-display-wrap{width:min(72vw,260px);height:min(72vw,260px);margin:24px auto}
  .study-timer-section .timer-controls{gap:7px}
  .study-timer-section .timer-controls .timer-btn{min-width:0;flex:1 1 28%;padding:10px 8px;font-size:12px}
+}
+
+/* Premium reminder utility panels: one aligned row on desktop and mobile */
+#otherSection .alarm-tools-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:start!important;gap:12px!important;width:100%!important;margin:22px 0 0!important;direction:rtl!important}
+#otherSection .alarm-tools-row>.medix-alarm-settings{min-width:0!important;width:100%!important;margin:0!important;overflow:hidden!important;border:1px solid rgba(221,190,112,.24)!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(34,35,36,.96),rgba(17,19,21,.99))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 8px 20px rgba(0,0,0,.17)!important;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease!important}
+#otherSection .alarm-tools-row>.medix-alarm-settings:hover{border-color:rgba(230,199,128,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 11px 25px rgba(0,0,0,.22),0 0 17px rgba(221,190,112,.055)!important}
+#otherSection .alarm-tools-row>.medix-alarm-settings[open]{border-color:rgba(230,199,128,.55)!important}
+#otherSection .alarm-tools-row>.medix-alarm-settings>summary{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:58px!important;padding:12px 10px!important;color:#e5c77e!important;font-size:clamp(12px,1.05vw,15px)!important;font-weight:800!important;line-height:1.35!important;text-align:center!important;list-style:none!important;cursor:pointer!important}
+#otherSection .alarm-tools-row>.medix-alarm-settings>summary::-webkit-details-marker{display:none!important}
+#otherSection .alarm-tools-row>.medix-alarm-settings>summary::after{content:"⌄";margin-inline-start:2px;color:rgba(229,199,126,.7);font-size:15px;transition:transform .2s ease}
+#otherSection .alarm-tools-row>.medix-alarm-settings[open]>summary::after{transform:rotate(180deg)}
+#otherSection .alarm-tools-row>.medix-alarm-settings>summary i{flex:0 0 auto!important;display:grid!important;place-items:center!important;width:30px!important;height:30px!important;border:1px solid rgba(229,199,126,.3)!important;border-radius:9px!important;background:linear-gradient(145deg,rgba(229,199,126,.2),rgba(229,199,126,.055))!important;color:#f0d58e!important;font-size:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 9px rgba(0,0,0,.16)!important}
+#otherSection .alarm-tools-row>.medix-alarm-settings> :not(summary){margin:0 12px 13px!important}
+#otherSection .alarm-tools-row .medix-alarm-controls{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+#otherSection .alarm-tools-row .medix-alarm-controls label{min-width:0!important}
+#otherSection .alarm-tools-row .medix-calendar-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;flex-wrap:wrap!important}
+html[data-theme="light"] #otherSection .alarm-tools-row>.medix-alarm-settings{background:linear-gradient(145deg,#fffefa,#f1eadb)!important;border-color:rgba(159,122,49,.25)!important;box-shadow:inset 0 1px 0 #fff,0 7px 18px rgba(80,60,20,.07)!important}
+html[data-theme="light"] #otherSection .alarm-tools-row>.medix-alarm-settings>summary{color:#806027!important}
+html[data-theme="light"] #otherSection .alarm-tools-row>.medix-alarm-settings>summary i{color:#a77a28!important}
+@media(max-width:600px){
+ #otherSection .alarm-tools-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-top:16px!important}
+ #otherSection .alarm-tools-row>.medix-alarm-settings{border-radius:11px!important}
+ #otherSection .alarm-tools-row>.medix-alarm-settings>summary{min-height:58px!important;flex-direction:column!important;gap:4px!important;padding:7px 3px!important;font-size:clamp(9px,2.7vw,11px)!important;line-height:1.25!important}
+ #otherSection .alarm-tools-row>.medix-alarm-settings>summary::after{display:none!important}
+ #otherSection .alarm-tools-row>.medix-alarm-settings>summary i{width:27px!important;height:27px!important;font-size:12px!important;border-radius:8px!important}
+ #otherSection .alarm-tools-row>.medix-alarm-settings> :not(summary){margin:0 7px 10px!important}
+ #otherSection .alarm-tools-row .medix-alarm-controls{gap:8px!important}
+ #otherSection .alarm-tools-row .medix-calendar-head{justify-content:center!important}
+ #otherSection .alarm-tools-row .medix-calendar-head .n2-btn{padding:5px 7px!important;font-size:10px!important}
+ #otherSection .alarm-tools-row .medix-calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 }
 </style>
 </body>
