@@ -2031,7 +2031,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         </div>
         <div class="user-control"><button id="novaAdminButton" class="theme-toggle" hidden onclick="novaAdminOpen()"><i class="fa-solid fa-shield-halved"></i> Admin</button><button id="novaEditorButton" class="theme-toggle" hidden onclick="novaEditorOpen()"><i class="fa-solid fa-user-pen"></i> محرر</button><button id="novaOwnerConsoleButton" class="theme-toggle" hidden onclick="novaOwnerConsoleOpen()"><i class="fa-solid fa-crown"></i> لوحة تحكم المالك</button>
     <div class="medix-notifications-wrap" id="medixNotificationsWrap" hidden><button type="button" class="theme-toggle medix-notifications-button" id="medixNotificationsButton" aria-label="الإشعارات" aria-expanded="false" onclick="medixNotificationsToggle()"><svg class="medix-header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9zM10 21h4"/></svg><span id="medixNotificationsBadge" hidden>0</span></button><section class="medix-notifications-panel" id="medixNotificationsPanel" hidden role="dialog" aria-modal="true" aria-label="إشعارات الطالب"><header><strong><i class="fa-solid fa-bell"></i> الإشعارات</strong><span><button type="button" onclick="medixNotificationsClear()">مسح الكل</button><button type="button" aria-label="إغلاق" onclick="medixNotificationsClose()">×</button></span></header><div id="medixNotificationsList" class="medix-notifications-list"><p>جارٍ تحميل الإشعارات...</p></div></section></div>
-    <button type="button" class="user-badge" onclick="showSection('studentCard')" title="حسابي وبطاقتي والنسخة الاحتياطية">
+    <button type="button" class="user-badge" onclick="showSection('studentCard')" title="حسابي وبطاقتي">
         <span class="user-avatar">
             <span class="avatar-glow"></span>
             <span class="orbit-dot"></span>
@@ -2208,25 +2208,8 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                 </div>
             </div>
             <div class="student-card-shell" style="margin-top:20px">
-                <h3><i class="fa-solid fa-file-shield"></i> النسخة الاحتياطية</h3>
-                <p>نزّل بياناتك المحلية أو استرجع نسخة سابقة لنفس الحساب.</p>
-                <div class="student-card-actions">
-                    <button type="button" class="student-card-secondary" onclick="exportMedixBackup()"><i class="fa-solid fa-download"></i> تنزيل نسخة</button>
-                    <button type="button" class="student-card-secondary" onclick="document.getElementById('medixBackupFile').click()"><i class="fa-solid fa-upload"></i> استرجاع نسخة</button>
-                    <input type="file" id="medixBackupFile" accept=".json,application/json" hidden onchange="importMedixBackup(this)">
-                </div>
-                <p id="medixBackupStatus" role="status" aria-live="polite"></p>
-            </div>
-            <div class="student-card-shell" style="margin-top:20px">
                 <h3>لون الحساب</h3>
                 <div id="medixColorChoices" class="medix-color-choices"></div>
-            </div>
-            <div class="student-card-shell" style="margin-top:20px">
-                <h3>مزامنة الملاحظات والمواعيد</h3>
-                <p>تتم المزامنة تلقائياً عند الاتصال بعد تفعيل إعداد قاعدة البيانات.</p>
-                <button type="button" class="student-card-secondary" onclick="syncMedixStudentTools(true)">مزامنة الآن</button>
-                <p id="medixSyncStatus" role="status" aria-live="polite"></p>
-                <div id="medixSyncConflicts" hidden></div>
             </div>
         </section>
 
