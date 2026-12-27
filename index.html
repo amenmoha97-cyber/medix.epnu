@@ -3498,7 +3498,7 @@ document.addEventListener('click', event => {
                !document.getElementById('audioMiniPlayer')?.classList.contains('active'))return;
             if(!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
             const target=e.target;
-            if(target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target?.tagName||''))return;
+            if(target?.isContentEditable||target?.closest?.('#audioSpeedDial')||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target?.tagName||''))return;
             if(e.code==='Space'){e.preventDefault();audioTogglePlay();}
             else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();audioSeek(5);}
         });
