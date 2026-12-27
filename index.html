@@ -3488,7 +3488,9 @@ document.addEventListener('click', event => {
             const bar=event.target.closest('#audioProgressBar');
             if(!bar||!audioEl||!Number.isFinite(audioEl.duration)||audioEl.duration<=0)return;
             const rect=bar.getBoundingClientRect();
-            const pct=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+            if(!rect.width)return;
+            // MEDIX is an RTL interface: the recording starts at the right and ends at the left.
+            const pct=Math.max(0,Math.min(1,(rect.right-event.clientX)/rect.width));
             audioEl.currentTime=pct*audioEl.duration;
         }
         document.addEventListener('pointerdown',mxSeekAudioFromPointer);
@@ -9010,6 +9012,10 @@ async function start(){
         [data-theme="light"] .audio-speed-panel{background:linear-gradient(145deg,#fff,#f3ede1)}
         @media(max-width:600px){#audioProgressBar{height:22px;min-height:22px}#audioProgressFill{height:22px;min-height:22px}.audio-speed-dial{width:88px;height:88px}.audio-speed-dial-indicator{transform-origin:50% 39px}}
 
+
+        /* RTL timeline: 0:00 on the right, recording end on the left */
+        #audioProgressBar{direction:rtl}
+        #audioProgressFill{margin-left:auto;margin-right:0}
 </style>
 
 </body>
