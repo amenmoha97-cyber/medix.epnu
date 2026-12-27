@@ -4696,30 +4696,31 @@ document.addEventListener('click', event => {
                     const st = getFileStatus(file.url);
                     itemsHTML += `
                         <div class="file-item">
-                            <span class="file-name"><i class="${isTelegram ? '' : 'fa-solid '}${fileIcon}"></i> ${escapeHtml(file.name)} ${typeof medixFileBadge === 'function' ? medixFileBadge(file) : ''}</span>
-                            <span class="file-actions">
-                                <button class="status-btn memorized ${st.memorized ? 'active' : ''}" onclick="toggleFileStatus(decodeURIComponent('${enc(file.url)}'),'memorized',event)" title="ذاكرته؟">
-                                    <i class="fa-${st.memorized ? 'solid' : 'regular'} fa-square-check"></i><span>ذاكرته</span>
-                                </button>
-                                <button class="status-btn reviewed ${st.reviewed ? 'active' : ''}" onclick="toggleFileStatus(decodeURIComponent('${enc(file.url)}'),'reviewed',event)" title="راجعته؟">
-                                    <i class="fa-${st.reviewed ? 'solid' : 'regular'} fa-square-check"></i><span>راجعته</span>
-                                </button>
-                                <button class="save-btn ${saved ? 'saved' : ''}" onclick="toggleSave(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}'), event)" title="${saved ? 'إزالة من المحفوظات' : 'حفظ'}">
-                                    <i class="fa-${saved ? 'solid' : 'regular'} fa-star"></i>
-                                </button>
-                                ${isRecord
+                            <span class="file-name"><i class="${isTelegram ? '' : 'fa-solid '}${fileIcon}"></i><span class="subject-file-title"><span class="subject-file-title-text" dir="auto">${escapeHtml(file.name)}</span>${typeof medixFileBadge === 'function' ? medixFileBadge(file) : ''}</span></span>
+                            <div class="file-actions">
+                                <div class="subject-file-open-actions">${isRecord
                                     ? `<a href="#" onclick="openNOVARecord(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}')); return false;" title="فتح التسجيل"><i class="fa-solid fa-play"></i> فتح التسجيل</a>`
                                     : isAudio
                                     ? `<a href="#" onclick="openAudioPlayer(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}')); return false;" title="تشغيل"><i class="fa-solid fa-play"></i> تشغيل</a>`
                                     : `<a href="#" onclick="openPDFViewer(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}'), event); return false;" title="فتح في MEDIX"><i class="fa-solid fa-book-open"></i> فتح</a>`
                                 }
-                                ${isTelegram ? '' : medixDownloadLink(file.url,file.name)}
-                            </span>
+                                ${isTelegram ? '' : medixDownloadLink(file.url,file.name)}</div>
+                                <div class="subject-file-state-actions"><button class="status-btn memorized ${st.memorized ? 'active' : ''}" onclick="toggleFileStatus(decodeURIComponent('${enc(file.url)}'),'memorized',event)" title="ذاكرته؟" aria-pressed="${!!st.memorized}">
+                                    <i class="fa-${st.memorized ? 'solid' : 'regular'} fa-square-check"></i><span>ذاكرته</span>
+                                </button>
+                                <button class="status-btn reviewed ${st.reviewed ? 'active' : ''}" onclick="toggleFileStatus(decodeURIComponent('${enc(file.url)}'),'reviewed',event)" title="راجعته؟" aria-pressed="${!!st.reviewed}">
+                                    <i class="fa-${st.reviewed ? 'solid' : 'regular'} fa-square-check"></i><span>راجعته</span>
+                                </button>
+                                <button class="save-btn ${saved ? 'saved' : ''}" onclick="toggleSave(decodeURIComponent('${enc(file.url)}'), decodeURIComponent('${enc(file.name)}'), decodeURIComponent('${enc(subject)}'), decodeURIComponent('${enc(bBlock)}'), decodeURIComponent('${enc(type)}'), decodeURIComponent('${enc(subType || '')}'), event)" title="${saved ? 'إزالة من المحفوظات' : 'حفظ'}" aria-pressed="${!!saved}">
+                                    <i class="fa-${saved ? 'solid' : 'regular'} fa-star"></i>
+                                </button></div>
+                            </div>
                         </div>`;
                 });
             }
             const cls = sectionClass ? `file-section-${sectionClass}` : '';
-            return `<div class="block-card ${cls}" style="margin-bottom:1rem;"><div class="file-section-title"><i class="fa-solid ${icon}"></i> ${label}</div>${itemsHTML}</div>`;
+            const [sectionTitle,sectionSubtitle]=label.split(" · ");
+            return `<div class="block-card ${cls}" style="margin-bottom:1rem;"><div class="file-section-title"><i class="fa-solid ${icon}"></i><span class="subject-file-heading-text"><strong>${escapeHtml(sectionTitle)}</strong>${sectionSubtitle?`<small dir="auto">${escapeHtml(sectionSubtitle)}</small>`:""}</span><span class="subject-file-count" aria-label="${files.length} ملف">${files.length}</span></div>${itemsHTML}</div>`;
         }
 
         function renderSubjectModalContent(subject, b, type) {
@@ -4735,7 +4736,7 @@ document.addEventListener('click', event => {
                     renderSubjectFileSection(subject, b, 'Summary', null, 'Lecture summary', 'fa-layer-group', 'summary') +
                     renderSubjectFileSection(subject, b, 'Prelab Summary', null, 'Prelab summary', 'fa-flask', 'prelabs') + '</div>';
             } else if (type === 'Records') {
-                contentHTML = '<div class="medix-category-sections">' + renderSubjectFileSection(subject,b,'Lecture Records',null,'تسجيلات المحاضرات · Lectures Records','fa-headphones','lecture-records') + renderSubjectFileSection(subject,b,'Prelab Records',null,'تسجيلات البريلاب · Prelabs Records','fa-microphone','prelab-records') + '</div>';
+                contentHTML = '<div class="medix-category-sections">' + renderSubjectFileSection(subject,b,'Lecture Records',null,'تسجيلات المحاضرات · Lecture recordings','fa-headphones','lecture-records') + renderSubjectFileSection(subject,b,'Prelab Records',null,'تسجيلات البريلاب · Prelab recordings','fa-microphone','prelab-records') + '</div>';
             } else if (type === 'Question Bank') {
                 contentHTML = `<div style="margin-bottom:1rem;">${renderSubjectFileSection(subject, b, 'Question Bank', null, 'Question Bank · بنك الأسئلة', 'fa-clipboard-question', 'questionbank')}</div>`;
             } else {
@@ -4755,15 +4756,19 @@ document.addEventListener('click', event => {
             modal.className = 'modal';
             modal.style.display = 'flex';
             modal.id = 'dynamicSubjectModal';
-            const title = `${subject} - ${b} - ${type}`;
             const contentHTML = renderSubjectModalContent(subject, b, type);
-            modal.innerHTML = `<div class="modal-content">
-                <button class="close-btn" onclick="this.closest('.modal').remove()">إغلاق</button>
-                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:0.5rem;">
-                    <h2 style="color:var(--gold-primary); margin:0;">${title}</h2>
-                    <button class="refresh-btn" onclick="refreshSubjectModal()"><i class="fa-solid fa-rotate"></i> تحديث</button>
+            modal.innerHTML = `<div class="modal-content subject-modal-panel" role="dialog" aria-modal="true" aria-label="${escapeHtml(subject+' - '+b+' - '+type)}">
+                <div class="subject-modal-header">
+                    <div class="subject-modal-heading">
+                        <div class="subject-modal-context"><span class="subject-modal-block">${escapeHtml(b)}</span><span class="subject-modal-kind">${escapeHtml(type)}</span></div>
+                        <h2 class="subject-modal-title" dir="auto">${escapeHtml(subject)}</h2>
+                    </div>
+                    <div class="subject-modal-controls">
+                        <button type="button" class="refresh-btn" onclick="refreshSubjectModal()" title="تحديث" aria-label="تحديث"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span>تحديث</span></button>
+                        <button type="button" class="close-btn" onclick="this.closest('.modal').remove()" title="إغلاق" aria-label="إغلاق"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>إغلاق</span></button>
+                    </div>
                 </div>
-                <div style="margin-top:1rem;">${contentHTML}</div>
+                <div class="subject-modal-body">${contentHTML}</div>
             </div>`;
             document.body.appendChild(modal);
             modal.addEventListener('click', function(e) { if (e.target === this) this.remove(); });
@@ -4773,12 +4778,12 @@ document.addEventListener('click', event => {
         function refreshSubjectModal() {
             const modal = document.getElementById('dynamicSubjectModal');
             if (!modal) return;
-            const scroller = modal.querySelector('.modal-content');
+            const scroller = modal.querySelector('.subject-modal-body');
             const _scrollTop = scroller ? scroller.scrollTop : 0;
             const { subject, b, type } = currentSubjectModal;
             if (!subject || !b || !type) return;
             const contentHTML = renderSubjectModalContent(subject, b, type);
-            const contentDiv = modal.querySelector('.modal-content > div:last-child');
+            const contentDiv = modal.querySelector('.subject-modal-body');
             if (contentDiv) contentDiv.innerHTML = contentHTML;
             if (scroller) scroller.scrollTop = _scrollTop;
         }
@@ -10345,6 +10350,84 @@ html[data-theme="light"] .medix-smart-panel{background:radial-gradient(ellipse a
 @media(min-width:761px) and (max-width:1120px){
  #homeSection .medix-learning-dashboard-layout{grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
 }
+</style>
+<style id="medix-subject-modal-layout">
+/* Keep the subject title and controls available while the file list scrolls. */
+#dynamicSubjectModal .subject-modal-panel{display:flex;flex-direction:column;overflow:hidden;padding:0;max-height:84vh}
+#dynamicSubjectModal .subject-modal-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;border-bottom:1px solid var(--border-gold);background:var(--card-black);flex:none;direction:ltr}
+#dynamicSubjectModal .subject-modal-heading{min-width:0;display:grid;gap:5px;text-align:left}
+#dynamicSubjectModal .subject-modal-context{display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:var(--gold-primary);font:700 12px/1.25 var(--font-ui)}
+#dynamicSubjectModal .subject-modal-block{padding:4px 8px;border-radius:7px;border:1px solid var(--border-gold);background:rgba(212,175,55,.08)}
+#dynamicSubjectModal .subject-modal-kind{color:var(--beige-light)}
+#dynamicSubjectModal .subject-modal-title{margin:0;color:var(--beige-main);font:800 clamp(20px,3vw,28px)/1.3 var(--font-ui);overflow-wrap:anywhere}
+#dynamicSubjectModal .subject-modal-controls{display:flex;gap:8px;align-items:center;direction:rtl;flex:none}
+#dynamicSubjectModal .subject-modal-controls button{float:none;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 12px;border-radius:10px;font-size:12px}
+#dynamicSubjectModal .subject-modal-controls .close-btn{background:var(--beige-card);color:var(--beige-main);border:1px solid var(--border-gold)}
+#dynamicSubjectModal .subject-modal-controls .close-btn:hover{border-color:var(--gold-primary);color:var(--gold-primary)}
+#dynamicSubjectModal .subject-modal-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 22px 22px;scrollbar-gutter:stable}
+#dynamicSubjectModal .subject-file-heading-text{display:grid;gap:2px;min-width:0;flex:1}
+#dynamicSubjectModal .subject-file-heading-text strong{font:inherit;line-height:1.4}
+#dynamicSubjectModal .subject-file-heading-text small{color:var(--beige-light);font:500 10px/1.3 var(--font-ui)}
+#dynamicSubjectModal .subject-file-count{font-size:11px;color:var(--beige-light);padding:4px 7px;border:1px solid var(--border-gold);border-radius:6px;flex:none}
+#dynamicSubjectModal .subject-file-title{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;min-width:0;flex:1}
+#dynamicSubjectModal .subject-file-title-text{min-width:0;overflow-wrap:anywhere;line-height:1.5;unicode-bidi:plaintext}
+#dynamicSubjectModal .subject-file-state-actions,#dynamicSubjectModal .subject-file-open-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+@media(max-width:760px){
+ #dynamicSubjectModal{padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));box-sizing:border-box;align-items:center}
+ #dynamicSubjectModal .subject-modal-panel{width:100%;max-width:480px;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:1px solid rgba(215,185,112,.38);border-radius:22px;box-shadow:0 24px 70px #0009}
+ #dynamicSubjectModal .subject-modal-header{padding:14px 14px;gap:9px;background:radial-gradient(ellipse at 0 0,rgba(212,175,55,.13),transparent 55%),var(--card-black)}
+ #dynamicSubjectModal .subject-modal-heading{gap:7px}
+ #dynamicSubjectModal .subject-modal-title{font:800 22px/1.25 var(--font-ui);letter-spacing:-.025em}
+ #dynamicSubjectModal .subject-modal-context{gap:6px;font-size:11px}
+ #dynamicSubjectModal .subject-modal-block{padding:4px 7px}
+ #dynamicSubjectModal .subject-modal-controls{gap:6px;direction:ltr}
+ #dynamicSubjectModal .subject-modal-controls button{width:42px;height:42px;min-height:42px;padding:0;border-radius:12px;font-size:16px}
+ #dynamicSubjectModal .subject-modal-controls button span{display:none}
+ #dynamicSubjectModal .subject-modal-controls .refresh-btn{background:rgba(212,175,55,.12);color:var(--gold-primary);border:1px solid rgba(212,175,55,.24)}
+ #dynamicSubjectModal .subject-modal-controls .close-btn{background:var(--beige-card);color:var(--beige-main);border:1px solid var(--border-gold)}
+ #dynamicSubjectModal .subject-modal-body{padding:12px 12px 16px;scrollbar-gutter:auto}
+ #dynamicSubjectModal .subject-modal-body>div{margin:0!important}
+ #dynamicSubjectModal .medix-category-sections{display:grid;grid-template-columns:minmax(0,1fr);gap:19px}
+ #dynamicSubjectModal .block-card{padding:0;margin:0 0 17px!important;border:0;background:transparent;border-radius:0}
+ #dynamicSubjectModal .medix-category-sections>.block-card{margin:0!important}
+ #dynamicSubjectModal .file-section-title{direction:rtl;display:flex;gap:9px;padding:4px 2px 10px;margin:0 0 10px;font-size:14px;border-bottom:1px solid var(--border-gold)}
+ #dynamicSubjectModal .file-section-title>i{width:36px;height:36px;flex:none;border-radius:10px;font-size:15px}
+ #dynamicSubjectModal .subject-file-heading-text{gap:3px;line-height:1.35}
+ #dynamicSubjectModal .subject-file-heading-text strong{font-size:14px;font-weight:800;overflow-wrap:anywhere}
+ #dynamicSubjectModal .subject-file-heading-text small{font-size:10px;color:var(--beige-light);opacity:.8}
+ #dynamicSubjectModal .subject-file-count{font-size:11px;font-weight:700;padding:5px 8px}
+ #dynamicSubjectModal .file-item{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;padding:12px;margin:0 0 9px;border:1px solid var(--border-gold);border-radius:15px;background:var(--beige-card);box-shadow:0 4px 14px #0001}
+ #dynamicSubjectModal .file-item:last-child{margin-bottom:0}
+ #dynamicSubjectModal .file-item .file-name{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:start;gap:10px;direction:ltr;text-align:start;margin:0;color:var(--beige-main)}
+ #dynamicSubjectModal .file-item .file-name>i{width:36px;height:36px;border-radius:10px;font-size:16px}
+ #dynamicSubjectModal .subject-file-title{align-self:center;display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap}
+ #dynamicSubjectModal .subject-file-title-text{font-size:13px;font-weight:650;line-height:1.55;text-align:start;overflow-wrap:anywhere}
+ #dynamicSubjectModal .file-item .file-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;width:100%;min-width:0;direction:rtl}
+ #dynamicSubjectModal .subject-file-open-actions{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:7px}
+ #dynamicSubjectModal .subject-file-open-actions>a:only-child{grid-column:1/-1}
+ #dynamicSubjectModal .subject-file-open-actions>a{min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:7px 8px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap;text-decoration:none}
+ #dynamicSubjectModal .subject-file-open-actions>a:first-child{color:#17130b;background:linear-gradient(125deg,#f0d99a,#c69a43);border:1px solid #d3ac57}
+ #dynamicSubjectModal .subject-file-open-actions>a[data-medix-download]{background:rgba(212,175,55,.035);color:var(--gold-primary);border:1px solid var(--border-gold)}
+ #dynamicSubjectModal .subject-file-state-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;gap:7px}
+ #dynamicSubjectModal .subject-file-state-actions .status-btn,#dynamicSubjectModal .subject-file-state-actions .save-btn{min-height:40px;width:100%;display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;padding:6px;border-radius:9px;white-space:nowrap}
+ #dynamicSubjectModal .subject-file-state-actions .status-btn i,#dynamicSubjectModal .subject-file-state-actions .save-btn i{font-size:14px}
+ #dynamicSubjectModal .subject-file-state-actions .status-btn:not(.active){background:rgba(255,255,255,.025)}
+ #dynamicSubjectModal .subject-file-state-actions .save-btn{color:var(--gold-primary);width:42px}
+ #dynamicSubjectModal .subject-file-state-actions .save-btn.saved{color:#17130b}
+ #dynamicSubjectModal .no-files-msg{padding:16px 10px;border-radius:12px}
+}
+@media(max-width:360px){
+ #dynamicSubjectModal .subject-modal-header{padding:12px 10px}
+ #dynamicSubjectModal .subject-modal-body{padding:10px}
+ #dynamicSubjectModal .file-item{padding:10px}
+ #dynamicSubjectModal .subject-modal-title{font-size:19px}
+ #dynamicSubjectModal .subject-modal-controls button{width:38px;height:40px}
+ #dynamicSubjectModal .subject-file-state-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px}
+ #dynamicSubjectModal .subject-file-state-actions .save-btn{width:38px}
+}
+html[data-theme="light"] #dynamicSubjectModal .subject-modal-header{background:linear-gradient(135deg,#fffdf7,#f2ece0)}
+html[data-theme="light"] #dynamicSubjectModal .subject-modal-panel{background:#fffdf7}
+html[data-theme="light"] #dynamicSubjectModal .subject-file-state-actions .save-btn.saved{color:#17130b}
 </style>
 </body>
 </html>
