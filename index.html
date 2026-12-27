@@ -10316,5 +10316,26 @@ html[data-theme="light"] .medix-smart-panel{background:radial-gradient(ellipse a
  }
 }
 </style>
+<style id="medix-desktop-home-layout-rebalance">
+@media(min-width:761px){
+ .container{display:grid!important;grid-template-columns:260px minmax(0,1fr)!important;width:100%!important;max-width:none!important;box-sizing:border-box!important}
+ .container>.medix-workspace{display:block!important;grid-column:2!important;width:100%!important;max-width:none!important;min-width:0!important;justify-self:stretch!important}
+ #homeSection,#homeSection.section-content.active{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+ #homeSection .medix-learning-dashboard-layout{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;direction:ltr!important;
+  align-items:stretch!important;gap:clamp(18px,2vw,30px)!important;width:100%!important;max-width:none!important;
+  min-width:0!important;margin:18px 0 8px!important;padding:0!important;box-sizing:border-box!important
+ }
+ #homeSection .medix-learning-dashboard-layout>.medix-smart-panel,
+ #homeSection .medix-learning-dashboard-layout>.medix-home-tasks-column{
+  width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important
+ }
+ #homeSection .medix-smart-panel{height:100%!important;min-height:0!important}
+ #homeSection .medix-home-tasks-column{display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important}
+ #homeSection .medix-home-tasks-column .tasks-card{
+  width:100%!important;max-width:none!important;min-width:0!important;flex:1 1 auto!important;min-height:260px!important;box-sizing:border-box!important
+ }
+}
+</style>
 </body>
 </html>
