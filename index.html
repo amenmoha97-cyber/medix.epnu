@@ -10254,5 +10254,47 @@ html[data-theme="light"] .medix-smart-panel{background:radial-gradient(ellipse a
 }
 </style>
 </style>
+<style id="medix-desktop-dashboard-full-width-fix">
+@media(min-width:761px){
+ /* Expand the page shell first; the dashboard cannot grow beyond this grid. */
+ .container{
+  width:100%!important;
+  max-width:none!important;
+  margin-inline:auto!important;
+  box-sizing:border-box!important;
+  grid-template-columns:260px minmax(0,1fr)!important;
+  gap:clamp(18px,2vw,32px)!important;
+ }
+ .container>.medix-workspace{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  justify-self:stretch!important;
+ }
+ #homeSection.section-content.active{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+ }
+ #homeSection .medix-learning-dashboard-layout{
+  width:100%!important;
+  max-width:none!important;
+  grid-template-columns:minmax(0,1.35fr) minmax(360px,.95fr)!important;
+  gap:clamp(18px,1.8vw,28px)!important;
+  justify-self:stretch!important;
+ }
+ #homeSection .medix-smart-panel,
+ #homeSection .medix-home-tasks-column,
+ #homeSection .medix-home-tasks-column .tasks-card{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+ }
+}
+</style>
 </body>
 </html>
