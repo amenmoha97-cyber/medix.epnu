@@ -6074,10 +6074,10 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
   </div></div>
  </section>
 </div>
-<section id="novaAccessGate" class="na-overlay na-gate" hidden><div class="na-card"><i class="fa-solid fa-shield-halved" style="font-size:3rem;color:var(--gold-primary)"></i><h2 class="na-title">MEDIX ACCESS</h2><h3 id="naGateTitle"></h3><p class="na-muted" id="naGateText"></p><div class="na-actions" style="justify-content:center"><button class="na-primary" onclick="showMainApp()">إعادة التحقق</button><button onclick="logout()">تسجيل الخروج</button></div></div></section><section id="novaAdminPanel" class="na-overlay" hidden><div class="na-card"><div class="na-actions" style="justify-content:space-between;margin:0"><div><span class="na-muted">MEDIX / ADMINISTRATION</span><h2 class="na-title">Access Management</h2></div><button onclick="novaAdminClose()">العودة للمنصة ×</button></div><div class="na-stats" id="naStats"></div><div class="na-actions"><input id="naSearch" placeholder="بحث بالبريد أو الاسم" oninput="novaAdminRender()"><select id="naFilter" onchange="novaAdminRender()"><option value="all">جميع الحسابات</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="blocked">Blocked</option></select><button onclick="novaAdminOpen()">تحديث</button></div><p id="naMessage" class="na-muted" role="status"></p><div id="naUsers"></div></div></section><script>
+<section id="novaAccessGate" class="na-overlay na-gate" hidden><div class="na-card medix-access-card"><div class="medix-access-orbit" aria-hidden="true"><span class="medix-access-orbit-ring"></span><span class="medix-access-shield"><i class="fa-solid fa-shield-halved"></i></span></div><div class="medix-access-brand">MEDIX <span>ACCESS</span></div><div class="medix-access-kicker" id="naGateKicker">SECURE PLATFORM ACCESS</div><h2 id="naGateTitle" class="medix-access-title"></h2><p class="na-muted medix-access-message" id="naGateText"></p><div class="medix-access-divider"><span></span><i class="fa-solid fa-sparkles"></i><span></span></div><p class="medix-access-note" id="naGateNote">نعمل باستمرار على تقديم تجربة تعليمية أفضل.</p><div class="na-actions medix-access-actions"><button class="na-primary" onclick="showMainApp()"><i class="fa-solid fa-rotate-right"></i> إعادة المحاولة</button><button class="medix-access-logout" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل الخروج</button></div><div class="medix-access-footer">MEDIX · MEDICAL LEARNING</div></div></section><section id="novaAdminPanel" class="na-overlay" hidden><div class="na-card"><div class="na-actions" style="justify-content:space-between;margin:0"><div><span class="na-muted">MEDIX / ADMINISTRATION</span><h2 class="na-title">Access Management</h2></div><button onclick="novaAdminClose()">العودة للمنصة ×</button></div><div class="na-stats" id="naStats"></div><div class="na-actions"><input id="naSearch" placeholder="بحث بالبريد أو الاسم" oninput="novaAdminRender()"><select id="naFilter" onchange="novaAdminRender()"><option value="all">جميع الحسابات</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="blocked">Blocked</option></select><button onclick="novaAdminOpen()">تحديث</button></div><p id="naMessage" class="na-muted" role="status"></p><div id="naUsers"></div></div></section><script>
 let naActive=false,naAdmin=false,naEditorProfile=null,naUsers=[],naBusy=false;
 function novaAccessReset(){stopFocusForAccount();pauseAppointmentPulseForLogout();if(typeof stopMedixFeatures==='function')stopMedixFeatures();naActive=false;naAdmin=false;naEditorProfile=null;document.getElementById('novaEditorButton').hidden=true;document.getElementById('medixNotificationsWrap').hidden=true;document.getElementById('medixNotificationsPanel').hidden=true;document.body.classList.add('nova-locked');for(const id of ['novaWeeklyModal','nwLightbox','pdfViewerModal','audioPlayerModal','portfolioModal','extraModal','novaAnnouncementEditor']){const el=document.getElementById(id);if(el)el.style.display='none';}const audio=document.getElementById('novaAudioPlayer');if(audio)audio.pause();const frame=document.getElementById('novaOwnerConsoleFrame');if(frame)frame.removeAttribute('src');document.getElementById('novaAdminButton').hidden=true;document.getElementById('novaOwnerConsoleButton').hidden=true;document.getElementById('novaAccessGate').hidden=true;novaAdminClose();novaOwnerConsoleClose();}
-function novaGate(title,message){if(title!=='تعذر التحقق من الصلاحيات'){localStorage.removeItem('medix_offline_last_user');document.getElementById('medixOfflineLogin')?.setAttribute('hidden','');}novaAccessReset();document.getElementById('authOverlay').style.display='none';document.getElementById('naGateTitle').textContent=title;document.getElementById('naGateText').textContent=message;document.getElementById('novaAccessGate').hidden=false;}
+function novaGate(title,message){if(title!=='تعذر التحقق من الصلاحيات'){localStorage.removeItem('medix_offline_last_user');document.getElementById('medixOfflineLogin')?.setAttribute('hidden','');}novaAccessReset();document.getElementById('authOverlay').style.display='none';const gate=document.getElementById('novaAccessGate'),maintenance=title==='MEDIX تحت الصيانة';gate.classList.toggle('medix-maintenance',maintenance);document.getElementById('naGateKicker').textContent=maintenance?'PLATFORM UPDATE IN PROGRESS':'SECURE PLATFORM ACCESS';document.getElementById('naGateTitle').textContent=maintenance?'نعود إليك قريبًا':title;document.getElementById('naGateText').textContent=message;document.getElementById('naGateNote').textContent=maintenance?'نعمل على تحسين MEDIX وتطوير خدماتها لتجربة تعليمية أفضل.':'حافظ على أمان حسابك وتأكد من صلاحية الوصول إلى المنصة.';document.getElementById('novaAccessGate').hidden=false;}
 async function novaForceLogin(message){
  localStorage.removeItem('medix_offline_last_user');
  novaAccessReset();localStorage.removeItem('nova_active_user');
@@ -12242,6 +12242,124 @@ header .user-control #novaEditorButton{
  header .user-control .theme-toggle,header .user-control .logout-btn,
  header .user-control .medix-super-refresh,header .user-control .user-badge{transition:none!important}
 }
+
+/* MEDIX Access / Maintenance premium screen */
+#novaAccessGate.na-gate{
+ place-items:center!important;align-content:center!important;
+ padding:clamp(18px,4vw,48px)!important;
+ background:
+  radial-gradient(ellipse at 50% 38%,rgba(211,174,91,.12),transparent 42%),
+  radial-gradient(ellipse at 12% 85%,rgba(95,76,39,.10),transparent 36%),
+  #090a0b!important;
+}
+#novaAccessGate .medix-access-card{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ width:min(460px,100%)!important;max-width:460px!important;
+ margin:auto!important;padding:clamp(25px,5vw,42px)!important;
+ text-align:center!important;direction:rtl!important;
+ border:1px solid rgba(218,185,108,.58)!important;border-radius:27px!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(219,185,107,.13),transparent 48%),
+  linear-gradient(155deg,#1d1c19 0%,#141516 54%,#101112 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.55),
+  0 28px 85px rgba(0,0,0,.58),0 0 55px rgba(207,169,84,.08)!important;
+}
+#novaAccessGate .medix-access-card::before{
+ content:"";position:absolute;inset:7px;border:1px solid rgba(224,195,125,.14);
+ border-radius:21px;pointer-events:none;z-index:-1;
+}
+#novaAccessGate .medix-access-card::after{
+ content:"";position:absolute;top:0;left:18%;right:18%;height:2px;
+ background:linear-gradient(90deg,transparent,#f0d38a,transparent);
+ box-shadow:0 0 18px rgba(230,197,119,.55);
+}
+#novaAccessGate .medix-access-orbit{
+ position:relative;width:88px;height:88px;display:grid;place-items:center;
+ margin:0 auto 17px;border-radius:50%;
+ background:radial-gradient(circle,rgba(218,185,108,.18),rgba(218,185,108,.035) 65%,transparent 67%);
+}
+#novaAccessGate .medix-access-orbit-ring{
+ position:absolute;inset:3px;border:1px solid rgba(224,194,122,.42);
+ border-radius:50%;box-shadow:0 0 22px rgba(216,180,97,.12),inset 0 0 18px rgba(216,180,97,.08);
+}
+#novaAccessGate .medix-access-orbit-ring::before,
+#novaAccessGate .medix-access-orbit-ring::after{
+ content:"";position:absolute;inset:9px;border:1px dashed rgba(224,194,122,.24);border-radius:50%;
+}
+#novaAccessGate .medix-access-orbit-ring::after{inset:-5px;border-style:solid;border-color:rgba(224,194,122,.12)}
+#novaAccessGate .medix-access-shield{
+ width:57px;height:57px;display:grid;place-items:center;border-radius:18px;
+ color:#f0d38b;font-size:28px;
+ background:linear-gradient(145deg,rgba(238,210,145,.2),rgba(126,93,39,.12));
+ border:1px solid rgba(231,199,125,.48);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 7px 20px rgba(0,0,0,.24);
+}
+#novaAccessGate .medix-access-brand{
+ color:#f2d58f;font:900 23px/1.1 var(--font-english,sans-serif);
+ letter-spacing:5px;text-shadow:0 2px 18px rgba(222,185,100,.2);
+}
+#novaAccessGate .medix-access-brand span{color:#f5eddb;font-weight:650}
+#novaAccessGate .medix-access-kicker{
+ margin-top:9px;color:#bda66f;font:800 9px/1.5 var(--font-english,sans-serif);
+ letter-spacing:2.1px;
+}
+#novaAccessGate .medix-access-title{
+ margin:24px 0 8px!important;color:#f6edda!important;
+ font:900 clamp(22px,4vw,28px)/1.5 var(--font-ui)!important;
+ letter-spacing:-.4px!important;
+}
+#novaAccessGate .medix-access-message{
+ max-width:330px;margin:0!important;color:#c9c1b2!important;
+ font:500 14px/2 var(--font-ui)!important;
+}
+#novaAccessGate .medix-access-divider{
+ display:flex;align-items:center;justify-content:center;gap:11px;
+ width:min(230px,80%);margin:22px auto 12px;color:#d9b96c;font-size:11px;
+}
+#novaAccessGate .medix-access-divider span{
+ height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(217,185,108,.55));
+}
+#novaAccessGate .medix-access-divider span:last-child{transform:scaleX(-1)}
+#novaAccessGate .medix-access-note{
+ margin:0!important;color:#a99c82!important;font:500 11px/1.9 var(--font-ui)!important;
+}
+#novaAccessGate .medix-access-actions{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ width:100%!important;gap:10px!important;margin:25px 0 0!important;
+}
+#novaAccessGate .medix-access-actions button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:9px!important;width:100%!important;min-height:49px!important;padding:12px 18px!important;
+ border-radius:13px!important;font:800 14px/1.4 var(--font-ui)!important;
+ transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important;
+}
+#novaAccessGate .medix-access-actions button:hover{transform:translateY(-2px)!important}
+#novaAccessGate .medix-access-actions .na-primary{
+ border:1px solid #f1d58e!important;color:#17130b!important;
+ background:linear-gradient(115deg,#f1dfad 0%,#d8b765 48%,#efd28c 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 7px 22px rgba(197,158,72,.2)!important;
+}
+#novaAccessGate .medix-access-actions .medix-access-logout{
+ color:#e5d8bd!important;background:rgba(255,255,255,.025)!important;
+ border:1px solid rgba(211,187,133,.28)!important;
+}
+#novaAccessGate .medix-access-footer{
+ margin-top:22px;color:rgba(210,185,128,.52);
+ font:700 8px/1.5 var(--font-english,sans-serif);letter-spacing:2.2px;
+}
+#novaAccessGate.medix-maintenance .medix-access-shield{color:#f1d58e}
+#novaAccessGate.medix-maintenance .medix-access-kicker{color:#e0c27e}
+@media(max-width:520px){
+ #novaAccessGate.na-gate{padding:16px!important}
+ #novaAccessGate .medix-access-card{width:min(100%,390px)!important;padding:25px 20px!important;border-radius:23px!important}
+ #novaAccessGate .medix-access-orbit{width:76px;height:76px;margin-bottom:14px}
+ #novaAccessGate .medix-access-shield{width:50px;height:50px;font-size:24px}
+ #novaAccessGate .medix-access-title{margin-top:19px!important;font-size:22px!important}
+ #novaAccessGate .medix-access-message{font-size:13px!important}
+ #novaAccessGate .medix-access-actions{margin-top:20px!important}
+}
+@media(prefers-reduced-motion:reduce){#novaAccessGate .medix-access-actions button{transition:none!important}}
 </style>
 </body>
 </html>
