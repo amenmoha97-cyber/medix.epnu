@@ -2115,7 +2115,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
             </div>
             <div class="medix-learning-dashboard-layout">
             <section class="medix-smart-panel" id="medixSmartDashboard" aria-label="مساحة متابعة التعلم">
-              <div class="medix-smart-heading"><div><span class="medix-overline">YOUR LEARNING SPACE</span><h2>كمّل رحلتك التعليمية</h2><p>آخر الملفات التي فتحتها، وتقدمك في المواد الأساسية.</p></div><span class="medix-smart-live"><i></i> مساحتك الدراسية</span></div>
+              <div class="medix-smart-heading"><div><span class="medix-overline">YOUR LEARNING SPACE</span><h2>كمّل رحلتك التعليمية</h2><p>آخر الملفات التي فتحتها، وتقدمك في <span class="medix-smart-subjects-nowrap">المواد الأساسية.</span></p></div><span class="medix-smart-live"><i></i> مساحتك الدراسية</span></div>
               <div class="medix-smart-columns">
                 <section class="medix-smart-card"><div class="medix-smart-card-head"><h3><i class="fa-regular fa-clock"></i> فتحتها مؤخرًا</h3><span>آخر 3 ملفات</span></div><div id="medixDashboardRecent" class="medix-dashboard-recent"><p class="medix-smart-empty">ستظهر هنا الملفات التي تفتحها أثناء المذاكرة.</p></div></section>
                 <section class="medix-smart-card"><div class="medix-smart-card-head"><h3><i class="fa-solid fa-chart-line"></i> تقدم المواد</h3><span>أعلى 3 مواد</span></div><div id="medixDashboardSubjects" class="medix-dashboard-subjects"><p class="medix-smart-empty">ابدأ بمذاكرة الملفات لتظهر نسبة تقدمك هنا.</p></div></section>
@@ -10197,6 +10197,60 @@ html[data-theme="light"] .medix-smart-panel{background:radial-gradient(ellipse a
  .container{grid-template-columns:minmax(0,1fr)!important}
  #homeSection .medix-learning-dashboard-layout{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;margin:12px 0!important}
  #homeSection .medix-learning-dashboard-layout>*{width:100%!important;max-width:100%!important}
+}
+/* Mobile smart dashboard: two balanced columns with stacked card subtitles. */
+@media(max-width:760px){
+ #homeSection .medix-smart-heading>div{min-width:0}
+ #homeSection .medix-smart-heading p{font-size:11px;line-height:1.8}
+ #homeSection .medix-smart-subjects-nowrap{white-space:nowrap}
+ #homeSection .medix-smart-columns{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  direction:ltr!important;
+  gap:10px!important;
+ }
+ #homeSection .medix-smart-columns>.medix-smart-card{
+  direction:rtl!important;
+  min-width:0!important;
+  padding:10px 8px!important;
+ }
+ #homeSection .medix-smart-card-head{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:3px!important;
+  min-height:43px;
+  margin-bottom:9px!important;
+ }
+ #homeSection .medix-smart-card-head h3{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  gap:6px!important;
+  width:100%;
+  min-width:0;
+  white-space:nowrap!important;
+  font-size:clamp(10px,2.8vw,12px)!important;
+  line-height:1.5!important;
+ }
+ #homeSection .medix-smart-card-head h3 i{flex:0 0 auto}
+ #homeSection .medix-smart-card-head>span{
+  display:block!important;
+  padding-inline-start:22px;
+  font-size:9px!important;
+  line-height:1.5!important;
+  font-weight:500!important;
+  letter-spacing:.15px;
+  opacity:.68!important;
+  white-space:nowrap;
+ }
+}
+@media(max-width:360px){
+ #homeSection .medix-smart-columns{gap:7px!important}
+ #homeSection .medix-smart-columns>.medix-smart-card{padding:9px 6px!important}
+ #homeSection .medix-smart-card-head h3{font-size:10px!important;gap:4px!important}
+ #homeSection .medix-smart-card-head>span{padding-inline-start:19px;font-size:8px!important}
 }
 </style>
 </style>
