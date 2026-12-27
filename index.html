@@ -2374,15 +2374,6 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                     <div class="audio-progress-bar" id="audioProgressBar"><div class="audio-progress-fill" id="audioProgressFill"></div></div>
                     <span class="audio-time" id="audioDuration">0:00</span>
                 </div>
-                <div class="audio-study-tools">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-                        <strong style="color:var(--gold-primary);font-size:.9rem">ملاحظات وعلامات المحاضرة</strong>
-                        <button class="audio-status-btn" type="button" onclick="audioAddMarker()"><i class="fa-solid fa-bookmark"></i> حفظ نقطة الاستماع</button>
-                    </div>
-                    <textarea id="audioNoteInput" class="audio-note-input" placeholder="اكتب ملاحظة مرتبطة بالثانية الحالية من التسجيل..."></textarea>
-                    <div class="audio-note-actions"><span id="audioNoteTimestamp" style="font-size:.75rem;color:var(--beige-light)">عند 0:00</span><button class="audio-status-btn" type="button" onclick="audioSaveNote()"><i class="fa-solid fa-plus"></i> حفظ الملاحظة</button></div>
-                    <div id="audioNotesList" class="audio-note-list" aria-live="polite"></div>
-                </div>
                 <div class="audio-controls">
                     <button class="audio-ctrl-btn" onclick="audioSeek(-10)" title="-10s"><i class="fa-solid fa-rotate-left"></i></button>
                     <button class="audio-ctrl-btn play-btn" id="audioPlayBtn" onclick="audioTogglePlay()"><i class="fa-solid fa-play"></i></button>
@@ -2397,6 +2388,15 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                 <div class="audio-status-wrap"><button class="audio-status-btn" type="button" onclick="downloadMedixFile(medixCurrentAudioDownload?.url,medixCurrentAudioDownload?.name)"><i class="fa-solid fa-download"></i> تنزيل</button>
                     <button class="audio-status-btn" id="audioMemBtn" onclick="audioToggleStatus('memorized')"><i class="fa-regular fa-square-check"></i> <span>ذاكرته</span></button>
                     <button class="audio-status-btn" id="audioRevBtn" onclick="audioToggleStatus('reviewed')"><i class="fa-regular fa-square-check"></i> <span>مراجعة</span></button>
+                </div>
+                <div class="audio-study-tools">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                        <strong style="color:var(--gold-primary);font-size:.9rem">ملاحظات وعلامات المحاضرة</strong>
+                        <button class="audio-status-btn" type="button" onclick="audioAddMarker()"><i class="fa-solid fa-bookmark"></i> حفظ نقطة الاستماع</button>
+                    </div>
+                    <textarea id="audioNoteInput" class="audio-note-input" placeholder="اكتب ملاحظة مرتبطة بالثانية الحالية من التسجيل..."></textarea>
+                    <div class="audio-note-actions"><span id="audioNoteTimestamp" style="font-size:.75rem;color:var(--beige-light)">عند 0:00</span><button class="audio-status-btn" type="button" onclick="audioSaveNote()"><i class="fa-solid fa-plus"></i> حفظ الملاحظة</button></div>
+                    <div id="audioNotesList" class="audio-note-list" aria-live="polite"></div>
                 </div>
                 <audio id="novaAudioPlayer" preload="metadata"></audio>
             </div>
@@ -3328,8 +3328,10 @@ document.addEventListener('click', event => {
         async function openAudioPlayer(url, name, subject, block, type, subType, event) {
             if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;
             if (event) { event.preventDefault(); event.stopPropagation(); }
+            mxSaveAudioPosition();
             const modal = document.getElementById('audioPlayerModal');
             modal.style.display = 'flex';
+            document.getElementById('audioMiniPlayer')?.classList.remove('active');
             document.getElementById('audioTitle').innerText = name;
             document.getElementById('audioSubtitle').innerText = [subject, block, type, subType].filter(Boolean).join(' · ');
             audioEl = document.getElementById('novaAudioPlayer');
@@ -3393,13 +3395,14 @@ document.addEventListener('click', event => {
             document.getElementById('audioPlayerModal').style.display = 'none';
             document.getElementById('audioMiniPlayer')?.classList.remove('active');
         }
-        function mxAudioStateKey(url){return 'medix_audio_state:'+getUserKey()+':'+btoa(unescape(encodeURIComponent(String(url||'')))).replace(/=+$/,'').slice(0,180);}
+        function mxAudioKeyPart(value){let h=2166136261;const v=String(value||'');for(let i=0;i<v.length;i++){h^=v.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'_'+v.length;}
+        function mxAudioStateKey(url){return 'medix_audio_state:'+getUserKey()+':'+mxAudioKeyPart(url);}
         function mxGetAudioState(url){try{return JSON.parse(localStorage.getItem(mxAudioStateKey(url))||'null')}catch(e){return null}}
         function mxSaveAudioPosition(){const url=medixCurrentAudioDownload?.url;if(!url||!audioEl)return;try{const old=mxGetAudioState(url)||{};localStorage.setItem(mxAudioStateKey(url),JSON.stringify({...old,position:Number(audioEl.currentTime)||0,duration:Number(audioEl.duration)||old.duration||0,updatedAt:Date.now()}));}catch(e){}}
         function minimizeAudioPlayer(){if(!audioEl||!audioEl.src)return;mxSaveAudioPosition();document.getElementById('audioPlayerModal').style.display='none';document.getElementById('audioMiniPlayer').classList.add('active');mxUpdateAudioMini();}
         function restoreAudioPlayer(){if(!audioEl||!audioEl.src)return;document.getElementById('audioMiniPlayer').classList.remove('active');document.getElementById('audioPlayerModal').style.display='flex';}
         function mxUpdateAudioMini(){const mini=document.getElementById('audioMiniPlayer');if(!mini||!audioEl?.src)return;document.getElementById('audioMiniTitle').textContent=document.getElementById('audioTitle')?.textContent||'التسجيل الصوتي';document.getElementById('audioMiniSubtitle').textContent=document.getElementById('audioSubtitle')?.textContent||'MEDIX';document.getElementById('audioMiniPlayBtn').innerHTML=audioEl.paused?'<i class="fa-solid fa-play"></i>':'<i class="fa-solid fa-pause"></i>';}
-        function mxAudioNotesKey(url){return 'medix_audio_notes:'+getUserKey()+':'+btoa(unescape(encodeURIComponent(String(url||'')))).replace(/=+$/,'').slice(0,180);}
+        function mxAudioNotesKey(url){return 'medix_audio_notes:'+getUserKey()+':'+mxAudioKeyPart(url);}
         function mxGetAudioNotes(url){try{return JSON.parse(localStorage.getItem(mxAudioNotesKey(url))||'[]')}catch(e){return []}}
         function mxSaveAudioNotes(url,items){try{localStorage.setItem(mxAudioNotesKey(url),JSON.stringify(items))}catch(e){alert('مساحة التخزين المحلية ممتلئة؛ تعذر حفظ الملاحظة.');}}
         function mxRenderAudioNotes(url){const list=document.getElementById('audioNotesList');if(!list)return;const items=mxGetAudioNotes(url);list.innerHTML=items.length?items.map((n,i)=>'<div class="audio-note-item"><button type="button" onclick="audioJumpToNote('+Number(n.time||0)+')" title="الانتقال للنقطة">'+formatAudioTime(Number(n.time)||0)+'</button><span>'+escapeHtml(n.text||'نقطة محفوظة')+'</span><button type="button" onclick="audioDeleteNote('+i+')" aria-label="حذف الملاحظة"><i class="fa-solid fa-trash"></i></button></div>').join(''):'<div style="font-size:.78rem;color:var(--beige-light);opacity:.7;text-align:center;padding:5px">لا توجد علامات أو ملاحظات بعد.</div>';}
