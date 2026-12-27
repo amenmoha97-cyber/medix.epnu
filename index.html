@@ -2381,12 +2381,22 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                 </div>
                 <div class="audio-speed-panel">
                     <div class="audio-speed-heading"><span>سرعة التشغيل</span><strong id="audioSpeedValue">1.00×</strong></div>
-                    <div class="audio-speed-dial-wrap">
-                        <div id="audioSpeedDial" class="audio-speed-dial" role="slider" tabindex="0" aria-label="سرعة تشغيل الصوت" aria-valuemin="0.5" aria-valuemax="3" aria-valuenow="1">
-                            <div class="audio-speed-dial-face"><span class="audio-speed-dial-value" id="audioSpeedDialValue">1.00</span><span class="audio-speed-dial-unit">× SPEED</span></div>
-                            <span class="audio-speed-dial-indicator"></span>
+                    <div class="audio-speed-layout" dir="ltr">
+                        <div class="audio-speed-quick-column" aria-label="سرعات أعلى">
+                            <button type="button" class="audio-speed-quick" data-quick-speed="1.5" onclick="audioSetSpeed(1.5)" aria-label="سرعة 1.5x">1.5×</button>
+                            <button type="button" class="audio-speed-quick" data-quick-speed="1.75" onclick="audioSetSpeed(1.75)" aria-label="سرعة 1.75x">1.75×</button>
                         </div>
-                        <div class="audio-speed-hints"><span>0.5×</span><span>لفّ لتغيير السرعة</span><span>3×</span></div>
+                        <div class="audio-speed-dial-wrap">
+                            <div id="audioSpeedDial" class="audio-speed-dial" role="slider" tabindex="0" aria-label="سرعة تشغيل الصوت" aria-valuemin="0.5" aria-valuemax="3" aria-valuenow="1">
+                                <div class="audio-speed-dial-face"><span class="audio-speed-dial-value" id="audioSpeedDialValue">1.00</span><span class="audio-speed-dial-unit">× SPEED</span></div>
+                                <span class="audio-speed-dial-indicator"></span>
+                            </div>
+                            <div class="audio-speed-hints"><span>0.5×</span><span>لفّ لتغيير السرعة</span><span>3×</span></div>
+                        </div>
+                        <div class="audio-speed-quick-column" aria-label="سرعات عادية">
+                            <button type="button" class="audio-speed-quick" data-quick-speed="1" onclick="audioSetSpeed(1)" aria-label="سرعة 1x">1×</button>
+                            <button type="button" class="audio-speed-quick" data-quick-speed="1.25" onclick="audioSetSpeed(1.25)" aria-label="سرعة 1.25x">1.25×</button>
+                        </div>
                     </div>
                 </div>
                 <div class="audio-status-wrap"><button class="audio-status-btn" type="button" onclick="downloadMedixFile(medixCurrentAudioDownload?.url,medixCurrentAudioDownload?.name)"><i class="fa-solid fa-download"></i> تنزيل</button>
@@ -3444,6 +3454,12 @@ document.addEventListener('click', event => {
             dial.setAttribute('aria-valuenow',value.toFixed(2));
             document.getElementById('audioSpeedValue').textContent=value.toFixed(2)+'×';
             document.getElementById('audioSpeedDialValue').textContent=value.toFixed(2);
+            document.querySelectorAll('.audio-speed-quick').forEach(button=>{
+                const quick=Number(button.dataset.quickSpeed);
+                const active=Math.abs(quick-value)<0.001;
+                button.classList.toggle('active',active);
+                button.setAttribute('aria-pressed',active?'true':'false');
+            });
         }
         function audioSetSpeed(speed){
             if(!audioEl)return;
@@ -9016,6 +9032,17 @@ async function start(){
         /* RTL timeline: 0:00 on the right, recording end on the left */
         #audioProgressBar{direction:rtl}
         #audioProgressFill{margin-left:auto;margin-right:0}
+
+        .audio-speed-layout{width:100%;display:grid;grid-template-columns:54px minmax(130px,1fr) 54px;align-items:center;justify-items:center;gap:clamp(8px,2vw,20px)}
+        .audio-speed-quick-column{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+        .audio-speed-quick{width:48px;height:48px;border-radius:50%;border:1px solid rgba(212,175,55,.48);background:radial-gradient(circle at 32% 25%,#39352b,#171817 72%);color:#e7d5a4;font-family:var(--font-ui);font-size:.78rem;font-weight:800;cursor:pointer;box-shadow:inset 0 2px 5px rgba(255,255,255,.07),0 4px 12px rgba(0,0,0,.3);transition:transform .18s,border-color .18s,background .18s,color .18s}
+        .audio-speed-quick:hover{transform:scale(1.06);border-color:var(--gold-primary)}
+        .audio-speed-quick.active{background:linear-gradient(145deg,#f1d27c,#c49a36);color:#211a0b;border-color:#f1d27c;box-shadow:0 0 16px rgba(212,175,55,.24),inset 0 1px rgba(255,255,255,.5)}
+        .audio-speed-layout .audio-speed-dial-wrap{min-width:0}
+        [data-theme="light"] .audio-speed-quick{background:linear-gradient(145deg,#fff,#eee5d1);color:#51452b}
+        [data-theme="light"] .audio-speed-quick.active{background:linear-gradient(145deg,#f1d27c,#c49a36);color:#211a0b}
+        @media(max-width:420px){.audio-speed-layout{grid-template-columns:44px minmax(112px,1fr) 44px;gap:5px}.audio-speed-quick{width:40px;height:40px;font-size:.68rem}.audio-speed-dial{width:82px;height:82px}.audio-speed-hints{width:100%;font-size:.62rem}.audio-speed-hints span:nth-child(2){font-size:.57rem}}
+
 </style>
 
 </body>
