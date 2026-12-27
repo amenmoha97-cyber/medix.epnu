@@ -3363,59 +3363,74 @@ document.addEventListener('click', event => {
                 mxDrawAudioVisualizer();
             }catch(error){console.warn('MEDIX audio visualizer unavailable:',error);mxDrawAudioVisualizerIdle();}
         }
-        function mxRenderECGVisualizer(canvas,energy=.12,bass=.12,active=false){
+        let mxECGGridCanvas=null,mxECGGridKey='',mxECGSmoothEnergy=.10,mxECGSmoothBass=.10,mxECGLastFrame=0,mxECGLastTime=0;
+        function mxPrepareECGGrid(w,h,dpr){
+            const key=w+'x'+h+'@'+dpr;
+            if(mxECGGridCanvas&&mxECGGridKey===key)return mxECGGridCanvas;
+            const grid=document.createElement('canvas');grid.width=Math.round(w*dpr);grid.height=Math.round(h*dpr);
+            const g=grid.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+            g.strokeStyle='rgba(218,179,83,.055)';g.lineWidth=.55;
+            for(let x=0;x<=w;x+=18){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
+            for(let y=0;y<=h;y+=18){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+            g.strokeStyle='rgba(218,179,83,.10)';g.lineWidth=.75;
+            for(let x=0;x<=w;x+=90){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
+            for(let y=0;y<=h;y+=90){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+            mxECGGridCanvas=grid;mxECGGridKey=key;return grid;
+        }
+        function mxRenderECGVisualizer(canvas,energy=.10,bass=.10,active=false,now=performance.now()){
             if(!canvas)return;
             const ctx=canvas.getContext('2d');if(!ctx)return;
-            const dpr=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;
+            const dpr=Math.min(window.devicePixelRatio||1,2),w=canvas.clientWidth,h=canvas.clientHeight;
             if(!w||!h)return;
-            if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+            if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);mxECGGridKey='';}
             ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-            // Subtle clinical ECG grid, kept within the MEDIX gold palette.
-            ctx.strokeStyle='rgba(218,179,83,.075)';ctx.lineWidth=.6;
-            const small=14,large=70;
-            for(let x=0;x<=w;x+=small){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
-            for(let y=0;y<=h;y+=small){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
-            ctx.strokeStyle='rgba(218,179,83,.12)';ctx.lineWidth=.8;
-            for(let x=0;x<=w;x+=large){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
-            for(let y=0;y<=h;y+=large){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
-            const mid=h*.53,period=w/(3.2+Math.min(.9,bass)*1.6),amp=Math.min(h*.39,h*(.16+energy*.52))*(active?1:.28);
-            const shift=active?(performance.now()*.035)%period:0;
-            const ecg=(x)=>{
+            const grid=mxPrepareECGGrid(w,h,dpr);ctx.drawImage(grid,0,0,w,h);
+            const mid=h*.53;
+            // Smooth loudness changes so the trace responds naturally without jitter.
+            const targetEnergy=Math.max(.035,Math.min(.75,energy));
+            const targetBass=Math.max(.03,Math.min(.8,bass));
+            const smoothing=active?.075:.035;
+            mxECGSmoothEnergy+=(targetEnergy-mxECGSmoothEnergy)*smoothing;
+            mxECGSmoothBass+=(targetBass-mxECGSmoothBass)*smoothing;
+            const period=w/(3.0+mxECGSmoothBass*.85);
+            const amp=Math.min(h*.34,h*(.12+mxECGSmoothEnergy*.55))*(active?1:.22);
+            // Deliberately slower sweep: a calm medical-monitor trace, not a fast equalizer.
+            const shift=active?((now-mxECGLastTimeBase)*.012)%period:0;
+            const ecg=x=>{
                 const phase=((x+shift)%period)/period;
                 const gauss=(at,width,height)=>height*Math.exp(-Math.pow((phase-at)/width,2));
-                // P wave, sharp QRS complex, and T wave: stylized ECG morphology.
                 return gauss(.19,.055,.13)+gauss(.385,.018,-.16)+gauss(.415,.012,1.05)+gauss(.445,.022,-.28)+gauss(.69,.105,.31);
             };
             ctx.beginPath();
-            for(let x=0;x<=w;x+=2){
-                const y=mid-ecg(x)*amp;
-                if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-            }
+            for(let x=0;x<=w;x+=3){const y=mid-ecg(x)*amp;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
             const gradient=ctx.createLinearGradient(0,mid,0,mid-amp);
-            gradient.addColorStop(0,'#9c762e');gradient.addColorStop(.45,'#d7b65f');gradient.addColorStop(1,'#fff0b5');
-            ctx.strokeStyle=gradient;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
-            ctx.shadowColor='rgba(230,190,91,.58)';ctx.shadowBlur=active?10:3;ctx.stroke();ctx.shadowBlur=0;
-            // Fine baseline for a clean medical-monitor appearance.
-            ctx.strokeStyle='rgba(235,211,151,.22)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(w,mid);ctx.stroke();
+            gradient.addColorStop(0,'#9c762e');gradient.addColorStop(.48,'#d7b65f');gradient.addColorStop(1,'#fff0b5');
+            ctx.strokeStyle=gradient;ctx.lineWidth=2.1;ctx.lineJoin='round';ctx.lineCap='round';
+            ctx.shadowColor='rgba(230,190,91,.42)';ctx.shadowBlur=active?5:2;ctx.stroke();ctx.shadowBlur=0;
+            ctx.strokeStyle='rgba(235,211,151,.18)';ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(w,mid);ctx.stroke();
         }
+        let mxECGLastTimeBase=performance.now();
         function mxDrawAudioVisualizerIdle(){
             const canvas=document.getElementById('audioVisualizerCanvas');
-            mxRenderECGVisualizer(canvas,.10,.10,false);
+            mxRenderECGVisualizer(canvas,.08,.08,false,performance.now());
         }
         function mxDrawAudioVisualizer(){
             if(mxVisualizerFrame)return;
             const canvas=document.getElementById('audioVisualizerCanvas');if(!canvas||!mxVisualizerAnalyser)return;
-            const draw=()=>{
+            mxECGLastTimeBase=performance.now();mxECGLastFrame=0;
+            const draw=now=>{
                 mxVisualizerFrame=requestAnimationFrame(draw);
                 if(!document.getElementById('audioVisualizerCanvas')){cancelAnimationFrame(mxVisualizerFrame);mxVisualizerFrame=0;return;}
+                // Cap drawing at ~30 FPS to reduce CPU/GPU load on phones and laptops.
+                if(now-mxECGLastFrame<33)return;
+                mxECGLastFrame=now;
                 mxVisualizerAnalyser.getByteFrequencyData(mxVisualizerData);
-                let total=0,bassTotal=0;
-                for(let i=0;i<mxVisualizerData.length;i++){const v=mxVisualizerData[i]/255;total+=v;if(i<Math.max(3,mxVisualizerData.length*.12))bassTotal+=v;}
-                const energy=total/mxVisualizerData.length,bass=bassTotal/Math.max(3,mxVisualizerData.length*.12);
-                // Loudness controls ECG height; low-frequency energy subtly changes beat spacing.
-                mxRenderECGVisualizer(canvas,energy,bass,mxVisualizerActive);
+                let total=0,bassTotal=0;const bassCount=Math.max(3,Math.floor(mxVisualizerData.length*.12));
+                for(let i=0;i<mxVisualizerData.length;i++){const v=mxVisualizerData[i]/255;total+=v;if(i<bassCount)bassTotal+=v;}
+                const energy=total/mxVisualizerData.length,bass=bassTotal/bassCount;
+                mxRenderECGVisualizer(canvas,energy,bass,mxVisualizerActive,now);
             };
-            draw();
+            mxVisualizerFrame=requestAnimationFrame(draw);
         }
         function mxStartAudioVisualizer(){
             mxVisualizerActive=true;
