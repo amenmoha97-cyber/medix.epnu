@@ -1926,5 +1926,153 @@ tbody tr:hover{background:#d4af370b}
 @media(max-width:650px){.wsg-block-section{padding:12px;border-radius:16px}.wsg-block-heading-copy h4{font-size:18px}.wsg-premium-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.wsg-premium-visual{min-height:115px;padding:7px}.wsg-premium-visual img{height:125px}.wsg-premium-body{gap:8px;padding:10px}.wsg-premium-body h6{font-size:12px;min-height:38px}.wsg-premium-meta{align-items:flex-start;flex-direction:column;gap:5px;font-size:9px}.wsg-card-action{min-height:36px;padding:7px 5px;font-size:10px}}
 @media(max-width:380px){.wsg-premium-grid{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.wsg-premium-card,.wsg-card-action{transition:none}}
 </style>
+
+<style id="medix-admin-subject-cards-premium">
+/* Admin only — premium subject tiles */
+#adminApp .mx-managed-table tbody{
+  gap:15px!important;
+  padding:5px 3px 14px;
+  scrollbar-width:thin;
+  scrollbar-color:#b9974c #171613;
+}
+#adminApp .mx-managed-table .mx-group-head td{
+  position:relative;
+  isolation:isolate;
+  min-height:190px!important;
+  padding:15px!important;
+  overflow:hidden;
+  border:1px solid rgba(212,175,55,.38)!important;
+  border-radius:20px!important;
+  background:
+    radial-gradient(ellipse at 50% -8%,rgba(232,197,111,.18),transparent 58%),
+    linear-gradient(150deg,#292316 0%,#1b1914 58%,#131514 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 28px rgba(0,0,0,.26)!important;
+  transition:border-color .24s ease,box-shadow .24s ease,transform .24s ease,background .24s ease;
+}
+#adminApp .mx-managed-table .mx-group-head td:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 18%,rgba(255,231,168,.055) 48%,transparent 75%);
+  opacity:.55;
+}
+#adminApp .mx-managed-table .mx-group-head td:hover{
+  transform:translateY(-4px);
+  border-color:rgba(239,207,132,.78)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 34px rgba(0,0,0,.34),0 0 24px rgba(212,175,55,.09)!important;
+}
+#adminApp .mx-managed-table .mx-group-head button{
+  position:relative;
+  min-height:116px!important;
+  gap:12px!important;
+  color:#f4e5bd!important;
+  font-size:16px!important;
+  font-weight:850!important;
+  letter-spacing:.1px;
+}
+#adminApp .mx-managed-table .mx-group-head button:before{
+  width:54px!important;height:54px!important;
+  border:1px solid rgba(226,192,111,.55)!important;
+  border-radius:17px!important;
+  background:linear-gradient(145deg,rgba(226,192,111,.2),rgba(226,192,111,.045))!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12);
+  color:#f0d28a!important;
+  font-size:27px!important;
+}
+#adminApp .mx-managed-table .mx-group-head td:has(button[aria-expanded="true"]){
+  border-color:#d7b65f!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(212,175,55,.23),transparent 62%),linear-gradient(150deg,#342a18,#1b1914 72%)!important;
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.14),0 14px 30px rgba(0,0,0,.3)!important;
+}
+#adminApp .mx-subject-counts{
+  gap:7px!important;padding-top:12px!important;
+  border-top:1px solid rgba(226,192,111,.18)!important;
+}
+#adminApp .mx-subject-count{
+  min-height:29px!important;padding:5px 10px!important;
+  border:1px solid rgba(212,175,55,.34)!important;
+  border-radius:999px!important;
+  background:linear-gradient(180deg,rgba(212,175,55,.13),rgba(212,175,55,.045))!important;
+  color:#ead49a!important;font-size:10px!important;font-weight:800!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+}
+#adminApp .mx-subject-count-other{
+  border-color:rgba(190,180,157,.24)!important;
+  background:rgba(255,255,255,.045)!important;color:#c9c0b1!important;
+}
+/* Admin side navigation — refined rail */
+#adminApp .side{
+  position:sticky;top:18px;
+  padding:12px!important;
+  border:1px solid rgba(212,175,55,.25)!important;
+  border-radius:20px!important;
+  background:radial-gradient(ellipse at 100% 0%,rgba(212,175,55,.09),transparent 52%),linear-gradient(160deg,#191815,#101112 78%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 14px 32px rgba(0,0,0,.24);
+}
+#adminApp .side button{
+  position:relative;
+  min-height:48px;
+  margin:4px 0!important;padding:11px 13px!important;
+  gap:12px!important;
+  border:1px solid transparent!important;
+  border-radius:13px!important;
+  color:#b9b09f!important;
+  font-size:13px;font-weight:750;
+  transition:color .2s ease,background .2s ease,border-color .2s ease,transform .2s ease;
+}
+#adminApp .side button i,
+#adminApp .side button svg{
+  flex:0 0 22px;width:22px!important;height:22px;
+  color:#c9aa62!important;opacity:.88;
+}
+#adminApp .side button:hover{
+  transform:translateX(-2px);
+  color:#f4e4bc!important;
+  border-color:rgba(212,175,55,.22)!important;
+  background:linear-gradient(100deg,rgba(212,175,55,.13),rgba(212,175,55,.035))!important;
+}
+#adminApp .side button.active{
+  color:#f5df9e!important;
+  border-color:rgba(226,192,111,.42)!important;
+  background:linear-gradient(105deg,rgba(212,175,55,.2),rgba(212,175,55,.065))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 5px 16px rgba(0,0,0,.18);
+}
+#adminApp .side button.active:before{
+  content:"";position:absolute;inset-block:9px;inset-inline-start:-1px;
+  width:3px;border-radius:5px;background:linear-gradient(180deg,#f3dc91,#b88c35);
+  box-shadow:0 0 12px rgba(212,175,55,.48);
+}
+#adminApp .side button.active i,
+#adminApp .side button.active svg{opacity:1;color:#f0d28a!important;filter:drop-shadow(0 0 5px rgba(212,175,55,.24))}
+/* Elegant scroll rail, including the inner subject-list scroller */
+#adminApp, #adminApp .tablewrap, #adminApp .mx-managed-table,
+#adminApp .mx-managed-table tbody, #adminApp .content{
+  scrollbar-width:thin;
+  scrollbar-color:#a98942 #171613;
+}
+#adminApp ::-webkit-scrollbar{width:9px;height:9px}
+#adminApp ::-webkit-scrollbar-track{background:#171613;border-radius:20px}
+#adminApp ::-webkit-scrollbar-thumb{
+  border:2px solid #171613;border-radius:20px;
+  background:linear-gradient(180deg,#e1c477,#8f6c2d);
+}
+#adminApp ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#f1d991,#b48b3d)}
+@media(max-width:850px){
+  #adminApp .side{position:relative;top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #adminApp .side button{min-width:0;justify-content:flex-start}
+}
+@media(max-width:600px){
+  #adminApp .mx-managed-table tbody{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important}
+  #adminApp .mx-managed-table .mx-group-head td{min-height:155px!important;padding:10px!important;border-radius:16px!important}
+  #adminApp .mx-managed-table .mx-group-head button{min-height:92px!important;font-size:13px!important;gap:9px!important}
+  #adminApp .mx-managed-table .mx-group-head button:before{width:45px!important;height:45px!important;font-size:23px!important}
+  #adminApp .mx-subject-counts{gap:5px!important;padding-top:9px!important}
+  #adminApp .mx-subject-count{min-height:25px!important;padding:4px 7px!important;font-size:9px!important}
+  #adminApp .side{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px!important}
+  #adminApp .side button{min-height:43px;padding:9px!important;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  #adminApp .mx-managed-table .mx-group-head td,#adminApp .side button{transition:none}
+}
+</style>
+
 </body>
 </html>
