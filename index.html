@@ -13354,53 +13354,54 @@ body>.medix-quick-access{
  }
 }
 @media(prefers-reduced-motion:reduce){#novaBackTop{animation:none!important;transition:none!important}}
-/* MEDIX — luminous resource icons + distinct Question Bank tone */
-@keyframes medixResourceIconGlow{
- 0%,100%{filter:drop-shadow(0 0 3px currentColor) drop-shadow(0 0 7px currentColor);transform:translateY(0) scale(1)}
- 50%{filter:drop-shadow(0 0 6px currentColor) drop-shadow(0 0 13px currentColor);transform:translateY(-1px) scale(1.055)}
+/* MEDIX resource tiles */
+#subjectDetailSection .data-action-btn    {--tint:52,225,166; --ink:#87f4cc;--deep:#07573e}
+#subjectDetailSection .summary-action-btn {--tint:252,97,131; --ink:#ffafbf;--deep:#8a1938}
+#subjectDetailSection .records-action-btn {--tint:83,196,255; --ink:#a5e4ff;--deep:#075375}
+#subjectDetailSection .doctor-action-btn  {--tint:192,136,255;--ink:#e2c4ff;--deep:#602b86}
+#subjectDetailSection .exams-action-btn   {--tint:255,128,59; --ink:#ffbc91;--deep:#863607}
+#subjectDetailSection .bd-actions .bd-action-btn{
+ --base:#111317;
+ --face:linear-gradient(115deg,rgba(var(--tint),.23),rgba(var(--tint),.075) 58%,rgba(var(--tint),.15)) padding-box,linear-gradient(var(--base),var(--base));
+ color:var(--ink)!important;
+ border:1px solid transparent!important;
+ background:var(--face) padding-box,
+   linear-gradient(125deg,rgba(var(--tint),.9),rgba(var(--tint),.19) 45%,rgba(var(--tint),.6)) border-box!important;
+ box-shadow:inset 0 1px 0 #ffffff21,inset 0 -2px 4px #0002,0 4px 13px rgba(var(--tint),.09)!important;
+ isolation:isolate;
 }
-#subjectDetailSection .bd-action-btn.records-action-btn i,
-#subjectDetailSection .bd-action-btn.summary-action-btn i,
-#subjectDetailSection .bd-action-btn.data-action-btn i,
-#subjectDetailSection .bd-action-btn.doctor-action-btn i,
-#subjectDetailSection .bd-action-btn.exams-action-btn i,
-#subjectDetailSection .bd-action-btn.qb-action-btn i{
- animation:medixResourceIconGlow 2.7s ease-in-out infinite!important;
- will-change:filter,transform;
+[data-theme="light"] #subjectDetailSection .bd-actions .bd-action-btn{
+ --base:#fffcf7;
+ color:var(--deep)!important;
 }
-#subjectDetailSection .bd-action-btn.records-action-btn i{color:#79d8ff!important}
-#subjectDetailSection .bd-action-btn.summary-action-btn i{color:#f08a9a!important}
-#subjectDetailSection .bd-action-btn.data-action-btn i{color:#57e0b0!important}
-#subjectDetailSection .bd-action-btn.doctor-action-btn i{color:#c89af0!important}
-#subjectDetailSection .bd-action-btn.exams-action-btn i{color:#ffc078!important}
-/* Question Bank: royal sapphire, clearly distinct from the cyan Records button */
-#subjectDetailSection .bd-action-btn.qb-action-btn{
- color:#9db5ff!important;
- border-color:rgba(91,125,235,.72)!important;
- background:linear-gradient(135deg,rgba(43,67,145,.36),rgba(24,35,82,.20))!important;
- box-shadow:inset 0 1px 0 rgba(190,207,255,.08),0 5px 18px rgba(38,61,142,.12)!important;
+#subjectDetailSection .bd-actions .bd-action-btn.qb-action-btn{
+ --tint:229,192,94;--ink:#35260a;--deep:#35260a;
+ --face:linear-gradient(112deg,#d8b45b,#fff0bc 39%,#efd487 72%,#dfbe68);
 }
-#subjectDetailSection .bd-action-btn.qb-action-btn i{color:#9db5ff!important}
-#subjectDetailSection .bd-action-btn.qb-action-btn:hover{
- color:#f5f7ff!important;border-color:#7897ff!important;
- background:linear-gradient(135deg,#334f9e,#243b7c)!important;
- box-shadow:0 8px 24px rgba(75,105,220,.30)!important;
+#subjectDetailSection .bd-actions .bd-action-btn i{color:inherit!important}
+#subjectDetailSection .bd-actions .bd-action-btn::before{
+ left:0;width:100%;z-index:-1;transition:none;
+ background:linear-gradient(110deg,transparent 28%,#ffffff09 40%,#ffffff30 50%,transparent 66%);
+ transform:translateX(-110%);
 }
-#subjectDetailSection .bd-action-btn.qb-action-btn:hover i{color:#fff!important}
-[data-theme="light"] #subjectDetailSection .bd-action-btn.qb-action-btn{
- color:#3555a8!important;border-color:rgba(72,101,184,.55)!important;
- background:linear-gradient(135deg,rgba(88,119,205,.13),rgba(88,119,205,.045))!important;
+#subjectDetailSection .bd-actions .bd-action-btn::after{
+ content:"";position:absolute;top:0;left:15%;width:70%;height:1px;pointer-events:none;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);
 }
-[data-theme="light"] #subjectDetailSection .bd-action-btn.qb-action-btn i{color:#4265bd!important}
+#subjectDetailSection .bd-actions .bd-action-btn:is(:hover,:focus-visible){
+ box-shadow:inset 0 1px 0 #ffffff38,0 0 0 1px rgba(var(--tint),.48),0 6px 20px rgba(var(--tint),.23)!important;
+}
+#subjectDetailSection .bd-actions .bd-action-btn:focus-visible{outline:2px solid rgb(var(--tint));outline-offset:3px}
+@keyframes medixTileSheen{to{transform:translateX(110%)}}
+@media(prefers-reduced-motion:no-preference){
+ #subjectDetailSection .bd-actions .bd-action-btn::before{animation:medixTileSheen 1.35s ease-in-out .2s}
+ #subjectDetailSection .bd-actions .bd-action-btn:is(:hover,:focus-visible)::before{
+  animation:none;transform:translateX(110%);transition:transform .85s ease;
+ }
+}
 @media(prefers-reduced-motion:reduce){
- #subjectDetailSection .bd-action-btn.records-action-btn i,
- #subjectDetailSection .bd-action-btn.summary-action-btn i,
- #subjectDetailSection .bd-action-btn.data-action-btn i,
- #subjectDetailSection .bd-action-btn.doctor-action-btn i,
- #subjectDetailSection .bd-action-btn.exams-action-btn i,
- #subjectDetailSection .bd-action-btn.qb-action-btn i{animation:none!important;filter:drop-shadow(0 0 5px currentColor)!important}
+ #subjectDetailSection .bd-actions .bd-action-btn{transition:none!important;transform:none!important}
 }
-
 </style>
 </body>
 </html>
