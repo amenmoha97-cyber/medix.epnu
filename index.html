@@ -10279,6 +10279,76 @@ body>.medix-quick-access{
  #portfolioContent .pf-template-actions{grid-column:1/-1;justify-content:center}
  #portfolioContent .pf-file-actions{flex-wrap:wrap}
 }
+
+/* MEDIX Premium Audio Studio — obsidian, champagne and sage */
+#audioPlayerModal{background:rgba(5,8,7,.88)!important;backdrop-filter:blur(18px) saturate(125%)!important;-webkit-backdrop-filter:blur(18px) saturate(125%)!important;padding:clamp(8px,2.5vw,26px)!important}
+#audioPlayerModal .audio-modal-content{--ap-gold:#dec486;--ap-line:rgba(222,196,134,.27);--ap-text:#f5f0e5;--ap-muted:#aeb5aa;width:min(94vw,860px)!important;max-width:860px!important;max-height:94vh!important;height:auto!important;overflow-y:auto!important;padding:clamp(15px,3vw,29px)!important;border:1px solid rgba(222,196,134,.43)!important;border-radius:27px!important;background:radial-gradient(ellipse at 50% -12%,rgba(222,196,134,.13),transparent 44%),linear-gradient(145deg,#1a211c,#101512 62%,#151b16)!important;box-shadow:0 35px 100px #000b,inset 0 1px #ffffff0d,0 0 0 1px #dec48612!important;scrollbar-width:thin;scrollbar-color:#8b7446 transparent}
+#audioPlayerModal .audio-modal-actions{display:flex;justify-content:flex-start;gap:10px;margin:0 0 18px;direction:rtl}
+#audioPlayerModal .audio-modal-actions .close-btn{float:none!important;margin:0!important;min-height:42px;padding:9px 19px!important;border:1px solid var(--ap-line)!important;border-radius:14px!important;background:#ffffff08!important;color:var(--ap-text)!important;box-shadow:none!important;font:700 13px var(--font-ui)!important;transition:.2s}
+#audioPlayerModal .audio-modal-actions .close-btn:hover{border-color:var(--ap-gold)!important;color:var(--ap-gold)!important;transform:translateY(-2px)}
+#audioPlayerModal .audio-modal-actions .audio-modal-close{background:linear-gradient(135deg,#e4cf9c,#b99859)!important;color:#19170f!important;border-color:transparent!important}
+#audioPlayerModal .audio-player-body{gap:17px!important}
+#audioPlayerModal .audio-visualizer-cover{position:relative!important;height:clamp(145px,22vw,205px)!important;min-height:145px;overflow:hidden;border-radius:21px!important;border:1px solid #dec48655!important;background:linear-gradient(#dec4860b 1px,transparent 1px),linear-gradient(90deg,#dec4860b 1px,transparent 1px),radial-gradient(ellipse at 50% 50%,#91aa981f,transparent 62%),linear-gradient(135deg,#202a22,#101612 72%)!important;background-size:100% 25%,12.5% 100%,auto,auto!important;box-shadow:inset 0 0 45px #0005,0 12px 30px #0003!important;color:var(--ap-gold)!important}
+#audioPlayerModal .audio-visualizer-cover::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,#dec48612,transparent);transform:translateX(-100%);animation:ap-sheen 7s ease-in-out infinite}
+@keyframes ap-sheen{50%,100%{transform:translateX(100%)}}
+#audioPlayerModal #audioVisualizerCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#audioPlayerModal .audio-visualizer-caption{position:absolute;left:17px;bottom:14px;z-index:2;color:#dec486b8!important;font:700 10px var(--font-ui)!important;letter-spacing:2px}
+#audioPlayerModal .audio-title{color:var(--ap-text)!important;font:800 clamp(19px,3vw,26px)/1.35 var(--font-ui)!important;letter-spacing:-.35px}
+#audioPlayerModal .audio-subtitle{color:var(--ap-muted)!important;font:500 13px/1.7 var(--font-ui)!important;opacity:1!important}
+#audioPlayerModal .audio-progress-wrap{gap:13px!important;margin:3px 3px 0}
+#audioPlayerModal .audio-time{color:#d8cba9!important;font:600 12px var(--font-ui)!important;font-variant-numeric:tabular-nums;min-width:43px}
+#audioPlayerModal .audio-progress-bar{height:11px!important;border:1px solid #ffffff10;background:#303a33!important;border-radius:30px!important;overflow:visible!important;position:relative;box-shadow:inset 0 2px 5px #0008}
+#audioPlayerModal .audio-progress-fill{background:linear-gradient(90deg,#987940,#e8d39b 65%,#f5e8c5)!important;border-radius:30px!important;box-shadow:0 0 13px #dec48655}
+#audioPlayerModal .audio-seek-preview{background:#e6d19a!important;color:#19180f!important;border-radius:8px!important;font-weight:800}
+#audioPlayerModal .audio-controls{gap:13px!important;flex-wrap:wrap;margin:2px 0}
+#audioPlayerModal .audio-ctrl-btn{width:50px!important;height:50px!important;border:1px solid #dec48670!important;background:linear-gradient(145deg,#202a22,#121914)!important;color:#e6d19a!important;box-shadow:0 5px 16px #0005,inset 0 1px #ffffff0b!important;transition:.2s!important}
+#audioPlayerModal .audio-ctrl-btn:hover{transform:translateY(-3px)!important;border-color:#f0d99c!important;background:#2b382d!important;color:#fff0c5!important}
+#audioPlayerModal .audio-ctrl-btn.play-btn{width:68px!important;height:68px!important;background:linear-gradient(145deg,#f0dda9,#c4a35e)!important;color:#17170f!important;border:1px solid #f0dda9!important;font-size:1.45rem!important;box-shadow:0 9px 25px #c5a45d44,inset 0 1px #fff8e0!important}
+#audioPlayerModal .audio-focus-toggle{min-height:44px;padding:0 17px!important;border-radius:30px!important}
+#audioPlayerModal .audio-speed-panel{padding:17px 18px 14px!important;border:1px solid var(--ap-line)!important;border-radius:22px!important;background:linear-gradient(145deg,#ffffff09,#ffffff03),#171f19!important;box-shadow:inset 0 1px #ffffff09,0 12px 28px #0003!important}
+#audioPlayerModal .audio-speed-heading{color:var(--ap-muted)!important;font:700 14px var(--font-ui)!important;margin-bottom:12px}
+#audioPlayerModal .audio-speed-heading strong{color:var(--ap-gold)!important;font:800 17px var(--font-ui)!important}
+#audioPlayerModal .audio-speed-dial{background:radial-gradient(circle at 35% 28%,#2d3a30,#101612 68%)!important;border:1px solid #dec486b3!important;box-shadow:0 0 0 5px #dec4860e,0 10px 28px #0006,inset 0 0 0 5px #dec48610!important;color:#f0d99c!important}
+#audioPlayerModal .audio-speed-dial::before{border-color:#dec48655!important}
+#audioPlayerModal .audio-speed-dial-value{color:#f0d99c!important;font-weight:900!important}
+#audioPlayerModal .audio-speed-dial-unit,#audioPlayerModal .audio-speed-hints{color:#aeb8ad!important}
+#audioPlayerModal .audio-speed-dial-indicator{background:#f0d99c!important;box-shadow:0 0 12px #f0d99c88!important}
+#audioPlayerModal .audio-speed-quick{min-width:58px;min-height:52px;border:1px solid #dec48655!important;background:linear-gradient(145deg,#253027,#151c17)!important;color:#e0d2aa!important;border-radius:15px!important;font:800 13px var(--font-ui)!important;box-shadow:inset 0 1px #ffffff09!important}
+#audioPlayerModal .audio-speed-quick:hover{border-color:var(--ap-gold)!important;color:#fff0c5!important;transform:translateY(-2px)}
+#audioPlayerModal .audio-speed-quick.active{background:linear-gradient(145deg,#e6cf91,#bd9b55)!important;color:#17170f!important;border-color:#e6cf91!important}
+#audioPlayerModal .audio-status-wrap{display:flex;gap:9px;flex-wrap:wrap}
+#audioPlayerModal .audio-status-btn{min-height:43px;padding:9px 15px!important;border:1px solid #dec48655!important;border-radius:14px!important;background:linear-gradient(145deg,#202a22,#141a16)!important;color:#e3d7b7!important;font:700 12px var(--font-ui)!important;box-shadow:inset 0 1px #ffffff09!important;transition:.2s}
+#audioPlayerModal .audio-status-btn:hover{border-color:var(--ap-gold)!important;color:#f5dfa4!important;transform:translateY(-2px)}
+#audioPlayerModal .audio-status-btn.active,#audioPlayerModal .audio-status-btn[aria-pressed="true"]{background:linear-gradient(135deg,#dec486,#b99550)!important;color:#17170f!important;border-color:#dec486!important}
+#audioPlayerModal .audio-study-tools{padding:17px!important;border:1px solid #91aa983b!important;border-radius:20px!important;background:linear-gradient(145deg,#91aa9812,transparent 65%),#151d17!important;color:var(--ap-text)!important;display:grid;gap:13px}
+#audioPlayerModal .audio-study-tools strong{color:#dec486!important;font:800 14px var(--font-ui)!important}
+#audioPlayerModal .audio-ab-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#audioPlayerModal #audioLoopReadout{color:#aeb8ad!important;font:600 12px var(--font-ui)!important}
+#audioPlayerModal input[type=checkbox]{accent-color:#dec486}
+#audioPlayerModal .audio-study-tools textarea,#audioPlayerModal .audio-study-tools input:not([type=checkbox]){background:#0f1511!important;color:#f4f0e6!important;border:1px solid #dec48638!important;border-radius:12px!important}
+#audioPlayerModal button:focus-visible,#audioPlayerModal .audio-speed-dial:focus-visible{outline:2px solid #e9d18e!important;outline-offset:3px}
+[data-theme=light] #audioPlayerModal .audio-modal-content{--ap-text:#272820;--ap-muted:#686b61;background:radial-gradient(ellipse at 50% -12%,#b7914320,transparent 42%),linear-gradient(145deg,#fffdf8,#f3efe5)!important;color:#29291f!important}
+[data-theme=light] #audioPlayerModal .audio-title{color:#272820!important}
+[data-theme=light] #audioPlayerModal .audio-subtitle,[data-theme=light] #audioPlayerModal .audio-time{color:#686b61!important}
+[data-theme=light] #audioPlayerModal .audio-speed-panel,[data-theme=light] #audioPlayerModal .audio-study-tools{background:#f5f1e7!important}
+[data-theme=light] #audioPlayerModal .audio-speed-quick,[data-theme=light] #audioPlayerModal .audio-status-btn{background:#fffdf7!important;color:#51452e!important}
+@media(max-width:600px){
+ #audioPlayerModal{padding:7px!important}
+ #audioPlayerModal .audio-modal-content{width:100%!important;max-height:96vh!important;padding:13px!important;border-radius:21px!important}
+ #audioPlayerModal .audio-player-body{gap:13px!important}
+ #audioPlayerModal .audio-visualizer-cover{height:145px!important;min-height:145px}
+ #audioPlayerModal .audio-controls{gap:9px!important}
+ #audioPlayerModal .audio-ctrl-btn{width:44px!important;height:44px!important}
+ #audioPlayerModal .audio-ctrl-btn.play-btn{width:60px!important;height:60px!important}
+ #audioPlayerModal .audio-speed-panel{padding:13px 10px!important}
+ #audioPlayerModal .audio-speed-layout{gap:7px!important}
+ #audioPlayerModal .audio-speed-quick{min-width:47px;min-height:44px;padding:7px!important}
+ #audioPlayerModal .audio-status-wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #audioPlayerModal .audio-status-btn{padding:8px 7px!important;font-size:11px!important}
+ #audioPlayerModal .audio-study-tools{padding:13px!important}
+}
+@media(prefers-reduced-motion:reduce){#audioPlayerModal .audio-visualizer-cover::after{animation:none}#audioPlayerModal *{transition:none!important}}
+
 </style>
 </body>
 </html>
