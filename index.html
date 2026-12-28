@@ -277,7 +277,13 @@
             font-display: swap;
         }
         /* Decorative Arabic display face: headings only; body text stays Cairo. */
-        :lang(ar) :is(h1, h2, h3, .section-title, .medix-section-heading, .n2-heading, .focus-heading) {
+        /* Lifta is intentionally limited to these six requested Arabic headings only. */
+        #otherSection > h2.section-title,
+        #savedSection > h2.section-title > span:first-child,
+        #portfolioSection > h2.section-title,
+        #coreSection > h2.section-title > span:first-child,
+        #medixSmartDashboard .medix-smart-heading h2,
+        #novaWeeklyPanel > div:first-child > h2 {
             font-family: 'Lifta Swash', var(--font-arabic), var(--font-english), sans-serif;
         }
         [data-theme="light"] {
