@@ -226,8 +226,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
         <section class="view" id="view-users">
           <div class="maincard">
             <div class="sectionhead"><div><h3>إدارة المستخدمين</h3><p>اعتماد الحسابات أو رفضها أو إيقافها أو حذف حسابات الطلاب نهائيًا.</p></div><button class="btn" onclick="loadUsers()"><i class="fa-solid fa-rotate"></i> تحديث القائمة</button></div>
-            <div class="toolbar"><input class="field" id="userSearch" placeholder="ابحث بالبريد أو الاسم..." oninput="renderUsers()"><select class="field" id="statusFilter" onchange="renderUsers()"><option value="">كل الحالات</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="blocked">Blocked</option></select></div>
-            <div class="tablewrap"><table><thead><tr><th>المستخدم</th><th>البريد</th><th>الحالة</th><th>الصلاحية</th><th>تاريخ الانتهاء</th><th>إجراءات</th></tr></thead><tbody id="usersBody"><tr><td colspan="6">جارٍ التحميل...</td></tr></tbody></table></div>
+            <div class="toolbar users-filters">
+              <label class="users-search"><span>البحث عن مستخدم</span><span class="users-input"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input class="field" id="userSearch" placeholder="ابحث بالبريد أو الاسم..." oninput="renderUsers()"></span></label>
+              <label class="users-filter"><span>حالة الحساب</span><select class="field" id="statusFilter" onchange="renderUsers()"><option value="">كل الحالات</option><option value="pending">بانتظار المراجعة</option><option value="approved">معتمد</option><option value="rejected">مرفوض</option><option value="blocked">موقوف</option></select></label>
+              <span class="users-count" id="usersCount" aria-live="polite"></span>
+            </div>
+            <div class="tablewrap users-tablewrap"><table class="users-table"><thead><tr><th>المستخدم</th><th>الحالة</th><th>الصلاحية</th><th>تاريخ الانتهاء</th><th>الإجراءات</th></tr></thead><tbody id="usersBody"><tr><td colspan="5" class="users-empty">جارٍ التحميل...</td></tr></tbody></table></div>
             <div class="msg" id="usersMsg"></div>
           </div>
         </section>
@@ -969,26 +973,31 @@ function renderUsers(){
   const q=$('userSearch').value.trim().toLowerCase(),st=$('statusFilter').value;
   const body=$('usersBody');body.replaceChildren();
   const filtered=users.filter(u=>(!st||u.status===st)&&(!q||[u.email,u.full_name,u.name].some(v=>String(v||'').toLowerCase().includes(q))));
+  const statusLabels={approved:'معتمد',pending:'بانتظار المراجعة',rejected:'مرفوض',blocked:'موقوف'};
+  $('usersCount').textContent=filtered.length+' من '+users.length+' حساب';
   for(const u of filtered){
     const tr=document.createElement('tr');
-    const status=esc(u.status||'unknown');
-    const label=esc(u.full_name||u.name||'—');
+    const status=Object.hasOwn(statusLabels,u.status)?u.status:'unknown';
+    const name=u.full_name||u.name||'—';
+    const label=esc(name);
     const email=esc(u.email||'—');
+    const initials=esc(Array.from(String(name).trim()).slice(0,2).join('').toUpperCase());
     const expiry=u.expires_at?new Date(u.expires_at).toLocaleDateString('en-GB'):'—';
-    const role=u.is_admin?'Admin':'Student';
-    tr.innerHTML=`<td>${label}</td><td dir="ltr">${email}</td><td><span class="status ${status}">${status}</span></td><td>${role}</td><td>${esc(expiry)}</td><td><div class="actions"></div></td>`;
+    const role=u.is_admin?'أدمن':'طالب';
+    tr.className='users-row';
+    tr.innerHTML=`<td class="users-identity"><div class="users-person"><span class="users-avatar" aria-hidden="true">${initials}</span><div class="users-person-copy"><strong dir="auto">${label}</strong><span dir="ltr">${email}</span></div></div></td><td data-label="الحالة"><span class="status ${status} users-status">${statusLabels[status]||'غير محدد'}</span></td><td data-label="الصلاحية"><span class="users-role">${role}</span></td><td data-label="تاريخ الانتهاء"><span class="users-expiry" dir="ltr">${esc(expiry)}</span></td><td class="users-action-cell"><details class="users-action-menu"><summary class="users-action-toggle" aria-label="إجراءات حساب ${label}"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span>إدارة الحساب</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="actions"></div></details></td>`;
     const actions=tr.querySelector('.actions');
-    for(const [text,statusValue] of [['اعتماد','approved'],['مراجعة','pending'],['رفض','rejected'],['إيقاف','blocked']]){
-      const b=document.createElement('button');b.className='btn'+(statusValue==='approved'?' primary':'');b.textContent=text;
+    for(const [text,statusValue,icon] of [['اعتماد','approved','fa-check'],['مراجعة','pending','fa-clock'],['رفض','rejected','fa-xmark'],['إيقاف','blocked','fa-ban']]){
+      const b=document.createElement('button');b.className='btn users-access-action'+(statusValue==='approved'?' primary':'');b.type='button';b.innerHTML=`<i class="fa-solid ${icon}" aria-hidden="true"></i> ${text}`;
       b.addEventListener('click',()=>setAccess(u,statusValue,b));actions.append(b);
     }
     if(!u.is_admin && u.user_id){
-      const b=document.createElement('button');b.className='btn danger';b.type='button';b.textContent='حذف الحساب نهائيًا';
+      const b=document.createElement('button');b.className='btn danger users-delete';b.type='button';b.innerHTML='<i class="fa-solid fa-trash-can" aria-hidden="true"></i> حذف الحساب نهائيًا';
       b.addEventListener('click',()=>deleteStudentAccount(u,b));actions.append(b);
     }
     body.append(tr);
   }
-  if(!filtered.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="6">لا توجد نتائج.</td>';body.append(tr);}
+  if(!filtered.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="5" class="users-empty">لا توجد نتائج.</td>';body.append(tr);}
 }
 async function deleteStudentAccount(user,button){
   if(user.is_admin || !user.user_id)return;
@@ -2115,5 +2124,64 @@ tbody tr:hover{background:#d4af370b}
 
 </style>
 
+<style>
+/* User management */
+#view-users .maincard{container-type:inline-size}
+#view-users .users-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,240px) auto;align-items:end;gap:12px;margin-bottom:16px}
+#view-users .users-filters label{display:grid;gap:5px;min-width:0;color:#b9ad97;font-size:12px;font-weight:700}
+#view-users .users-filters .field{width:100%;min-height:44px;padding:9px 12px;font-size:13px}
+#view-users .users-input{position:relative;display:block}
+#view-users .users-input i{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);color:#c9ad69;pointer-events:none}
+#view-users .users-input .field{padding-inline-start:36px}
+#view-users .users-count{align-self:end;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border-radius:10px;background:#d4af370c;border:1px solid #d4af3726;color:#e6c97f;font-size:12px;font-weight:800;white-space:nowrap}
+#view-users .users-table{width:100%;min-width:0;table-layout:fixed}
+#view-users .users-table th{padding:13px 12px;font-size:12px}
+#view-users .users-table th:first-child{width:38%}
+#view-users .users-table th:nth-child(2){width:17%}
+#view-users .users-table th:nth-child(3){width:10%}
+#view-users .users-table th:nth-child(4){width:14%}
+#view-users .users-table th:last-child{width:21%}
+#view-users .users-table td{padding:13px 12px;vertical-align:middle;overflow-wrap:anywhere;border-color:#3a3121}
+#view-users .users-row:last-child td{border-bottom:0}
+#view-users .users-person{display:flex;align-items:center;gap:10px;min-width:0}
+#view-users .users-avatar{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border:1px solid #b9954d66;border-radius:12px;background:linear-gradient(145deg,#3a2e17,#201d16);color:#eed18a;font:800 13px Inter,Cairo,sans-serif}
+#view-users .users-person-copy{display:grid;gap:3px;min-width:0}
+#view-users .users-person-copy strong{font-size:13px;font-weight:800;text-align:start}
+#view-users .users-person-copy span{font-size:11px;color:#a99e8c;text-align:right;overflow-wrap:anywhere}
+#view-users .users-status{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:8px;font-size:11px;white-space:normal;line-height:1.4}
+#view-users .users-status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+#view-users .users-role{color:#dfd5c5;font-size:12px;font-weight:700}
+#view-users .users-expiry{color:#b0a591;font-size:12px;font-variant-numeric:tabular-nums}
+#view-users .users-action-menu{width:100%}
+#view-users .users-action-toggle{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 7px;min-height:40px;cursor:pointer;list-style:none;border:1px solid #b9954d55;border-radius:10px;background:linear-gradient(145deg,#30281b,#201d17);color:#f0d38b;font-size:11px;font-weight:800;text-align:center}
+#view-users .users-action-toggle::-webkit-details-marker{display:none}
+#view-users .users-action-toggle::marker{content:""}
+#view-users .users-action-toggle:hover,#view-users .users-action-menu[open] .users-action-toggle{border-color:#d4af37aa;background:#d4af3714}
+#view-users .users-action-toggle:focus-visible{outline:2px solid #f3dc91;outline-offset:2px}
+#view-users .users-action-toggle .fa-chevron-down{font-size:9px}
+#view-users .users-action-menu[open] .fa-chevron-down{transform:rotate(180deg)}
+#view-users .users-action-menu .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding-top:7px}
+#view-users .users-action-menu .btn{min-width:0;min-height:36px;padding:6px 3px;font-size:10px;line-height:1.45}
+#view-users .users-action-menu .users-delete{grid-column:1/-1;margin-top:3px;border-color:#a54c45;background:#73372a22;color:#f3a19a}
+#view-users .users-empty{text-align:center;color:#a99e8c;padding:32px 12px!important}
+@container(max-width:740px){
+ #view-users .users-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+ #view-users .users-search{grid-column:1/-1}
+ #view-users .users-count{white-space:normal;text-align:center}
+ #view-users .users-tablewrap{background:transparent;border:0!important;max-height:none;overflow:visible}
+ #view-users .users-table,#view-users .users-table tbody{display:block;width:100%}
+ #view-users .users-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #view-users .users-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;padding:12px;border:1px solid #b9954d38;border-radius:14px;background:linear-gradient(145deg,#1c1913,#131313)}
+ #view-users .users-table td{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0;border:0}
+ #view-users .users-table td[data-label]:before{content:attr(data-label);color:#a99e8c;font-size:10px;font-weight:700}
+ #view-users .users-identity{grid-column:1/-1;padding-bottom:10px!important;border-bottom:1px solid #3c3121!important}
+ #view-users .users-action-cell{grid-column:1/-1}
+ #view-users .users-action-menu .btn{min-height:40px;font-size:12px}
+}
+@container(max-width:320px){
+ #view-users .users-row{padding:10px}
+ #view-users .users-filters .field{font-size:12px}
+}
+</style>
 </body>
 </html>
