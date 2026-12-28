@@ -269,6 +269,17 @@
             --font-english: 'Poppins', sans-serif;
             --font-ui: 'Inter', 'Manrope', 'Poppins', sans-serif;
         }
+        @font-face {
+            font-family: 'Lifta Swash';
+            src: url('./assets/fonts/Liftaswashfixed-Regular%20(1).otf') format('opentype');
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+        }
+        /* Decorative Arabic display face: headings only; body text stays Cairo. */
+        :lang(ar) :is(h1, h2, h3, .section-title, .brand-title, .medix-section-heading, .n2-heading, .focus-heading) {
+            font-family: 'Lifta Swash', var(--font-arabic), var(--font-english), sans-serif;
+        }
         [data-theme="light"] {
             --bg-black: #F7F4EE;
             --card-black: #FFFCF7;
