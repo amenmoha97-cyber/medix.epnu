@@ -2411,24 +2411,49 @@ function medixRestorePendingViewer(){
  const pending=window.medixPendingViewerRestore;
  if(!pending||pending.restoring)return;
  const {subject,last,state}=pending;
- if(!Array.isArray(coreSubjects)||!coreSubjects.some(x=>x.name===subject))return;
- if(!window.medixBlockStates)return;
- const block=String(state?.modal?.block||last?.block||'').trim();
- const type=String(state?.modal?.type||last?.type||'').trim();
- if(last?.url&&String(last.subject||'').trim()===subject&&block&&typeof mxBlockCanOpen==='function'&&!mxBlockCanOpen(block))return;
+ const modalState=state?.modal&&String(state.modal.block||'').trim()&&String(state.modal.type||'').trim()?state.modal:null;
+ const validSubject=Array.isArray(coreSubjects)&&coreSubjects.some(x=>x.name===subject);
+ if(!validSubject)return;
+ // Wait for the subject's block/access data to be ready; do not silently fall back to Core Subjects.
+ if(!window.medixBlockStates){
+  if(!pending.retryTimer&&Date.now()-pending.createdAt<20000){
+   pending.retryTimer=setTimeout(()=>{pending.retryTimer=null;medixRestorePendingViewer();},250);
+  }
+  return;
+ }
+ const block=String(modalState?.block||last?.block||'').trim();
+ const type=String(modalState?.type||last?.type||'').trim();
+ if(block&&typeof mxBlockCanOpen==='function'&&!mxBlockCanOpen(block)){
+  if(!pending.retryTimer&&Date.now()-pending.createdAt<20000){
+   pending.retryTimer=setTimeout(()=>{pending.retryTimer=null;medixRestorePendingViewer();},500);
+  }
+  return;
+ }
  pending.restoring=true;
  try{
   openSubject(subject,{preserveScroll:true});
-  if(block&&type)handleIconClick(subject,block,type);
+  // The last visible location (e.g. Anatomy > B2 > Records) takes priority over
+  // an individual previously played file. Restore this modal as the first view.
+  if(modalState&&block&&type){
+   handleIconClick(subject,block,type);
+   window.medixPendingViewerRestore=null;
+   return;
+  }
   if(last?.url&&String(last.subject||'').trim()===subject){
    const kind=String(last.fileType||'').toLowerCase();
    if(kind==='audio')openAudioPlayer(last.url,last.name||'تسجيل',subject,last.block||block,last.type||type,last.subType||'').catch(e=>{console.warn('MEDIX audio restore failed:',e);pending.restoring=false;});
    else if(kind==='pdf')openPDFViewer(last.url,last.name||'ملف',subject,last.block||block,last.type||type,last.subType||'');
    else if(kind==='image')openMedixImage(last.url,last.name||'صورة',subject,last.block||block,last.type||type,last.subType||'');
    else pending.restoring=false;
-   if(kind==='audio'||kind==='pdf'||kind==='image')window.medixPendingViewerRestore=null;
-  }else window.medixPendingViewerRestore=null;
- }catch(e){console.warn('MEDIX pending viewer restore:',e);pending.restoring=false;}
+   if(['audio','pdf','image'].includes(kind))window.medixPendingViewerRestore=null;
+   return;
+  }
+  window.medixPendingViewerRestore=null;
+ }catch(e){
+  console.warn('MEDIX pending viewer restore:',e);
+  pending.restoring=false;
+  if(Date.now()-pending.createdAt<20000&&!pending.retryTimer)pending.retryTimer=setTimeout(()=>{pending.retryTimer=null;medixRestorePendingViewer();},500);
+ }
 }
 
         function showSection(section, btnElement, options = {}) {
