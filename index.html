@@ -13353,6 +13353,53 @@ body>.medix-quick-access{
  }
 }
 @media(prefers-reduced-motion:reduce){#novaBackTop{animation:none!important;transition:none!important}}
+/* MEDIX — luminous resource icons + distinct Question Bank tone */
+@keyframes medixResourceIconGlow{
+ 0%,100%{filter:drop-shadow(0 0 3px currentColor) drop-shadow(0 0 7px currentColor);transform:translateY(0) scale(1)}
+ 50%{filter:drop-shadow(0 0 6px currentColor) drop-shadow(0 0 13px currentColor);transform:translateY(-1px) scale(1.055)}
+}
+#subjectDetailSection .bd-action-btn.records-action-btn i,
+#subjectDetailSection .bd-action-btn.summary-action-btn i,
+#subjectDetailSection .bd-action-btn.data-action-btn i,
+#subjectDetailSection .bd-action-btn.doctor-action-btn i,
+#subjectDetailSection .bd-action-btn.exams-action-btn i,
+#subjectDetailSection .bd-action-btn.qb-action-btn i{
+ animation:medixResourceIconGlow 2.7s ease-in-out infinite!important;
+ will-change:filter,transform;
+}
+#subjectDetailSection .bd-action-btn.records-action-btn i{color:#79d8ff!important}
+#subjectDetailSection .bd-action-btn.summary-action-btn i{color:#f08a9a!important}
+#subjectDetailSection .bd-action-btn.data-action-btn i{color:#57e0b0!important}
+#subjectDetailSection .bd-action-btn.doctor-action-btn i{color:#c89af0!important}
+#subjectDetailSection .bd-action-btn.exams-action-btn i{color:#ffc078!important}
+/* Question Bank: royal sapphire, clearly distinct from the cyan Records button */
+#subjectDetailSection .bd-action-btn.qb-action-btn{
+ color:#9db5ff!important;
+ border-color:rgba(91,125,235,.72)!important;
+ background:linear-gradient(135deg,rgba(43,67,145,.36),rgba(24,35,82,.20))!important;
+ box-shadow:inset 0 1px 0 rgba(190,207,255,.08),0 5px 18px rgba(38,61,142,.12)!important;
+}
+#subjectDetailSection .bd-action-btn.qb-action-btn i{color:#9db5ff!important}
+#subjectDetailSection .bd-action-btn.qb-action-btn:hover{
+ color:#f5f7ff!important;border-color:#7897ff!important;
+ background:linear-gradient(135deg,#334f9e,#243b7c)!important;
+ box-shadow:0 8px 24px rgba(75,105,220,.30)!important;
+}
+#subjectDetailSection .bd-action-btn.qb-action-btn:hover i{color:#fff!important}
+[data-theme="light"] #subjectDetailSection .bd-action-btn.qb-action-btn{
+ color:#3555a8!important;border-color:rgba(72,101,184,.55)!important;
+ background:linear-gradient(135deg,rgba(88,119,205,.13),rgba(88,119,205,.045))!important;
+}
+[data-theme="light"] #subjectDetailSection .bd-action-btn.qb-action-btn i{color:#4265bd!important}
+@media(prefers-reduced-motion:reduce){
+ #subjectDetailSection .bd-action-btn.records-action-btn i,
+ #subjectDetailSection .bd-action-btn.summary-action-btn i,
+ #subjectDetailSection .bd-action-btn.data-action-btn i,
+ #subjectDetailSection .bd-action-btn.doctor-action-btn i,
+ #subjectDetailSection .bd-action-btn.exams-action-btn i,
+ #subjectDetailSection .bd-action-btn.qb-action-btn i{animation:none!important;filter:drop-shadow(0 0 5px currentColor)!important}
+}
+
 </style>
 </body>
 </html>
