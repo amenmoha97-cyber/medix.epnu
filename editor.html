@@ -110,7 +110,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
      <label class="editor-upload-field">عنوان المحاضرة / الملف<input class="field" id="editorContentTitle" maxlength="200" placeholder="اكتب عنوانًا واضحًا للملف" required></label>
      <label class="editor-upload-field">المادة<select class="field" id="editorContentSubject" aria-label="المادة" required></select></label>
      <label class="editor-upload-field">البلوك<select class="field" id="editorContentBlock" aria-label="البلوك" required></select></label>
-     <label class="editor-upload-field">نوع المحتوى<select class="field" id="editorContentCategory" aria-label="نوع المحتوى"><option>Lectures</option><option>Prelabs</option><option>Book</option><option value="Summary">Lecture sum.</option><option value="Prelab Summary">ملخصات البريلاب · Prelab Summary</option><option value="Mind Maps">الخرائط الذهنية · Mind Maps</option><option>Lecture Records</option><option>Prelab Records</option><option value="Records">Records (قديم)</option><option value="From Doctor">Doctors&#39; Questions</option><option>Past Exams</option><option>Question Bank</option></select></label>
+     <label class="editor-upload-field">نوع المحتوى<select class="field" id="editorContentCategory" aria-label="نوع المحتوى"><option>Lectures</option><option>Prelabs</option><option>Book</option><option value="Summary">Lecture sum.</option><option value="Prelab Summary">ملخصات البريلاب · Prelab Summary</option><option>Lecture Records</option><option>Prelab Records</option><option value="From Doctor">Doctors&#39; Questions</option><option>Past Exams</option><option>Question Bank</option></select></label>
      <label class="editor-upload-field" id="editorStorageField">مكان التخزين<select class="field" id="editorContentStorage" aria-label="مكان حفظ الملف"><option value="supabase">Supabase — حتى 50 MB</option></select></label>
      <label class="editor-upload-field editor-file-picker" id="editorFileField">اختيار الملف<input class="field" id="editorContentFile" type="file" accept="application/pdf,audio/mpeg,audio/mp4,image/png,image/jpeg,image/webp,.pdf,.mp3,.m4a,.png,.jpg,.jpeg,.webp"><span class="editor-file-empty">لم يتم اختيار ملف</span></label>
      <label class="editor-upload-field editor-file-picker" id="editorUrlField" hidden>رابط التسجيل<input class="field" id="editorContentUrl" type="url" inputmode="url" placeholder="رابط مباشر يبدأ بـ https://"></label>
@@ -168,8 +168,8 @@ function medixDriveId(value){
  return /^[A-Za-z0-9_-]{10,200}$/.test(id)?id:'';
  }catch(_){return '';}
 }
-function medixIsRecordCategory(c){return ['Records','Lecture Records','Prelab Records'].includes(c);}
-function medixIsImageCategory(c){return ['Summary','Prelab Summary','Mind Maps'].includes(c);}
+function medixIsRecordCategory(c){return ['Lecture Records','Prelab Records'].includes(c);}
+function medixIsImageCategory(c){return ['Summary','Prelab Summary'].includes(c);}
 function medixContentMime(file){const n=String(file?.name||'').toLowerCase();
  if(n.endsWith('.pdf'))return 'application/pdf';if(n.endsWith('.png'))return 'image/png';if(/\.jpe?g$/.test(n))return 'image/jpeg';if(n.endsWith('.webp'))return 'image/webp';
  if(n.endsWith('.mp3'))return 'audio/mpeg';if(n.endsWith('.m4a'))return 'audio/mp4';return '';}
@@ -200,10 +200,9 @@ function configureEditorScope(profile){
  editorProfile=profile;
  profile.assigned_blocks=(profile.assigned_blocks||[]).filter(block=>Object.hasOwn(MEDIX_BLOCK_NAMES,block));
  profile.assigned_subjects=Array.isArray(profile.assigned_subjects)?profile.assigned_subjects:[];
- profile.assigned_categories=Array.isArray(profile.assigned_categories)?profile.assigned_categories:[];
+ profile.assigned_categories=Array.isArray(profile.assigned_categories)?profile.assigned_categories.filter(category=>!['Records','Mind Maps'].includes(category)):[];
  const categorySelect=$('editorContentCategory');
- const categoryOptions=[...categorySelect.options].filter(option=>profile.assigned_categories.includes(option.value)).map(option=>new Option(({Lectures:'المحاضرات · Lectures',Prelabs:'البريلاب · Prelabs',Book:'الكتاب · Book',Records:'التسجيلات القديمة · Records',Summary:'ملخصات المحاضرات · Summary','Prelab Summary':'ملخصات البريلاب · Prelab Summary','Mind Maps':'الخرائط الذهنية · Mind Maps','Lecture Records':'تسجيلات المحاضرات · Lecture Records','Prelab Records':'تسجيلات البريلاب · Prelab Records','From Doctor':'أسئلة الدكاترة · From Doctor','Past Exams':'الامتحانات السابقة · Past Exams','Question Bank':'بنك الأسئلة · Question Bank'})[option.value]||option.textContent,option.value));
- if(profile.assigned_categories.includes('Mind Maps')&&!categoryOptions.some(option=>option.value==='Mind Maps'))categoryOptions.push(new Option('Mind Maps','Mind Maps'));
+ const categoryOptions=[...categorySelect.options].filter(option=>profile.assigned_categories.includes(option.value)).map(option=>new Option(({Lectures:'المحاضرات · Lectures',Prelabs:'البريلاب · Prelabs',Book:'الكتاب · Book',Summary:'ملخصات المحاضرات · Summary','Prelab Summary':'ملخصات البريلاب · Prelab Summary','Lecture Records':'تسجيلات المحاضرات · Lecture Records','Prelab Records':'تسجيلات البريلاب · Prelab Records','From Doctor':'أسئلة الدكاترة · From Doctor','Past Exams':'الامتحانات السابقة · Past Exams','Question Bank':'بنك الأسئلة · Question Bank'})[option.value]||option.textContent,option.value));
  categorySelect.replaceChildren(...categoryOptions);
  for(const id of ['editorBlockFilter','editorContentBlock'])$(id).replaceChildren(...profile.assigned_blocks.map(block=>new Option(MEDIX_BLOCK_NAMES[block],block)));
  $('editorContentSubject').replaceChildren(...profile.assigned_subjects.map(subject=>new Option(subject,subject)));
