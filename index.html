@@ -12854,6 +12854,177 @@ html body #novaOwnerConsoleButton[hidden]{
   animation:none!important;filter:none!important;transform:none!important;
  }
 }
+
+/* MEDIX CORE — signature editorial subject cards */
+.medix-workspace #coreSection .grid-container{
+ grid-template-columns:repeat(auto-fill,minmax(205px,1fr))!important;
+ gap:18px!important;
+ align-items:stretch!important;
+}
+.medix-workspace #coreSection .nova-card-outer{
+ position:relative!important;
+ padding:1px!important;
+ border-radius:23px!important;
+ background:linear-gradient(145deg,rgba(232,202,132,.44),rgba(212,175,55,.08) 38%,rgba(232,202,132,.24) 72%,rgba(212,175,55,.06))!important;
+ box-shadow:0 13px 30px rgba(0,0,0,.23)!important;
+ transition:transform .35s cubic-bezier(.2,.75,.25,1),box-shadow .35s ease!important;
+}
+.medix-workspace #coreSection .nova-card-outer::before{
+ content:"";position:absolute;inset:1px;border-radius:22px;pointer-events:none;
+ background:linear-gradient(120deg,rgba(255,255,255,.075),transparent 24%,transparent 76%,rgba(221,184,103,.055));
+ z-index:2;
+}
+.medix-workspace #coreSection .subject-card.medix-subject-card{
+ display:flex!important;flex-direction:column!important;
+ min-height:300px!important;height:100%!important;
+ overflow:hidden!important;border:1px solid rgba(226,193,117,.16)!important;
+ border-radius:22px!important;
+ background:
+  radial-gradient(ellipse at 50% -10%,rgba(225,187,99,.15),transparent 48%),
+  linear-gradient(160deg,#22231f 0%,#171a19 47%,#101313 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.075),inset 0 -24px 35px rgba(0,0,0,.12)!important;
+ text-decoration:none!important;
+ transition:border-color .35s ease,background .35s ease,box-shadow .35s ease!important;
+}
+.medix-workspace #coreSection .nova-card-outer:hover{
+ transform:translateY(-7px)!important;
+ box-shadow:0 23px 45px rgba(0,0,0,.34),0 0 28px rgba(211,174,88,.10)!important;
+}
+.medix-workspace #coreSection .subject-card.medix-subject-card:hover{
+ border-color:rgba(236,207,142,.42)!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(225,187,99,.2),transparent 52%),
+  linear-gradient(160deg,#292920 0%,#191b19 50%,#111414 100%)!important;
+}
+.medix-workspace #coreSection .medix-subject-cover{
+ position:relative!important;isolation:isolate!important;
+ display:grid!important;place-items:center!important;
+ flex:0 0 158px!important;aspect-ratio:auto!important;
+ overflow:hidden!important;
+ border:0!important;border-bottom:1px solid rgba(226,193,117,.2)!important;
+ background:
+  radial-gradient(circle at 50% 48%,rgba(219,180,91,.22),transparent 34%),
+  radial-gradient(ellipse at 50% 100%,rgba(208,165,76,.11),transparent 60%),
+  linear-gradient(145deg,#29271f 0%,#1c1d19 54%,#151816 100%)!important;
+}
+.medix-workspace #coreSection .medix-subject-cover::before{
+ content:"";position:absolute;inset:13px;border:1px solid rgba(223,191,119,.13);
+ border-radius:15px;pointer-events:none;z-index:1;
+}
+.medix-workspace #coreSection .medix-subject-cover::after{
+ content:"";position:absolute;width:180px;height:180px;left:50%;top:50%;
+ transform:translate(-50%,-50%);border-radius:50%;
+ border:1px solid rgba(226,193,117,.12);
+ box-shadow:0 0 0 12px rgba(226,193,117,.025),0 0 35px rgba(226,193,117,.07);
+ pointer-events:none;z-index:0;
+}
+.medix-workspace #coreSection .medix-cover-grid{
+ opacity:.12!important;background-size:25px 25px!important;
+ background-image:linear-gradient(rgba(220,190,120,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(220,190,120,.2) 1px,transparent 1px)!important;
+ mask-image:radial-gradient(ellipse at center,#000 0%,transparent 72%)!important;
+}
+.medix-workspace #coreSection .medix-subject-svg{
+ position:relative!important;z-index:2!important;
+ width:116px!important;height:116px!important;max-width:70%!important;
+ color:#e5c77f!important;
+ filter:drop-shadow(0 0 8px rgba(224,190,111,.24)) drop-shadow(0 8px 15px rgba(0,0,0,.34))!important;
+ transition:transform .5s cubic-bezier(.2,.75,.25,1),filter .5s ease!important;
+}
+.medix-workspace #coreSection .medix-art-orbit{stroke:rgba(229,199,127,.66)!important}
+.medix-workspace #coreSection .medix-art-motif{stroke:#f0d58f!important;stroke-width:1.75!important}
+.medix-workspace #coreSection .subject-card:hover .medix-subject-svg{
+ transform:scale(1.1) rotate(-3deg)!important;
+ filter:drop-shadow(0 0 14px rgba(236,204,126,.38)) drop-shadow(0 10px 18px rgba(0,0,0,.35))!important;
+}
+.medix-workspace #coreSection .medix-cover-index{
+ z-index:3!important;top:13px!important;inset-inline-start:13px!important;
+ min-width:34px;padding:6px 8px!important;text-align:center!important;
+ border:1px solid rgba(229,199,127,.36)!important;border-radius:9px!important;
+ background:rgba(12,14,13,.72)!important;color:#e8ce91!important;
+ font-size:10px!important;font-weight:800!important;letter-spacing:.12em!important;
+ box-shadow:0 5px 14px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+.medix-workspace #coreSection .medix-subject-info{
+ flex:1!important;display:flex!important;flex-direction:column!important;
+ align-items:stretch!important;gap:9px!important;
+ padding:17px 17px 16px!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.018),transparent 70%)!important;
+}
+.medix-workspace #coreSection .medix-subject-label{
+ display:flex!important;align-items:center!important;gap:7px!important;
+ color:#cdb477!important;font-size:9px!important;letter-spacing:.2em!important;
+ font-weight:850!important;
+}
+.medix-workspace #coreSection .medix-subject-label:before{
+ content:"";width:5px;height:5px;flex:0 0 5px;border-radius:50%;
+ background:#e5c77f;box-shadow:0 0 10px rgba(229,199,127,.72);
+}
+.medix-workspace #coreSection .medix-subject-name{
+ min-height:25px!important;color:#f5f0e5!important;
+ font-size:clamp(15px,1.2vw,17px)!important;font-weight:850!important;
+ letter-spacing:-.025em!important;line-height:1.35!important;
+}
+.medix-workspace #coreSection .medix-subject-meta{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;margin-top:auto!important;padding-top:11px!important;
+ border-top:1px solid rgba(222,190,112,.17)!important;
+ color:rgba(233,226,211,.57)!important;font-size:11px!important;
+}
+.medix-workspace #coreSection .medix-subject-meta b{
+ color:#ecd18d!important;font-size:14px!important;font-weight:900!important;
+ font-variant-numeric:tabular-nums;
+}
+.medix-workspace #coreSection .medix-subject-track{
+ position:relative!important;display:block!important;overflow:hidden!important;
+ height:5px!important;margin-top:1px!important;border-radius:99px!important;
+ background:rgba(255,255,255,.075)!important;
+ box-shadow:inset 0 1px 2px rgba(0,0,0,.5)!important;
+}
+.medix-workspace #coreSection .medix-subject-track>span{
+ display:block!important;height:100%!important;border-radius:inherit!important;
+ background:linear-gradient(90deg,#8d692c 0%,#d2ad60 58%,#f2dfa9 100%)!important;
+ box-shadow:0 0 12px rgba(226,190,105,.42)!important;
+}
+.medix-workspace #coreSection .nova-card-outer:nth-child(5n+1){animation:medixSubjectReveal .55s .02s both}
+.medix-workspace #coreSection .nova-card-outer:nth-child(5n+2){animation:medixSubjectReveal .55s .07s both}
+.medix-workspace #coreSection .nova-card-outer:nth-child(5n+3){animation:medixSubjectReveal .55s .12s both}
+.medix-workspace #coreSection .nova-card-outer:nth-child(5n+4){animation:medixSubjectReveal .55s .17s both}
+.medix-workspace #coreSection .nova-card-outer:nth-child(5n){animation:medixSubjectReveal .55s .22s both}
+@keyframes medixSubjectReveal{
+ from{opacity:0;transform:translateY(13px) scale(.985)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+html[data-theme="light"] .medix-workspace #coreSection .nova-card-outer{
+ background:linear-gradient(145deg,rgba(160,125,54,.55),rgba(160,125,54,.12) 45%,rgba(160,125,54,.35))!important;
+}
+html[data-theme="light"] .medix-workspace #coreSection .subject-card.medix-subject-card{
+ background:linear-gradient(160deg,#fffefa,#f4efe3)!important;
+ border-color:rgba(160,125,54,.22)!important;
+}
+html[data-theme="light"] .medix-workspace #coreSection .medix-subject-cover{
+ background:radial-gradient(circle at 50% 48%,rgba(212,175,55,.22),transparent 38%),linear-gradient(145deg,#f7efd9,#e9dfc8)!important;
+}
+html[data-theme="light"] .medix-workspace #coreSection .medix-subject-name{color:#29251f!important}
+html[data-theme="light"] .medix-workspace #coreSection .medix-subject-meta{color:#766d5e!important}
+@media(max-width:767px){
+ .medix-workspace #coreSection .grid-container{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ .medix-workspace #coreSection .nova-card-outer{border-radius:17px!important}
+ .medix-workspace #coreSection .subject-card.medix-subject-card{min-height:250px!important;border-radius:16px!important}
+ .medix-workspace #coreSection .medix-subject-cover{flex-basis:122px!important}
+ .medix-workspace #coreSection .medix-subject-cover::before{inset:8px!important;border-radius:11px!important}
+ .medix-workspace #coreSection .medix-subject-svg{width:91px!important;height:91px!important}
+ .medix-workspace #coreSection .medix-cover-index{top:9px!important;inset-inline-start:9px!important;min-width:29px;padding:4px 6px!important;font-size:9px!important}
+ .medix-workspace #coreSection .medix-subject-info{padding:12px 11px!important;gap:7px!important}
+ .medix-workspace #coreSection .medix-subject-label{font-size:8px!important;letter-spacing:.14em!important}
+ .medix-workspace #coreSection .medix-subject-name{font-size:13px!important}
+ .medix-workspace #coreSection .medix-subject-meta{font-size:10px!important;padding-top:8px!important}
+ .medix-workspace #coreSection .medix-subject-meta b{font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .medix-workspace #coreSection .nova-card-outer,
+ .medix-workspace #coreSection .subject-card.medix-subject-card,
+ .medix-workspace #coreSection .medix-subject-svg{animation:none!important;transition:none!important}
+}
 </style>
 </body>
 </html>
