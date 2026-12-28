@@ -13199,6 +13199,33 @@ body>.medix-quick-access{
   top:auto!important;transform:none!important;
  }
 }
+
+/* Mobile quick action: place schedules directly BELOW back-to-top and ABOVE bottom nav */
+@media(max-width:760px){
+ html body>.medix-quick-access{
+  position:fixed!important;
+  top:auto!important;right:auto!important;left:14px!important;
+  bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;
+  width:max-content!important;height:auto!important;
+  margin:0!important;padding:0!important;
+  transform:none!important;translate:none!important;
+  z-index:9991!important;
+  display:flex!important;align-items:center!important;
+  pointer-events:none!important;
+ }
+ html body>.medix-quick-access>#novaWeeklyOpen{
+  position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;translate:none!important;
+  min-width:143px!important;width:auto!important;
+  min-height:44px!important;height:44px!important;
+  margin:0!important;flex:none!important;pointer-events:auto!important;
+ }
+ html body>#novaBackTop{
+  position:fixed!important;top:auto!important;left:12px!important;right:auto!important;
+  bottom:calc(140px + env(safe-area-inset-bottom,0px))!important;
+  z-index:9992!important;
+ }
+}
 </style>
 </body>
 </html>
