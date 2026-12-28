@@ -203,23 +203,26 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
             </div>
             <div class="msg" id="ecMessage" role="status"></div>
           </div>
-          <div class="maincard">
-            <div class="sectionhead"><div><h3>إضافة محرر للفريق</h3><p>أنشئ حساب دخول وحدد المواد المسموح لهذا المحرر بإضافة ملفات إليها وتعديلها.</p></div></div>
-            <form id="editorCreateForm" class="formgrid">
-              <label>اسم المحرر<input class="field" id="editorName" maxlength="100" required></label>
-              <label>البريد الإلكتروني<input class="field" id="editorEmail" type="email" required></label>
-              <label>المواد المسموح بها
-                <select class="field" id="editorSubjects" multiple size="5" required></select>
-                <small>استخدم Ctrl لاختيار أكثر من مادة. لن يستطيع المحرر النشر خارج المواد المحددة.</small>
-              </label>
-              <div><button class="btn primary" id="createEditorBtn" type="submit"><i class="fa-solid fa-user-plus"></i> إنشاء الحساب</button> <button class="btn" id="cancelEditorEdit" type="button" onclick="resetEditorAccountForm()" hidden>إلغاء التعديل</button></div>
+          <div class="maincard editor-permission-card">
+            <div class="sectionhead"><div><h3 id="editorFormHeading"><i class="fa-solid fa-user-shield"></i> إضافة محرر للفريق</h3><p>حدد نطاق المحتوى والعمليات المسموح بها لكل محرر.</p></div></div>
+            <form id="editorCreateForm">
+              <div class="editor-account-fields">
+                <label>اسم المحرر<input class="field" id="editorName" maxlength="100" required></label>
+                <label>البريد الإلكتروني<input class="field" id="editorEmail" type="email" required></label>
+              </div>
+              <fieldset class="editor-grant-group"><legend><i class="fa-solid fa-book-open" aria-hidden="true"></i> المواد المسموح بها</legend><div class="editor-grant-controls"><button class="btn" type="button" data-editor-select="editorSubjects" data-selected="true">تحديد الكل</button><button class="btn" type="button" data-editor-select="editorSubjects" data-selected="false">إلغاء الكل</button></div><div class="editor-grant-grid" id="editorSubjects"></div></fieldset>
+              <fieldset class="editor-grant-group"><legend><i class="fa-solid fa-layer-group" aria-hidden="true"></i> البلوكات المسموح بها</legend><div class="editor-grant-controls"><button class="btn" type="button" data-editor-select="editorBlocks" data-selected="true">تحديد الكل</button><button class="btn" type="button" data-editor-select="editorBlocks" data-selected="false">إلغاء الكل</button></div><div class="editor-grant-grid" id="editorBlocks"></div></fieldset>
+              <fieldset class="editor-grant-group"><legend><i class="fa-solid fa-folder-tree" aria-hidden="true"></i> أنواع المحتوى</legend><div class="editor-grant-controls"><button class="btn" type="button" data-editor-select="editorCategories" data-selected="true">تحديد الكل</button><button class="btn" type="button" data-editor-select="editorCategories" data-selected="false">إلغاء الكل</button></div><div class="editor-grant-grid" id="editorCategories"></div></fieldset>
+              <fieldset class="editor-grant-group"><legend><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> العمليات المسموح بها</legend><div class="editor-grant-controls"><button class="btn" type="button" data-editor-select="editorPermissions" data-selected="true">تحديد الكل</button><button class="btn" type="button" data-editor-select="editorPermissions" data-selected="false">إلغاء الكل</button></div><div class="editor-grant-grid" id="editorPermissions"></div></fieldset>
+              <div class="editor-grant-footer"><p>الأذونات الفارغة تمنع العملية. الإضافة دون إذن النشر تحفظ المحتوى مخفيًا.</p><button class="btn primary" id="createEditorBtn" type="submit"><i class="fa-solid fa-user-plus"></i> إنشاء الحساب</button><button class="btn" id="cancelEditorEdit" type="button" hidden>إلغاء التعديل</button></div>
             </form>
             <div class="notice hidden" id="editorCredentialNotice"></div>
             <div class="msg" id="editorsMsg"></div>
           </div>
-          <div class="maincard">
-            <div class="sectionhead"><div><h3>المحررون الموجودون</h3><p>جميع المحررين لديهم صلاحية إدارة كل البلوكات. يمكنك تعديل الاسم أو إيقاف الحساب أو حذفه.</p></div><button class="btn" type="button" onclick="loadEditors()"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
-            <div class="tablewrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>المواد المسموح بها</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="editorsBody"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
+          <div class="maincard editor-team-card">
+            <div class="sectionhead"><div><h3>المحررون الموجودون</h3><p>راجع صلاحيات كل حساب وتحكم في تفعيله.</p></div><button class="btn" type="button" onclick="loadEditors()"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
+            <div class="editor-team-toolbar"><label><i class="fa-solid fa-magnifying-glass"></i> <input class="field" id="editorSearch" placeholder="ابحث بالاسم أو البريد..." oninput="renderEditors()"></label><span id="editorTeamCount" aria-live="polite"></span></div>
+            <div id="editorsBody" class="editor-team-grid"><p>جارٍ التحميل...</p></div>
           </div>
         </section>
 
@@ -486,8 +489,8 @@ async function medixEditorRequest(body){
 }
 function previewAsStudent(){window.open(new URL('./index.html?student-preview=1',location.href).href,'_blank','noopener');}
 async function loadEditors(){
- try{await verifyOwner();const result=await medixEditorRequest({action:'list'});editorRows=result.editors||[];const subjectSelect=$('editorSubjects');subjectSelect.replaceChildren(...createSubjectOptionGroups(result.subjects||[]));$('activeEditors').textContent=editorRows.filter(x=>x.is_active).length;renderEditors();await loadEditorControlCenter();}
- catch(error){$('activeEditors').textContent='—';$('editorsBody').innerHTML='<tr><td colspan="5">تعذر تحميل قائمة المحررين. '+esc(error.message)+'</td></tr>';message('ecMessage','تعذر تحميل مركز المحررين: '+error.message);}
+ try{await verifyOwner();const result=await medixEditorRequest({action:'list'});editorRows=result.editors||[];setEditorGrantOptions(result);$('activeEditors').textContent=editorRows.filter(x=>x.is_active).length;renderEditors();await loadEditorControlCenter();}
+ catch(error){$('activeEditors').textContent='—';$('editorsBody').innerHTML='<p>تعذر تحميل قائمة المحررين. '+esc(error.message)+'</p>';message('ecMessage','تعذر تحميل مركز المحررين: '+error.message);}
 }
 async function loadEditorControlCenter(){
  const msg=$('ecMessage'),fmt=value=>Number(value||0).toLocaleString('ar-EG');
@@ -525,28 +528,60 @@ async function loadEditorControlCenter(){
  }catch(error){if(msg)msg.textContent='تعذر تحميل بيانات النشاط: '+error.message;throw error;}
 }
 $('refreshEditorCenter').addEventListener('click',loadEditors);
+const EDITOR_GRANT_LABELS={"Lectures":"المحاضرات","Prelabs":"البريلابات","Book":"الكتاب","Records":"التسجيلات القديمة","Summary":"ملخصات المحاضرات","Prelab Summary":"ملخصات البريلاب","Mind Maps":"الخرائط الذهنية","Lecture Records":"تسجيلات المحاضرات","Prelab Records":"تسجيلات البريلاب","From Doctor":"أسئلة الدكاترة","Past Exams":"الامتحانات السابقة","Question Bank":"بنك الأسئلة","create":"إضافة الملفات","edit":"تعديل البيانات","replace":"استبدال الملفات والروابط","publish":"إظهار وإخفاء المحتوى","reorder":"ترتيب الملفات","delete":"حذف الملفات"};
+const editorGrantIds={assigned_subjects:'editorSubjects',assigned_blocks:'editorBlocks',assigned_categories:'editorCategories',editor_permissions:'editorPermissions'};
+let editorGrantOptions={};
+function editorGrantLabel(key){return EDITOR_GRANT_LABELS[key]||MEDIX_BLOCK_NAMES[key]||key;}
+function selectedEditorGrant(id){return [...$(id).querySelectorAll('input:checked')].map(input=>input.value);}
+function applyEditorGrants(grants){
+ for(const [key,id] of Object.entries(editorGrantIds)){
+  const values=grants[key]||[];
+  $(id).querySelectorAll('input').forEach(input=>{input.checked=values.includes(input.value);});
+ }
+}
+function setEditorGrantOptions(result){
+ const selected=Object.fromEntries(Object.entries(editorGrantIds).map(([key,id])=>[key,selectedEditorGrant(id)]));
+ const first=!Object.keys(editorGrantOptions).length;
+ editorGrantOptions={assigned_subjects:result.subjects||[],assigned_blocks:result.blocks||[],assigned_categories:result.categories||[],editor_permissions:result.permissions||[]};
+ for(const [key,id] of Object.entries(editorGrantIds)){
+  $(id).replaceChildren(...editorGrantOptions[key].map(value=>{
+   const label=document.createElement('label'),input=document.createElement('input'),span=document.createElement('span');
+   input.type='checkbox';input.value=value;span.textContent=editorGrantLabel(value);label.append(input,span);return label;
+  }));
+ }
+ if(first)resetEditorAccountForm();else applyEditorGrants(selected);
+}
+document.getElementById('editorCreateForm').addEventListener('click',event=>{
+ const button=event.target.closest('[data-editor-select]');if(!button)return;
+ $(button.dataset.editorSelect).querySelectorAll('input').forEach(input=>{input.checked=button.dataset.selected==='true';});
+});
 function renderEditors(){
- const body=$('editorsBody');body.replaceChildren();
- for(const editor of editorRows){
-  const row=document.createElement('tr');
-  row.innerHTML='<td>'+esc(editor.display_name)+'</td><td dir="ltr">'+esc(editor.email||'—')+'</td><td>'+((editor.assigned_subjects||[]).map(esc).join('، ')||'لا توجد مواد مسندة')+'</td><td><span class="status '+(editor.is_active?'approved':'blocked')+'">'+(editor.is_active?'نشط':'موقوف')+'</span></td><td><div class="actions"><button class="btn" data-editor-edit="'+esc(editor.user_id)+'">تعديل الاسم والصلاحيات</button><button class="btn" data-editor-active="'+esc(editor.user_id)+'">'+(editor.is_active?'إيقاف':'تفعيل')+'</button><button class="btn danger" data-editor-delete="'+esc(editor.user_id)+'">حذف</button></div></td>';
+ const body=$('editorsBody'),q=$('editorSearch').value.trim().toLowerCase();body.replaceChildren();
+ const filtered=editorRows.filter(editor=>[editor.display_name,editor.email].some(value=>String(value||'').toLowerCase().includes(q)));
+ $('editorTeamCount').textContent=filtered.length+' من '+editorRows.length+' محرر';
+ for(const editor of filtered){
+  const row=document.createElement('article');row.className='editor-team-member';
+  const id=esc(editor.user_id),name=esc(editor.display_name),email=esc(editor.email||'—');
+  const badges=(values,empty)=>values?.length?values.map(value=>'<span>'+esc(editorGrantLabel(value))+'</span>').join(''):'<small>'+empty+'</small>';
+  row.innerHTML=`<div class="editor-member-head"><span class="editor-member-avatar" aria-hidden="true"><i class="fa-solid fa-user-pen"></i></span><div class="editor-member-name"><strong dir="auto">${name}</strong><small dir="ltr">${email}</small></div><span class="status ${editor.is_active?'approved':'blocked'}">${editor.is_active?'نشط':'موقوف'}</span></div><div class="editor-member-grants"><div><small>المواد · ${editor.assigned_subjects?.length||0}</small><div class="editor-member-badges">${badges(editor.assigned_subjects,'بدون مواد')}</div></div><div><small>البلوكات</small><div class="editor-member-badges">${badges(editor.assigned_blocks,'بدون بلوكات')}</div></div><details><summary>أنواع المحتوى والعمليات</summary><small>التصنيفات</small><div class="editor-member-badges">${badges(editor.assigned_categories,'بدون تصنيفات')}</div><small>العمليات</small><div class="editor-member-badges">${badges(editor.editor_permissions,'قراءة فقط')}</div></details></div><div class="editor-member-actions"><button class="btn primary" type="button" data-editor-edit="${id}"><i class="fa-solid fa-sliders"></i> تعديل الصلاحيات</button><button class="btn" type="button" data-editor-active="${id}">${editor.is_active?'إيقاف':'تفعيل'}</button><button class="btn danger" type="button" data-editor-delete="${id}" aria-label="حذف حساب ${name}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></div>`;
   body.append(row);
  }
- if(!editorRows.length)body.innerHTML='<tr><td colspan="5">لا توجد حسابات محررين حتى الآن.</td></tr>';
+ if(!filtered.length)body.innerHTML='<p class="editor-team-empty">لا توجد حسابات مطابقة.</p>';
 }
 function resetEditorAccountForm(){
- editorEditId=null;$('editorCreateForm').reset();$('editorSubjects').querySelectorAll('option').forEach(option=>{option.selected=false;});$('editorName').disabled=false;$('editorEmail').disabled=false;$('editorEmail').closest('label').hidden=false;
- $('createEditorBtn').innerHTML='<i class="fa-solid fa-user-plus"></i> إنشاء الحساب';$('editorCredentialNotice').classList.add('hidden');$('cancelEditorEdit').hidden=true;
+ editorEditId=null;$('editorCreateForm').reset();
+ applyEditorGrants({assigned_blocks:editorGrantOptions.assigned_blocks||[],assigned_categories:editorGrantOptions.assigned_categories||[],editor_permissions:(editorGrantOptions.editor_permissions||[]).filter(value=>value!=='delete')});
+ $('editorName').disabled=false;$('editorEmail').disabled=false;$('editorEmail').closest('label').hidden=false;
+ $('editorFormHeading').textContent='إضافة محرر للفريق';$('createEditorBtn').innerHTML='<i class="fa-solid fa-user-plus"></i> إنشاء الحساب';$('editorCredentialNotice').classList.add('hidden');$('cancelEditorEdit').hidden=true;
 }
 document.getElementById('editorCreateForm').addEventListener('submit',async event=>{
  event.preventDefault();const button=$('createEditorBtn'),name=$('editorName').value.trim(),email=$('editorEmail').value.trim();let createdCredential=null;
  button.disabled=true;message('editorsMsg',editorEditId?'جارٍ حفظ التعديلات...':'جارٍ إنشاء حساب المحرر...');
  try{
   await verifyOwner();
-  const assigned_subjects=[...$('editorSubjects').selectedOptions].map(option=>option.value);
-  if(!assigned_subjects.length)throw new Error('اختر مادة واحدة على الأقل لهذا المحرر.');
-  if(editorEditId){await medixEditorRequest({action:'update',user_id:editorEditId,name,assigned_subjects});message('editorsMsg','تم تحديث اسم المحرر.');}
-  else{const result=await medixEditorRequest({action:'create',name,email,assigned_subjects});createdCredential={email,password:result.initial_password};message('editorsMsg','الحساب جاهز. المحرر يسجّل من صفحة الموقع العادية.');}
+  const grants=Object.fromEntries(Object.entries(editorGrantIds).map(([key,id])=>[key,selectedEditorGrant(id)]));
+  if(editorEditId){await medixEditorRequest({action:'update',user_id:editorEditId,name,...grants});message('editorsMsg','تم تحديث صلاحيات المحرر.');}
+  else{const result=await medixEditorRequest({action:'create',name,email,...grants});createdCredential={email,password:result.initial_password};message('editorsMsg','الحساب جاهز. المحرر يسجّل من صفحة الموقع العادية.');}
   resetEditorAccountForm();
   if(createdCredential){window.lastMedixEditorCredential=createdCredential;const notice=$('editorCredentialNotice');notice.classList.remove('hidden');notice.innerHTML='<strong>تم إنشاء الحساب. احفظ كلمة المرور المؤقتة وسلّمها للمحرر.</strong><div class="editor-credential"><span>البريد: <code>'+esc(createdCredential.email)+'</code></span><span>كلمة المرور: <code id="newEditorPassword">'+esc(createdCredential.password)+'</code></span><button type="button" class="btn" onclick="copyEditorCredentials()">نسخ بيانات الدخول</button></div>';}
   await loadEditors();
@@ -563,7 +598,7 @@ document.getElementById('editorsBody').addEventListener('click',async event=>{
  const userId=edit?.dataset.editorEdit||active?.dataset.editorActive||del?.dataset.editorDelete,row=editorRows.find(x=>x.user_id===userId);if(!row)return;
  try{
   await verifyOwner();
-  if(edit){editorEditId=row.user_id;$('editorName').value=row.display_name;$('editorSubjects').querySelectorAll('option').forEach(option=>{option.selected=(row.assigned_subjects||[]).includes(option.value);});$('editorName').disabled=false;$('editorEmail').value=row.email;$('editorEmail').disabled=true;$('editorEmail').closest('label').hidden=false;$('createEditorBtn').textContent='حفظ التعديلات';$('cancelEditorEdit').hidden=false;$('editorCreateForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(edit){editorEditId=row.user_id;$('editorName').value=row.display_name;applyEditorGrants(row);$('editorFormHeading').textContent='صلاحيات '+row.display_name;$('editorName').disabled=false;$('editorEmail').value=row.email;$('editorEmail').disabled=true;$('editorEmail').closest('label').hidden=false;$('createEditorBtn').textContent='حفظ التعديلات';$('cancelEditorEdit').hidden=false;$('editorCreateForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
   if(active){await medixEditorRequest({action:'set_active',user_id:row.user_id,is_active:!row.is_active});message('editorsMsg',row.is_active?'تم إيقاف حساب المحرر.':'تم تفعيل الحساب.');}
   if(del){if(!confirm('حذف حساب المحرر '+row.email+' نهائيًا؟'))return;await medixEditorRequest({action:'delete',user_id:row.user_id});message('editorsMsg','تم حذف حساب المحرر.');}
   await loadEditors();
@@ -581,16 +616,49 @@ document.getElementById('editorPasswordForm').addEventListener('submit',async ev
  try{const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;$('editorPasswordForm').reset();message('editorPasswordMsg','تم تغيير كلمة المرور. استخدمها في تسجيل الدخول القادم.');}
  catch(error){message('editorPasswordMsg','تعذر تغيير كلمة المرور: '+error.message);}
 });
+function editorCan(permission){
+ return Array.isArray(editorProfile?.editor_permissions)&&editorProfile.editor_permissions.includes(permission);
+}
+function editorSlug(value){return String(value).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function editorScopedPath(block,subject,category,file){
+ return [block,editorSlug(subject),editorSlug(category),crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_')].join('/');
+}
+function configureEditorScope(profile){
+ editorProfile=profile;
+ profile.assigned_blocks=(profile.assigned_blocks||[]).filter(block=>Object.hasOwn(MEDIX_BLOCK_NAMES,block));
+ profile.assigned_subjects=Array.isArray(profile.assigned_subjects)?profile.assigned_subjects:[];
+ profile.assigned_categories=Array.isArray(profile.assigned_categories)?profile.assigned_categories:[];
+ const categorySelect=$('editorContentCategory');
+ const categoryOptions=[...categorySelect.options].filter(option=>profile.assigned_categories.includes(option.value));
+ if(profile.assigned_categories.includes('Mind Maps')&&!categoryOptions.some(option=>option.value==='Mind Maps'))categoryOptions.push(new Option('Mind Maps','Mind Maps'));
+ categorySelect.replaceChildren(...categoryOptions);
+ for(const id of ['editorBlockFilter','editorContentBlock'])$(id).replaceChildren(...profile.assigned_blocks.map(block=>new Option(MEDIX_BLOCK_NAMES[block],block)));
+ $('editorContentSubject').replaceChildren(...profile.assigned_subjects.map(subject=>new Option(subject,subject)));
+}
+function editorHasScope(){
+ return !!(editorProfile?.assigned_blocks?.length&&editorProfile.assigned_subjects?.length&&editorProfile.assigned_categories?.length);
+}
+function applyEditorFormPermissions(){
+ const editing=!!$('editorContentId').value;
+ const canEdit=editing?editorCan('edit'):editorCan('create');
+ const canReplace=editing?editorCan('replace'):editorCan('create');
+ $('editorContentForm').hidden=!editorHasScope()||!(canEdit||canReplace);
+ for(const id of ['editorContentTitle','editorContentSubject','editorContentCategory'])$(id).disabled=!canEdit;
+ $('editorContentBlock').disabled=editing||!canEdit;
+ $('editorContentFile').disabled=!canReplace;
+ const url=$('editorContentUrl')||$('embeddedUrl');if(url)url.disabled=!canReplace;
+}
+function editorCheckAction(edit,toggle,del){
+ if(edit&&!editorCan('edit')&&!editorCan('replace'))throw new Error('تعديل الملف غير مسموح.');
+ if(toggle&&!editorCan('publish'))throw new Error('تغيير حالة النشر غير مسموح.');
+ if(del&&!editorCan('delete'))throw new Error('حذف الملف غير مسموح.');
+}
 async function loadEditorWorkspace(profile){
- editorProfile=profile;$('editorWelcomeName').textContent=profile.display_name;
- const blocks=Object.keys(MEDIX_BLOCK_NAMES);editorProfile.assigned_blocks=blocks;editorProfile.assigned_subjects=Array.isArray(profile.assigned_subjects)?profile.assigned_subjects:[];
- $('editorContentSubject').replaceChildren(...createSubjectOptionGroups(editorProfile.assigned_subjects));
- $('editorContentSubject').disabled=!editorProfile.assigned_subjects.length;
- for(const id of ['editorBlockFilter','editorContentBlock']){
-  $(id).replaceChildren(...blocks.map(block=>{const option=document.createElement('option');option.value=block;option.textContent=MEDIX_BLOCK_NAMES[block];return option;}));
- }
- $('editorBlockCards').innerHTML=blocks.map(block=>'<div><i class="fa-solid fa-book-medical"></i><strong>'+esc(MEDIX_BLOCK_NAMES[block])+'</strong><small>متاح لك لإدارة ملفاته.</small></div>').join('');
- await loadEditorContent();try{await loadEditorDashboard();$('editorWorkspaceMsg').classList.add('hidden');message('editorWorkspaceMsg','');}catch(error){message('editorWorkspaceMsg','تم فتح لوحة المحرر، لكن تعذر تحميل الإحصائيات: '+error.message);$('editorWorkspaceMsg').classList.remove('hidden');}
+ configureEditorScope(profile);
+ $('editorWelcomeName').textContent=profile.display_name;
+ $('editorBlockCards').innerHTML=profile.assigned_blocks.map(block=>'<div><i class="fa-solid fa-book-medical"></i><strong>'+esc(MEDIX_BLOCK_NAMES[block])+'</strong><small>متاح لك ضمن الصلاحيات المسندة.</small></div>').join('')||'<p>لم يتم إسناد بلوكات لهذا الحساب.</p>';
+ updateEmbeddedContentMode();applyEditorFormPermissions();
+ await loadEditorContent();try{await loadEditorDashboard();$('editorWorkspaceMsg').classList.add('hidden');message('editorWorkspaceMsg','');}catch(error){message('editorWorkspaceMsg','تعذر تحميل الإحصائيات: '+error.message);$('editorWorkspaceMsg').classList.remove('hidden');}
 }
 async function loadEditorDashboard(){
  const {data,error}=await supabaseClient.rpc('medix_editor_dashboard');if(error)throw error;
@@ -604,11 +672,11 @@ function updateEmbeddedContentMode(){const c=$('editorContentCategory').value,r=
  $('embeddedFileField').hidden=r;$('embeddedUrlField').hidden=!r;$('embeddedUrl').required=r;
  $('editorContentFile').accept=images?'application/pdf,image/png,image/jpeg,image/webp,.pdf,.png,.jpg,.jpeg,.webp':'application/pdf,audio/mpeg,audio/mp4,.pdf,.mp3,.m4a';}
 async function loadEditorContent(){
- const block=$('editorBlockFilter').value,body=$('editorFilesBody');if(!block){body.innerHTML='<tr><td colspan="6">لم يتم إسناد بلوكات لهذا الحساب.</td></tr>';return;}
+ const block=$('editorBlockFilter').value,body=$('editorFilesBody');if(!block||!editorHasScope()){editorContentRows=[];body.innerHTML='<tr><td colspan="6">لا توجد مواد أو بلوكات أو أنواع محتوى مسندة لهذا الحساب.</td></tr>';return;}
  body.innerHTML='<tr><td colspan="6">جارٍ تحميل الملفات...</td></tr>';
  try{
   if(!editorProfile.assigned_subjects?.length){body.innerHTML='<tr><td colspan="6">لم يتم إسناد أي مواد لهذا الحساب. اطلب من المالك تحديد المواد المسموح بها.</td></tr>';return;}
-  const {data,error}=await supabaseClient.from('nova_content_files').select('id,title,subject_name,block_code,category,storage_path,is_visible,created_at,updated_at,created_by,updated_by,accent_color,sort_order').eq('block_code',block).in('subject_name',editorProfile.assigned_subjects).order('sort_order').order('created_at');
+  const {data,error}=await supabaseClient.from('nova_content_files').select('id,title,subject_name,block_code,category,storage_path,is_visible,created_at,updated_at,created_by,updated_by,accent_color,sort_order').eq('block_code',block).in('subject_name',editorProfile.assigned_subjects).in('category',editorProfile.assigned_categories).order('sort_order').order('created_at');
   if(error)throw error;editorContentRows=data||[];body.replaceChildren();
   for(const file of editorContentRows){
    const row=document.createElement('tr');row.innerHTML='<td>'+esc(file.title)+'</td><td>'+esc(file.subject_name)+'</td><td>'+esc(file.block_code)+'</td><td>'+esc(file.category)+'</td><td><span class="status '+(file.is_visible?'approved':'blocked')+'">'+(file.is_visible?'ظاهر':'مخفي')+'</span></td><td><div class="actions">'+(file.storage_path?.startsWith('r2:')?'':'<button class="btn" data-content-open="'+esc(file.id)+'">فتح</button>')+'<button class="btn" data-content-edit="'+esc(file.id)+'">تعديل</button><button class="btn" data-content-toggle="'+esc(file.id)+'">'+(file.is_visible?'إخفاء':'إظهار')+'</button>'+(file.storage_path?.startsWith('r2:')?'':'<button class="btn danger" data-content-delete="'+esc(file.id)+'">حذف</button>')+'</div></td>';
@@ -620,17 +688,18 @@ async function loadEditorContent(){
 $('editorBlockFilter').addEventListener('change',()=>{$('editorContentBlock').value=$('editorBlockFilter').value;loadEditorContent();});
 function resetEditorContentForm(){
  $('editorContentForm').reset();updateEmbeddedContentMode();$('editorContentId').value='';$('editorContentBlock').disabled=false;$('editorContentBlock').value=$('editorBlockFilter').value;
- $('editorContentSave').textContent='حفظ الملف';$('editorContentCancel').classList.add('hidden');
+ $('editorContentSave').textContent='حفظ الملف';$('editorContentCancel').classList.add('hidden');applyEditorFormPermissions();
 }
 document.getElementById('editorContentCancel').addEventListener('click',resetEditorContentForm);
 document.getElementById('editorFilesBody').addEventListener('click',async event=>{
  const open=event.target.closest('[data-content-open]'),edit=event.target.closest('[data-content-edit]'),toggle=event.target.closest('[data-content-toggle]'),del=event.target.closest('[data-content-delete]'),action=open||edit||toggle||del;if(!action)return;
  const row=editorContentRows.find(x=>x.id===action.dataset.contentOpen||x.id===action.dataset.contentEdit||x.id===action.dataset.contentToggle||x.id===action.dataset.contentDelete);if(!row)return;
  try{
+  editorCheckAction(edit,toggle,del);
   if(open){const tab=window.open('about:blank','_blank');if(!tab)throw new Error('اسمح بفتح نافذة الملف من المتصفح.');tab.opener=null;if(row.storage_path?.startsWith('gdrive:')){tab.location.href=await medixAdminDriveTicket(row.storage_path);return;}if(row.storage_path?.startsWith('url:')){tab.location.href=row.storage_path.slice(4);return;}if(row.storage_path?.startsWith('r2:'))throw new Error('هذا الملف موجود في R2 القديم؛ يلزم ترحيله إلى Supabase Storage.');const {data,error}=await supabaseClient.storage.from('nova-academic-files').createSignedUrl(row.storage_path,600);if(error||!data?.signedUrl)throw error||new Error('تعذر تجهيز رابط الملف.');tab.location.href=data.signedUrl;return;}
-  if(edit){$('editorContentId').value=row.id;$('editorContentTitle').value=row.title;$('editorContentSubject').value=row.subject_name;$('editorContentBlock').value=row.block_code;$('editorContentBlock').disabled=true;$('editorContentCategory').value=row.category;$('embeddedUrl').value=medixRecordingUrl(row.storage_path);$('editorContentFile').value='';updateEmbeddedContentMode();$('editorContentSave').textContent='حفظ التعديلات';$('editorContentCancel').classList.remove('hidden');$('editorContentForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
-  if(toggle){const {error}=await supabaseClient.from('nova_content_files').update({is_visible:!row.is_visible,updated_at:new Date().toISOString()}).eq('id',row.id);if(error)throw error;}
-  if(del){if(!confirm('حذف الملف '+row.title+'؟'))return;if(row.storage_path?.startsWith('r2:'))throw new Error('هذا الملف موجود في R2 القديم؛ يلزم ترحيله أو حذفه من مصدره القديم.');{const {error}=await supabaseClient.from('nova_content_files').delete().eq('id',row.id);if(error)throw error;if(row.storage_path&&!row.storage_path.startsWith('url:')&&!row.storage_path.startsWith('gdrive:')){const {error:removeError}=await supabaseClient.storage.from('nova-academic-files').remove([row.storage_path]);if(removeError)console.warn('The file entry was deleted but its stored object could not be removed.',removeError);}}}
+  if(edit){$('editorContentId').value=row.id;$('editorContentTitle').value=row.title;$('editorContentSubject').value=row.subject_name;$('editorContentBlock').value=row.block_code;$('editorContentBlock').disabled=true;$('editorContentCategory').value=row.category;$('embeddedUrl').value=medixRecordingUrl(row.storage_path);$('editorContentFile').value='';updateEmbeddedContentMode();applyEditorFormPermissions();$('editorContentSave').textContent='حفظ التعديلات';$('editorContentCancel').classList.remove('hidden');$('editorContentForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(toggle){const {error}=await supabaseClient.from('nova_content_files').update({is_visible:!row.is_visible,updated_at:new Date().toISOString()}).eq('id',row.id).select('id').single();if(error)throw error;}
+  if(del){if(!confirm('حذف الملف '+row.title+'؟'))return;if(row.storage_path?.startsWith('r2:'))throw new Error('هذا الملف موجود في R2 القديم؛ يلزم ترحيله أو حذفه من مصدره القديم.');{if(row.storage_path&&!row.storage_path.startsWith('url:')&&!row.storage_path.startsWith('gdrive:')){const {error:removeError}=await supabaseClient.storage.from('nova-academic-files').remove([row.storage_path]);if(removeError)throw removeError;}const {error}=await supabaseClient.from('nova_content_files').delete().eq('id',row.id).select('id').single();if(error)throw error;}}
   await loadEditorContent();try{await loadEditorDashboard();$('editorWorkspaceMsg').classList.add('hidden');message('editorWorkspaceMsg','');}catch(error){message('editorWorkspaceMsg','تم فتح لوحة المحرر، لكن تعذر تحميل الإحصائيات: '+error.message);$('editorWorkspaceMsg').classList.remove('hidden');}
  }catch(error){message('editorContentMsg','تعذر تنفيذ العملية: '+error.message);}
 });
@@ -645,16 +714,16 @@ document.getElementById('editorContentForm').addEventListener('submit',async eve
   if(isRecord){let u;try{u=new URL(url);}catch(_){throw new Error('أدخل رابط تسجيل صحيحًا.');}if(u.protocol!=='https:')throw new Error('استخدم رابط https.');}
   if(!isRecord&&file&&(!medixAllowedMime(category,medixContentMime(file))||file.size>50*1024*1024))throw new Error('اختر ملفًا مناسبًا أقل من 50 MB.');
   if(category==='Book'&&file&&(file.type!=='application/pdf'||!/[.]pdf$/i.test(file.name)))throw new Error('ملفات Book يجب أن تكون PDF.');
-  const old=id&&editorContentRows.find(x=>x.id===id);if(!old&&!file&&!isRecord)throw new Error('اختر ملفًا قبل الإضافة.');if(old?.storage_path?.startsWith('r2:'))throw new Error('الملف القديم مخزن في R2. انقله إلى Supabase Storage أولًا.');
-  let storagePath=isRecord?medixRecordingPath(url):old?.storage_path||'';
+  const old=id&&editorContentRows.find(x=>x.id===id);if(id&&!old)throw new Error('الملف غير متاح.');if(old?(!editorCan('edit')&&!editorCan('replace')):!editorCan('create'))throw new Error('الحفظ غير مسموح.');if(file&&old&&!editorCan('replace'))throw new Error('استبدال الملف غير مسموح.');if(!editorProfile.assigned_categories.includes(category))throw new Error('نوع المحتوى غير مسند.');if(!old&&!file&&!isRecord)throw new Error('اختر ملفًا قبل الإضافة.');if(old?.storage_path?.startsWith('r2:'))throw new Error('الملف القديم مخزن في R2. انقله إلى Supabase Storage أولًا.');
+  let storagePath=isRecord?((old&&!editorCan('replace'))?old.storage_path:medixRecordingPath(url)):old?.storage_path||'';
   if(file&&!isRecord){const subjectSlug=subject.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
    if(!subjectSlug)throw new Error('اسم المادة غير صالح لمسار التخزين.');
-   storagePath=block+'/'+subjectSlug+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:uploadError}=await supabaseClient.storage.from('nova-academic-files').upload(storagePath,file,{contentType:medixContentMime(file),upsert:false});if(uploadError)throw uploadError;}
-  const values={title,subject_name:subject,block_code:block,category,...(storagePath?{storage_path:storagePath}:{}),is_visible:old?old.is_visible:true,updated_at:new Date().toISOString()};
-  const result=old?await supabaseClient.from('nova_content_files').update(values).eq('id',old.id):await supabaseClient.from('nova_content_files').insert(values);
+   storagePath=editorScopedPath(block,subject,category,file);const {error:uploadError}=await supabaseClient.storage.from('nova-academic-files').upload(storagePath,file,{contentType:medixContentMime(file),upsert:false});if(uploadError)throw uploadError;}
+  const values={title,subject_name:subject,block_code:block,category,...(storagePath?{storage_path:storagePath}:{}),is_visible:old?old.is_visible:editorCan('publish'),updated_at:new Date().toISOString()};
+  const result=old?await supabaseClient.from('nova_content_files').update(values).eq('id',old.id).select('id').single():await supabaseClient.from('nova_content_files').insert(values);
   if(result.error){if(file&&!isRecord)await supabaseClient.storage.from('nova-academic-files').remove([storagePath]);throw result.error;}
   if((file||isRecord)&&old?.storage_path&&old.storage_path!==storagePath&&!old.storage_path.startsWith('r2:')&&!old.storage_path.startsWith('url:')&&!old.storage_path.startsWith('gdrive:')){const {error}=await supabaseClient.storage.from('nova-academic-files').remove([old.storage_path]);if(error)console.warn('Old object cleanup failed:',error);}
-  message('editorContentMsg',old?'تم تحديث بيانات الملف.':'تم إضافة الملف وإظهاره للطلاب.');resetEditorContentForm();await loadEditorContent();await loadEditorDashboard();
+  message('editorContentMsg',old?'تم تحديث بيانات الملف.':editorCan('publish')?'تم إضافة الملف وإظهاره للطلاب.':'تم حفظ الملف مخفيًا حتى ينشره المسؤول.');resetEditorContentForm();await loadEditorContent();await loadEditorDashboard();
  }catch(error){message('editorContentMsg','تعذر حفظ الملف: '+error.message);}
  finally{save.disabled=false;}
 });
@@ -1667,13 +1736,13 @@ tbody tr:hover{background:#d4af370b}
      const input=document.createElement('input');input.type='number';input.min='1';input.max=String(items.length);input.value=String(i+1);input.setAttribute('aria-label','موضع '+x.title);
      const perform=n=>{n=Math.max(1,Math.min(items.length,Math.trunc(Number(n)||i+1)));if(n!==i+1)void move(view,x,items[n-1],body);};
      const up=btn('↑',()=>perform(i),'للأول خطوة'),down=btn('↓',()=>perform(i+2),'للأسفل خطوة'),apply=btn('حفظ',()=>perform(input.value),'حفظ الموضع');
-     up.disabled=i===0;down.disabled=i===items.length-1;controls.append(up,input,down,apply);pos.append(controls);
+     const canReorder=view==='admin'||editorCan('reorder');up.disabled=!canReorder||i===0;down.disabled=!canReorder||i===items.length-1;input.disabled=!canReorder;apply.disabled=!canReorder;controls.append(up,input,down,apply);pos.append(controls);
      const action=td(''),actions=document.createElement('div');actions.className='actions mx-file-actions';
      if(view==='admin'){
       actions.append(actionButton('تعديل','edit',()=>editContentFile(x)),actionButton(x.is_visible?'إخفاء':'إظهار',x.is_visible?'hide':'show',()=>toggleContentFile(x)),actionButton('حذف','delete',()=>deleteContentFile(x)));
      }else{
       for(const [label,kind,attr] of [['فتح','open','contentOpen'],['تعديل','edit','contentEdit'],[x.is_visible?'إخفاء':'إظهار',x.is_visible?'hide':'show','contentToggle'],['حذف','delete','contentDelete']]){
-       actions.append(actionButton(label,kind,null,attr,x.id));
+       if(attr==='contentOpen'||(attr==='contentEdit'&&(editorCan('edit')||editorCan('replace')))||(attr==='contentToggle'&&editorCan('publish'))||(attr==='contentDelete'&&editorCan('delete')))actions.append(actionButton(label,kind,null,attr,x.id));
       }
      }
      const path=x.storage_path||'',storage=path.startsWith('r2:')?'R2 قديم (غير مدعوم)':path.startsWith('gdrive:')?'Google Drive':path.startsWith('url:')?'رابط خارجي':'Supabase';
@@ -2183,5 +2252,49 @@ tbody tr:hover{background:#d4af370b}
  #view-users .users-filters .field{font-size:12px}
 }
 </style>
-</body>
+<style>
+#view-editors .editor-permission-card,#view-editors .editor-team-card{container-type:inline-size}
+#view-editors .editor-account-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:16px}
+#view-editors .editor-account-fields label{display:grid;gap:7px;color:var(--muted);font-size:13px;font-weight:700}
+#view-editors .editor-account-fields .field{width:100%;min-height:44px}
+#view-editors .editor-grant-group{border:1px solid #ad8c483d;background:#0d0c0a33;border-radius:15px;margin:0 0 14px;padding:12px;min-width:0}
+#view-editors .editor-grant-group legend{padding-inline:9px;color:#e8cf91;font-weight:800;font-size:13px}
+#view-editors .editor-grant-group legend i{margin-inline-end:5px}
+#view-editors .editor-grant-controls{display:flex;justify-content:flex-end;gap:6px;margin-bottom:10px}
+#view-editors .editor-grant-controls .btn{min-height:32px;padding:5px 10px;font-size:11px}
+#view-editors .editor-grant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:8px}
+#view-editors .editor-grant-grid label{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px;border:1px solid #514128;border-radius:10px;background:#1c1914;color:#d1c7b6;cursor:pointer;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+#view-editors .editor-grant-grid label:has(input:checked){border-color:#c8a352;background:#d4af3715;color:#f3dc91}
+#view-editors .editor-grant-grid input{accent-color:#d4af37;width:17px;height:17px;flex:0 0 17px}
+#view-editors .editor-grant-footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#view-editors .editor-grant-footer p{flex:1 1 240px;color:var(--muted);font-size:12px;margin:0}
+#view-editors .editor-team-toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+#view-editors .editor-team-toolbar label{position:relative;flex:1;min-width:0}
+#view-editors .editor-team-toolbar i{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:#d4af37}
+#view-editors .editor-team-toolbar .field{width:100%;padding-inline-start:36px}
+#view-editors #editorTeamCount{color:#e8cf91;font-size:12px;white-space:nowrap}
+#view-editors .editor-team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+#view-editors .editor-team-member{display:grid;gap:12px;align-content:start;padding:15px;border:1px solid #b9954d45;border-radius:17px;background:radial-gradient(ellipse at 100% 0%,#d4af3711,transparent 55%),linear-gradient(145deg,#1a1813,#111112);min-width:0}
+#view-editors .editor-member-head{display:flex;gap:10px;align-items:center;padding-bottom:12px;border-bottom:1px solid #473a23}
+#view-editors .editor-member-avatar{display:grid;place-items:center;flex:0 0 42px;height:42px;border:1px solid #d4af3750;border-radius:12px;background:#d4af3718;color:#e9cb82}
+#view-editors .editor-member-name{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere}
+#view-editors .editor-member-name strong{font-size:15px;color:#f3e8d4}
+#view-editors .editor-member-name small{font-size:11px;text-align:right;color:var(--muted)}
+#view-editors .editor-member-grants{display:grid;gap:10px}
+#view-editors .editor-member-grants small{display:block;margin-block:3px 5px;color:var(--muted);font-size:11px}
+#view-editors .editor-member-badges{display:flex;gap:5px;flex-wrap:wrap}
+#view-editors .editor-member-badges span{padding:4px 7px;border:1px solid #d4af3728;border-radius:7px;background:#d4af370c;color:#d7c393;font-size:11px}
+#view-editors .editor-member-grants details{border-top:1px solid #453822;padding-top:8px}
+#view-editors .editor-member-grants summary{cursor:pointer;color:#e8cf91;font-size:12px;font-weight:700}
+#view-editors .editor-member-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+#view-editors .editor-member-actions .btn{min-width:0;min-height:40px;padding:8px 10px;font-size:12px}
+#view-editors .editor-team-empty{grid-column:1/-1;text-align:center;color:var(--muted)}
+@container(max-width:470px){
+ #view-editors .editor-account-fields{grid-template-columns:1fr}
+ #view-editors .editor-grant-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view-editors .editor-grant-grid label{padding:8px;font-size:11px}
+ #view-editors .editor-member-actions .btn{padding:7px;font-size:11px}
+}
+</style>
+<style>#editorContentForm[hidden]{display:none!important}</style></body>
 </html>
