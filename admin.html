@@ -64,7 +64,9 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 .content-manager-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px;padding-top:13px;border-top:1px solid #30291c}
 .content-file-field input[type=file],.wsg-field input[type=file]{width:100%;min-width:0;color:var(--muted);font-size:12px}
 .wsg-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:18px;border:1px solid #3b321f;border-radius:16px;background:linear-gradient(145deg,#191711,#101010)}
-.wsg-field{position:relative;padding:14px;border:1px solid #39301d;border-radius:13px;background:#11100d;line-height:1.6}
+.wsg-field{position:relative;grid-template-columns:30px minmax(0,1fr);align-items:center;column-gap:9px;row-gap:8px;padding:14px;border:1px solid #39301d;border-radius:13px;background:#11100d;line-height:1.6}
+.wsg-field>select,.wsg-field>input{grid-column:1/-1}
+.wsg-field>span:not(.wsg-field-icon){min-width:0;overflow-wrap:anywhere}
 .wsg-field-icon{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid #d4af3738;border-radius:9px;background:#d4af3712;color:var(--gold2)}
 .wsg-field select,.wsg-field input:not([type=file]){width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #413821;border-radius:10px;background:#0b0b0b;color:var(--text);outline:none}
 .wsg-field select:focus,.wsg-field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d4af3718}
@@ -293,11 +295,11 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
  <div class="maincard">
   <div class="sectionhead"><div><h3>إدارة الجداول</h3><p>ارفع صور الجداول الأسبوعية وجداول الامتحانات والمحتوى حتى الآن لكل بلوك.</p></div><button class="btn" type="button" id="wsgRefresh">تحديث</button></div>
   <form id="wsgForm" class="wsg-form-grid">
-   <label class="wsg-field wsg-field-block"><span class="wsg-field-icon"><i class="fa-solid fa-layer-group"></i></span><span>البلوك</span><select id="wsgBlock" required><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select></label>
-   <label class="wsg-field"><span class="wsg-field-icon"><i class="fa-solid fa-calendar-days"></i></span><span>نوع الجدول</span><select id="wsgType"><option value="weekly">جدول أسبوعي</option><option value="exam">جدول امتحانات</option><option value="content_to_date">المحتوى حتى الآن</option></select></label>
-   <label class="wsg-field"><span class="wsg-field-icon"><i class="fa-solid fa-hashtag"></i></span><span id="wsgNumberLabel">رقم الأسبوع</span><input id="wsgWeek" type="number" min="1" max="60" required placeholder="مثال: 1"></label>
-   <label class="wsg-field"><span class="wsg-field-icon"><i class="fa-solid fa-heading"></i></span><span id="wsgTitleLabel">اسم الأسبوع (اختياري)</span><input id="wsgTitle" maxlength="100" placeholder="Week 1"></label>
-   <label class="wsg-field wsg-field-upload"><span class="wsg-field-icon"><i class="fa-solid fa-image"></i></span><span>صورة الجدول (JPG / PNG / WEBP)</span><input id="wsgImage" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+   <label class="wsg-field wsg-field-block"><span class="wsg-field-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span><span>البلوك</span><select id="wsgBlock" required><option value="B2">B2 — CVS</option><option value="B3">B3 — Endocrine & Reproductive</option><option value="B4">B4 — Respiratory</option><option value="B5">B5 — Psychology & Behavior Sciences</option></select></label>
+   <label class="wsg-field"><span class="wsg-field-icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span><span>نوع الجدول</span><select id="wsgType"><option value="weekly">جدول أسبوعي</option><option value="exam">جدول امتحانات</option><option value="content_to_date">المحتوى حتى الآن</option></select></label>
+   <label class="wsg-field"><span class="wsg-field-icon" aria-hidden="true"><i class="fa-solid fa-hashtag"></i></span><span id="wsgNumberLabel">رقم الأسبوع</span><input id="wsgWeek" type="number" min="1" max="60" required placeholder="مثال: 1"></label>
+   <label class="wsg-field"><span class="wsg-field-icon" aria-hidden="true"><i class="fa-solid fa-heading"></i></span><span id="wsgTitleLabel">اسم الأسبوع (اختياري)</span><input id="wsgTitle" maxlength="100" placeholder="Week 1"></label>
+   <label class="wsg-field wsg-field-upload"><span class="wsg-field-icon" aria-hidden="true"><i class="fa-solid fa-image"></i></span><span>صورة الجدول (JPG / PNG / WEBP)</span><input id="wsgImage" type="file" accept="image/jpeg,image/png,image/webp" required></label>
    <div class="wsg-form-actions"><button class="btn primary" id="wsgUpload" type="submit"><i class="fa-solid fa-cloud-arrow-up"></i> رفع صورة الجدول</button><p>تأكد من اختيار البلوك ونوع الجدول قبل الرفع.</p></div>
   </form>
   <div class="msg" id="wsgMsg"></div>
