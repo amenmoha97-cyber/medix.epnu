@@ -2381,35 +2381,48 @@ function medixSaveLastView(patch={}){
  }catch(e){console.debug('MEDIX last view save skipped',e);}
 }
 function medixRestoreLastView(){
- let state=null;
+ let state=null,last=null;
  try{state=JSON.parse(localStorage.getItem(medixLastViewKey())||'null')}catch(_){}
+ try{last=typeof getLastOpened==='function'?getLastOpened():null}catch(_){}
  const allowed=['home','core','extra','portfolio','saved','studentCard','other'];
- const section=allowed.includes(state?.section)?state.section:'home';
+ const lastSubject=String(last?.subject||'').trim();
+ const subject=String(state?.subject||lastSubject||'').trim();
+ const section=allowed.includes(state?.section)?state.section:(subject?'core':'home');
  window.medixRestoringLastView=true;
  try{
   const tab=document.querySelector('.tab-btn[onclick*="'+section+'"]');
-  showSection(section,tab||null);
-  if(section==='core'&&state?.subject&&Array.isArray(coreSubjects)&&coreSubjects.some(x=>x.name===state.subject)){
-   setTimeout(()=>{
-    try{
-     openSubject(state.subject,{preserveScroll:true});
-     if(state.modal?.block&&state.modal?.type){
-      setTimeout(()=>{try{handleIconClick(state.subject,state.modal.block,state.modal.type);}catch(e){console.debug('MEDIX modal restore skipped',e);}},900);
-     }
-     setTimeout(()=>window.scrollTo({top:Math.max(0,Number(state.scrollY)||0),behavior:'instant'}),250);
-    }catch(e){console.debug('MEDIX subject restore skipped',e);}
-    finally{window.medixRestoringLastView=false;}
-   },350);
-  }else{
-   setTimeout(()=>{window.scrollTo({top:Math.max(0,Number(state?.scrollY)||0),behavior:'instant'});window.medixRestoringLastView=false;},180);
+  // Activate the final destination synchronously; do not expose intermediate tabs.
+  showSection(section,tab||null,{immediate:true,preserveScroll:true});
+  if(section==='core'&&subject&&Array.isArray(coreSubjects)&&coreSubjects.some(x=>x.name===subject)){
+   openSubject(subject,{preserveScroll:true});
+   const block=String(state?.modal?.block||last?.block||'').trim();
+   const type=String(state?.modal?.type||last?.type||'').trim();
+   if(block&&type)handleIconClick(subject,block,type);
+   // Restore an in-app viewer when the last item was an audio, PDF or image file.
+   if(last?.url&&lastSubject===subject){
+    const kind=String(last.fileType||'').toLowerCase();
+    if(kind==='audio')Promise.resolve(openAudioPlayer(last.url,last.name||'تسجيل',subject,last.block||block,last.type||type,last.subType||'')).catch(e=>console.debug('MEDIX audio restore deferred:',e));
+    else if(kind==='pdf')openPDFViewer(last.url,last.name||'ملف',subject,last.block||block,last.type||type,last.subType||'');
+    else if(kind==='image')openMedixImage(last.url,last.name||'صورة',subject,last.block||block,last.type||type,last.subType||'');
+    // External record links are not auto-opened: browsers block unsolicited popups after reload.
+   }
+  }else if(section==='core'&&last?.subject&&Array.isArray(coreSubjects)&&coreSubjects.some(x=>x.name===last.subject)){
+   openSubject(last.subject,{preserveScroll:true});
   }
- }catch(e){window.medixRestoringLastView=false;console.warn('MEDIX last view restore failed',e);showSection('home',document.querySelector('.tab-btn[onclick*="home"]'));}
+  const y=Math.max(0,Number(state?.scrollY)||0);
+  window.scrollTo({top:y,behavior:'instant'});
+ }catch(e){
+  console.warn('MEDIX last view restore failed',e);
+  showSection('home',document.querySelector('.tab-btn[onclick*="home"]'),{immediate:true,preserveScroll:true});
+ }finally{
+  window.medixRestoringLastView=false;
+ }
 }
 
-        function showSection(section, btnElement) {
+        function showSection(section, btnElement, options = {}) {
             const loader = document.getElementById('globalLoader');
             if (loader) loader.style.display = 'block';
-            requestAnimationFrame(() => {
+            const applySection = () => {
               try {
                 document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
                 const sectionMap = {
@@ -2436,11 +2449,13 @@ function medixRestoreLastView(){
                     const tab = document.querySelector(`.tab-btn[onclick*="${section}"]`);
                     if (tab) tab.classList.add('active');
                 }
-                medixScrollToSection(targetId);
+                if(!options.preserveScroll)medixScrollToSection(targetId);
               } finally {
                 if (loader) loader.style.display = 'none';
               }
-            });
+            };
+            if(options.immediate)applySection();
+            else requestAnimationFrame(applySection);
         }
 
         const portfolioPhone = window.matchMedia('(max-width:700px) and (min-height:520px)');
