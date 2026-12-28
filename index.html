@@ -12770,6 +12770,43 @@ html body #novaOwnerConsoleButton[hidden]{
   line-height:1.08!important;margin:16px 0 12px!important;
  }
 }
+
+/* Fix monthly calendar grid being flattened by generic mobile details rule */
+@media(max-width:700px){
+ #otherSection .alarm-tools-row>.medix-alarm-settings>#medixCalendarGrid,
+ #otherSection .alarm-tools-row>.medix-alarm-settings .medix-calendar-grid{
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  gap:6px!important;
+  width:100%!important;max-width:100%!important;
+  min-width:0!important;box-sizing:border-box!important;
+  margin:0 0 14px!important;padding:0!important;
+ }
+ #otherSection .alarm-tools-row>.medix-alarm-settings>#medixCalendarGrid>span,
+ #otherSection .alarm-tools-row>.medix-alarm-settings>#medixCalendarGrid>button{
+  display:grid!important;place-items:center!important;
+  width:100%!important;min-width:0!important;min-height:39px!important;
+  margin:0!important;padding:4px 0!important;box-sizing:border-box!important;
+  text-align:center!important;font-size:12px!important;line-height:1.2!important;
+  white-space:nowrap!important;overflow:visible!important;
+ }
+ #otherSection .alarm-tools-row>.medix-alarm-settings>#medixCalendarGrid>span{
+  color:var(--gold-secondary)!important;font-weight:700!important;
+ }
+ #otherSection .alarm-tools-row>.medix-alarm-settings>#medixCalendarGrid>button{
+  border:1px solid var(--border-gold)!important;border-radius:9px!important;
+  background:var(--beige-card)!important;color:var(--beige-main)!important;
+ }
+ #otherSection .alarm-tools-row>.medix-alarm-settings>#medixCalendarGrid>button.has-events{
+  border-color:var(--gold-primary)!important;background:rgba(217,185,108,.12)!important;
+ }
+ #otherSection .alarm-tools-row>.medix-alarm-settings>#medixCalendarGrid>button.selected{
+  background:var(--gold-primary)!important;color:#17140e!important;
+ }
+}
 </style>
 </body>
 </html>
