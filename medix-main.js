@@ -2382,6 +2382,7 @@ function medixSaveLastView(patch={}){
   localStorage.setItem(key,JSON.stringify(state));
  }catch(e){console.debug('MEDIX last view save skipped',e);}
 }
+window.medixPendingViewerRestore=null;
 function medixRestoreLastView(){
  let state=null,last=null;
  try{state=JSON.parse(localStorage.getItem(medixLastViewKey())||'null')}catch(_){}
@@ -2393,32 +2394,41 @@ function medixRestoreLastView(){
  window.medixRestoringLastView=true;
  try{
   const tab=document.querySelector('.tab-btn[onclick*="'+section+'"]');
-  // Activate the final destination synchronously; do not expose intermediate tabs.
   showSection(section,tab||null,{immediate:true,preserveScroll:true});
   if(section==='core'&&subject&&Array.isArray(coreSubjects)&&coreSubjects.some(x=>x.name===subject)){
+   window.medixPendingViewerRestore={subject,last,state,createdAt:Date.now()};
    openSubject(subject,{preserveScroll:true});
-   const block=String(state?.modal?.block||last?.block||'').trim();
-   const type=String(state?.modal?.type||last?.type||'').trim();
-   if(block&&type)handleIconClick(subject,block,type);
-   // Restore an in-app viewer when the last item was an audio, PDF or image file.
-   if(last?.url&&lastSubject===subject){
-    const kind=String(last.fileType||'').toLowerCase();
-    if(kind==='audio')Promise.resolve(openAudioPlayer(last.url,last.name||'تسجيل',subject,last.block||block,last.type||type,last.subType||'')).catch(e=>console.debug('MEDIX audio restore deferred:',e));
-    else if(kind==='pdf')openPDFViewer(last.url,last.name||'ملف',subject,last.block||block,last.type||type,last.subType||'');
-    else if(kind==='image')openMedixImage(last.url,last.name||'صورة',subject,last.block||block,last.type||type,last.subType||'');
-    // External record links are not auto-opened: browsers block unsolicited popups after reload.
-   }
-  }else if(section==='core'&&last?.subject&&Array.isArray(coreSubjects)&&coreSubjects.some(x=>x.name===last.subject)){
-   openSubject(last.subject,{preserveScroll:true});
   }
   const y=Math.max(0,Number(state?.scrollY)||0);
   window.scrollTo({top:y,behavior:'instant'});
  }catch(e){
   console.warn('MEDIX last view restore failed',e);
+  window.medixPendingViewerRestore=null;
   showSection('home',document.querySelector('.tab-btn[onclick*="home"]'),{immediate:true,preserveScroll:true});
- }finally{
-  window.medixRestoringLastView=false;
- }
+ }finally{window.medixRestoringLastView=false;}
+}
+function medixRestorePendingViewer(){
+ const pending=window.medixPendingViewerRestore;
+ if(!pending||pending.restoring)return;
+ const {subject,last,state}=pending;
+ if(!Array.isArray(coreSubjects)||!coreSubjects.some(x=>x.name===subject))return;
+ if(!window.medixBlockStates)return;
+ const block=String(state?.modal?.block||last?.block||'').trim();
+ const type=String(state?.modal?.type||last?.type||'').trim();
+ if(last?.url&&String(last.subject||'').trim()===subject&&block&&typeof mxBlockCanOpen==='function'&&!mxBlockCanOpen(block))return;
+ pending.restoring=true;
+ try{
+  openSubject(subject,{preserveScroll:true});
+  if(block&&type)handleIconClick(subject,block,type);
+  if(last?.url&&String(last.subject||'').trim()===subject){
+   const kind=String(last.fileType||'').toLowerCase();
+   if(kind==='audio')openAudioPlayer(last.url,last.name||'تسجيل',subject,last.block||block,last.type||type,last.subType||'').catch(e=>{console.warn('MEDIX audio restore failed:',e);pending.restoring=false;});
+   else if(kind==='pdf')openPDFViewer(last.url,last.name||'ملف',subject,last.block||block,last.type||type,last.subType||'');
+   else if(kind==='image')openMedixImage(last.url,last.name||'صورة',subject,last.block||block,last.type||type,last.subType||'');
+   else pending.restoring=false;
+   if(kind==='audio'||kind==='pdf'||kind==='image')window.medixPendingViewerRestore=null;
+  }else window.medixPendingViewerRestore=null;
+ }catch(e){console.warn('MEDIX pending viewer restore:',e);pending.restoring=false;}
 }
 
         function showSection(section, btnElement, options = {}) {
