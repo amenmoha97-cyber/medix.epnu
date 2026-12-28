@@ -4864,7 +4864,7 @@ async function medixSuperRefresh(){
    await Promise.all(registrations.map(registration=>registration.update().catch(error=>console.debug('MEDIX worker update skipped:',error))));
   }
   if(navigator.onLine===false)throw new Error('أنت غير متصل بالإنترنت. لم يتم تحديث المحتوى.');
-  if(window.naActive){
+  if(typeof naActive!=='undefined'&&naActive){
    if(typeof mxRefreshVisible==='function')await mxRefreshVisible();
    else if(typeof loadNOVAAdminFiles==='function')await loadNOVAAdminFiles();
    if(typeof syncStudentProgressFromCloud==='function')await syncStudentProgressFromCloud();
