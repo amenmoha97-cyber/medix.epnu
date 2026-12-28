@@ -2144,9 +2144,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
               </div>
             </div>
             </div>
-            </div><div class="medix-quick-access" aria-label="الوصول السريع">
- <button id="novaWeeklyOpen" type="button"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>الجداول</span><i class="fa-solid fa-arrow-left medix-schedule-arrow" aria-hidden="true"></i></button>
-</div>
+            </div>
 <div class="home-overview medix-home-activities"><details class="medix-feature-panel" id="medixWeeklyReport">
                 <summary><i class="fa-solid fa-chart-column"></i> تقريري الأسبوعي</summary>
                 <div id="medixWeeklyContent" class="medix-feature-grid"></div>
@@ -6291,6 +6289,9 @@ body.nova-locked .medix-quick-access{display:none!important}
 #nwLightbox img{max-width:96vw;max-height:92vh;object-fit:contain}
 </style>
 
+<div class="medix-quick-access" aria-label="الوصول السريع">
+ <button id="novaWeeklyOpen" type="button"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>الجداول</span><i class="fa-solid fa-arrow-left medix-schedule-arrow" aria-hidden="true"></i></button>
+</div>
 <div id="novaWeeklyModal"><div id="novaWeeklyPanel">
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">الجداول</h2><button id="nwClose" style="margin-inline-start:auto;padding:8px 14px">إغلاق</button></div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
@@ -13125,6 +13126,61 @@ html[data-theme="light"] .medix-workspace #coreSection .medix-subject-meta{color
 @media(prefers-reduced-motion:reduce){
  .medix-workspace #homeSection .medix-quick-access #novaWeeklyOpen{transition:none!important}
 }
+
+/* MEDIX schedules — restore refined floating quick action */
+.medix-quick-access{
+ position:fixed!important;right:22px!important;left:auto!important;
+ bottom:24px!important;z-index:2600!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;margin:0!important;padding:0!important;
+ direction:rtl!important;pointer-events:none!important;
+}
+.medix-quick-access #novaWeeklyOpen{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ pointer-events:auto!important;display:inline-flex!important;flex:0 0 auto!important;
+ align-items:center!important;justify-content:center!important;gap:10px!important;
+ width:auto!important;min-width:154px!important;min-height:48px!important;height:48px!important;
+ padding:0 16px!important;border:1px solid rgba(224,195,128,.48)!important;
+ border-radius:15px!important;
+ background:linear-gradient(145deg,#29271f 0%,#191b19 58%,#111413 100%)!important;
+ color:#ead7a6!important;font-size:13px!important;font-weight:850!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 10px 26px rgba(0,0,0,.42),0 0 0 4px rgba(216,184,111,.045)!important;
+ text-shadow:none!important;
+ transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease,background .24s ease!important;
+}
+.medix-quick-access #novaWeeklyOpen::before{
+ content:"";position:absolute;inset:1px;border-radius:13px;z-index:-1;pointer-events:none;
+ background:linear-gradient(110deg,rgba(255,255,255,.07),transparent 58%);
+}
+.medix-quick-access #novaWeeklyOpen::after{
+ content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:2px;
+ border-radius:2px;background:linear-gradient(180deg,#f0d994,#b58a3d);
+ box-shadow:0 0 10px rgba(220,185,105,.32);
+}
+.medix-quick-access #novaWeeklyOpen i:first-child{
+ display:grid!important;place-items:center!important;width:27px!important;height:27px!important;
+ border:1px solid rgba(220,190,112,.29)!important;border-radius:8px!important;
+ background:rgba(220,190,112,.10)!important;color:#e5c77f!important;font-size:13px!important;
+}
+.medix-quick-access #novaWeeklyOpen .medix-schedule-arrow{margin-inline-start:4px!important;color:rgba(229,199,127,.65)!important;font-size:10px!important}
+.medix-quick-access #novaWeeklyOpen:hover{
+ transform:translateY(-3px)!important;border-color:rgba(230,199,128,.78)!important;
+ background:linear-gradient(145deg,#343022,#1c1e1b)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 15px 30px rgba(0,0,0,.46),0 0 20px rgba(220,185,105,.10)!important;
+}
+.medix-quick-access #novaWeeklyOpen:active{transform:scale(.97)!important}
+@media(max-width:760px){
+ .medix-quick-access{
+  right:auto!important;left:14px!important;
+  bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;
+ }
+ .medix-quick-access #novaWeeklyOpen{
+  min-width:143px!important;min-height:45px!important;height:45px!important;
+  padding:0 13px!important;border-radius:14px!important;font-size:12px!important;
+ }
+ .medix-quick-access #novaWeeklyOpen i:first-child{width:25px!important;height:25px!important}
+}
+@media(prefers-reduced-motion:reduce){.medix-quick-access #novaWeeklyOpen{transition:none!important}}
 </style>
 </body>
 </html>
