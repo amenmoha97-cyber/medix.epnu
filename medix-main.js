@@ -2320,14 +2320,21 @@ document.addEventListener('click', event => {
                     </div>
                     <div class="subject-modal-controls">
                         <button type="button" class="refresh-btn" onclick="refreshSubjectModal()" title="تحديث" aria-label="تحديث"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span>تحديث</span></button>
-                        <button type="button" class="close-btn" onclick="this.closest('.modal').remove()" title="إغلاق" aria-label="إغلاق"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>إغلاق</span></button>
+                        <button type="button" class="close-btn" onclick="closeDynamicSubjectModal()" title="إغلاق" aria-label="إغلاق"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>إغلاق</span></button>
                     </div>
                 </div>
                 <div class="subject-modal-body">${contentHTML}</div>
             </div>`;
             document.body.appendChild(modal);
-            modal.addEventListener('click', function(e) { if (e.target === this) this.remove(); });
+            modal.addEventListener('click', function(e) { if (e.target === this) closeDynamicSubjectModal(); });
             return false;
+        }
+
+        function closeDynamicSubjectModal(){
+            const modal=document.getElementById('dynamicSubjectModal');
+            if(modal)modal.remove();
+            const subject=String(currentSubjectModal?.subject||currentSubject||'').trim();
+            if(subject)medixSaveLastView({section:'core',subject,modal:null,view:{kind:'subject',subject}});
         }
 
         function refreshSubjectModal() {
@@ -2463,7 +2470,7 @@ function medixRestorePendingViewer(){
                 if (section === 'other') renderTimer();
                 if (section === 'other' && typeof rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63 === 'function') { rpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63(); renderMedixCalendar(); renderMedixRecent(); }
                 if (section === 'studentCard') loadStudentCard();
-                if(!window.medixRestoringLastView)medixSaveLastView({section,subject:null});
+                if(!window.medixRestoringLastView)medixSaveLastView({section,subject:null,modal:null,view:{kind:'section',section}});
                 document.querySelector('.user-badge')?.setAttribute('aria-current', section === 'studentCard' ? 'page' : 'false');
                 document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
                 if (btnElement) btnElement.classList.add('active');
