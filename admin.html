@@ -526,7 +526,7 @@ async function loadEditorControlCenter(){
  }catch(error){if(msg)msg.textContent='تعذر تحميل بيانات النشاط: '+error.message;throw error;}
 }
 $('refreshEditorCenter').addEventListener('click',loadEditors);
-const EDITOR_GRANT_LABELS={"Lectures":"المحاضرات","Prelabs":"البريلابات","Book":"الكتاب","Records":"التسجيلات القديمة","Summary":"ملخصات المحاضرات","Prelab Summary":"ملخصات البريلاب","Mind Maps":"الخرائط الذهنية","Lecture Records":"تسجيلات المحاضرات","Prelab Records":"تسجيلات البريلاب","From Doctor":"أسئلة الدكاترة","Past Exams":"الامتحانات السابقة","Question Bank":"بنك الأسئلة","create":"إضافة الملفات","edit":"تعديل البيانات","replace":"استبدال الملفات والروابط","publish":"إظهار وإخفاء المحتوى","reorder":"ترتيب الملفات","delete":"حذف الملفات"};
+const EDITOR_GRANT_LABELS={"Lectures":"المحاضرات","Prelabs":"البريلابات","Book":"الكتاب","Summary":"ملخصات المحاضرات","Prelab Summary":"ملخصات البريلاب","Lecture Records":"تسجيلات المحاضرات","Prelab Records":"تسجيلات البريلاب","From Doctor":"أسئلة الدكاترة","Past Exams":"الامتحانات السابقة","Question Bank":"بنك الأسئلة","create":"إضافة الملفات","edit":"تعديل البيانات","replace":"استبدال الملفات والروابط","publish":"إظهار وإخفاء المحتوى","reorder":"ترتيب الملفات","delete":"حذف الملفات"};
 const editorGrantIds={assigned_subjects:'editorSubjects',assigned_blocks:'editorBlocks',assigned_categories:'editorCategories',editor_permissions:'editorPermissions'};
 let editorGrantOptions={};
 function editorGrantLabel(key){return EDITOR_GRANT_LABELS[key]||MEDIX_BLOCK_NAMES[key]||key;}
@@ -627,8 +627,8 @@ function configureEditorScope(profile){
  profile.assigned_subjects=Array.isArray(profile.assigned_subjects)?profile.assigned_subjects:[];
  profile.assigned_categories=Array.isArray(profile.assigned_categories)?profile.assigned_categories:[];
  const categorySelect=$('editorContentCategory');
+ profile.assigned_categories=Array.isArray(profile.assigned_categories)?profile.assigned_categories.filter(category=>!['Records','Mind Maps'].includes(category)):[];
  const categoryOptions=[...categorySelect.options].filter(option=>profile.assigned_categories.includes(option.value));
- if(profile.assigned_categories.includes('Mind Maps')&&!categoryOptions.some(option=>option.value==='Mind Maps'))categoryOptions.push(new Option('Mind Maps','Mind Maps'));
  categorySelect.replaceChildren(...categoryOptions);
  for(const id of ['editorBlockFilter','editorContentBlock'])$(id).replaceChildren(...profile.assigned_blocks.map(block=>new Option(MEDIX_BLOCK_NAMES[block],block)));
  $('editorContentSubject').replaceChildren(...profile.assigned_subjects.map(subject=>new Option(subject,subject)));
@@ -1147,7 +1147,7 @@ function updateContentInputMode(){const area=$('contentArea').value,c=$('content
  $('contentFileField').hidden=isRecord;$('contentStorageField').hidden=isRecord||area==='portfolio';$('contentUrlField').hidden=!isRecord;
  $('contentUrl').required=isRecord;$('contentFile').required=false;$('contentStorage').value='supabase';
  if(isRecord){$('saveContentBtn').textContent='حفظ رابط التسجيل';$('contentUploadNotice').textContent='ارفع التسجيل إلى مجلد Google Drive المخصص لـ MEDIX ثم الصق رابط المشاركة هنا.';}
- else{$('saveContentBtn').textContent=editingContentId?'حفظ التعديلات':'رفع وحفظ الملف';$('contentUploadNotice').textContent=images?(c==='Mind Maps'?'ارفع خريطة ذهنية بصيغة PDF أو PNG أو JPG أو WebP حتى 50 MB.':'ارفع ملخصًا بصيغة PDF أو PNG أو JPG أو WebP حتى 50 MB.'):isBook?'كتاب PDF واحد لكل مادة وبلوك.':'PDF أو MP3 أو M4A. التخزين عبر Supabase فقط، والحد الأقصى 50 MB للملف.';}}
+ else{$('saveContentBtn').textContent=editingContentId?'حفظ التعديلات':'رفع وحفظ الملف';$('contentUploadNotice').textContent=images?'ارفع ملخصًا بصيغة PDF أو PNG أو JPG أو WebP حتى 50 MB.':isBook?'كتاب PDF واحد لكل مادة وبلوك.':'PDF أو MP3 أو M4A. التخزين عبر Supabase فقط، والحد الأقصى 50 MB للملف.';}}
 async function loadContent(){
   message('contentMsg','جارٍ تحميل البلوكات والملفات...');
   try{
