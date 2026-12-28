@@ -2126,7 +2126,7 @@ document.addEventListener('click', event => {
             document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
             document.getElementById('subjectDetailSection').classList.add('active');
             document.getElementById('subjectDetailTitle').innerText = subjectName;
-            if(!window.medixRestoringLastView)medixSaveLastView({section:'core',subject:subjectName,modal:null});
+            if(!window.medixRestoringLastView)medixSaveLastView({section:'core',subject:subjectName,modal:null,view:{kind:'subject',subject:subjectName}});
             const container = document.getElementById('subjectBlocksContainer');
             container.innerHTML = '';
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -2306,7 +2306,7 @@ document.addEventListener('click', event => {
             if(!mxBlockCanOpen(b))return false;
             document.querySelectorAll('.modal').forEach(m => { if (m.id !== 'audioPlayerModal' && m.id !== 'pdfViewerModal') m.style.display = 'none'; });
             currentSubjectModal = { subject, b, type, subType: '' };
-            if(!window.medixRestoringLastView)medixSaveLastView({section:'core',subject,modal:{block:b,type}});
+            if(!window.medixRestoringLastView)medixSaveLastView({section:'core',subject,modal:{block:b,type},view:{kind:'category',subject,block:b,type}});
             const modal = document.createElement('div');
             modal.className = 'modal';
             modal.style.display = 'flex';
@@ -2377,26 +2377,26 @@ function medixSaveLastView(patch={}){
   const sectionMap={home:'homeSection',core:'coreSection',subjectDetailSection:'core',extra:'extraSection',portfolio:'portfolioSection',saved:'savedSection',studentCard:'studentCardSection',other:'otherSection'};
   const inferred=sectionMap[active?.id];
   const section=patch.section||inferred||old.section||'home';
-  const state={...old,section,subject:patch.subject===undefined?old.subject:patch.subject,modal:patch.modal===undefined?old.modal:patch.modal,scrollY:window.scrollY||document.documentElement.scrollTop||0,updatedAt:Date.now()};
-  if(section!=='core'){state.subject=null;state.modal=null;}
+  const state={...old,section,subject:patch.subject===undefined?old.subject:patch.subject,modal:patch.modal===undefined?old.modal:patch.modal,view:patch.view===undefined?old.view:patch.view,scrollY:window.scrollY||document.documentElement.scrollTop||0,updatedAt:Date.now()};
+  if(section!=='core'){state.subject=null;state.modal=null;state.view={kind:'section',section};}
   localStorage.setItem(key,JSON.stringify(state));
  }catch(e){console.debug('MEDIX last view save skipped',e);}
 }
 window.medixPendingViewerRestore=null;
 function medixRestoreLastView(){
- let state=null,last=null;
+ let state=null;
  try{state=JSON.parse(localStorage.getItem(medixLastViewKey())||'null')}catch(_){}
- try{last=typeof getLastOpened==='function'?getLastOpened():null}catch(_){}
  const allowed=['home','core','extra','portfolio','saved','studentCard','other'];
- const lastSubject=String(last?.subject||'').trim();
- const subject=String(state?.subject||lastSubject||'').trim();
- const section=allowed.includes(state?.section)?state.section:(subject?'core':'home');
+ const section=allowed.includes(state?.section)?state.section:'home';
+ const subject=String(state?.subject||'').trim();
+ const view=state?.view&&typeof state.view==='object'?state.view:null;
+ const categoryView=view?.kind==='category'?view:(state?.modal&&subject?{kind:'category',subject,block:state.modal.block,type:state.modal.type}:null);
  window.medixRestoringLastView=true;
  try{
   const tab=document.querySelector('.tab-btn[onclick*="'+section+'"]');
   showSection(section,tab||null,{immediate:true,preserveScroll:true});
   if(section==='core'&&subject&&Array.isArray(coreSubjects)&&coreSubjects.some(x=>x.name===subject)){
-   window.medixPendingViewerRestore={subject,last,state,createdAt:Date.now()};
+   window.medixPendingViewerRestore={subject,state,categoryView,createdAt:Date.now()};
    openSubject(subject,{preserveScroll:true});
   }
   const y=Math.max(0,Number(state?.scrollY)||0);
@@ -2410,24 +2410,23 @@ function medixRestoreLastView(){
 function medixRestorePendingViewer(){
  const pending=window.medixPendingViewerRestore;
  if(!pending||pending.restoring)return;
- const {subject,state}=pending;
- const modalState=state?.modal&&String(state.modal.block||'').trim()&&String(state.modal.type||'').trim()?state.modal:null;
+ const {subject,categoryView}=pending;
  if(!Array.isArray(coreSubjects)||!coreSubjects.some(x=>x.name===subject))return;
  if(!window.medixBlockStates){
-  if(!pending.retryTimer&&Date.now()-pending.createdAt<20000){
-   pending.retryTimer=setTimeout(()=>{pending.retryTimer=null;medixRestorePendingViewer();},250);
-  }
+  if(!pending.retryTimer&&Date.now()-pending.createdAt<20000)pending.retryTimer=setTimeout(()=>{pending.retryTimer=null;medixRestorePendingViewer();},250);
   return;
  }
- // Restore the last open Records/category window only. Never auto-open a file,
- // audio player, PDF, image, or external record from the last-opened-file history.
- if(!modalState){window.medixPendingViewerRestore=null;return;}
- const block=String(modalState.block||'').trim();
- const type=String(modalState.type||'').trim();
+ // Only reopen a category/list view explicitly saved as the active view.
+ // nova_last_opened is history for the dashboard, never a restoration command.
+ if(!categoryView||categoryView.kind!=='category'){
+  window.medixPendingViewerRestore=null;
+  return;
+ }
+ const block=String(categoryView.block||'').trim();
+ const type=String(categoryView.type||'').trim();
+ if(!block||!type){window.medixPendingViewerRestore=null;return;}
  if(typeof mxBlockCanOpen==='function'&&!mxBlockCanOpen(block)){
-  if(!pending.retryTimer&&Date.now()-pending.createdAt<20000){
-   pending.retryTimer=setTimeout(()=>{pending.retryTimer=null;medixRestorePendingViewer();},500);
-  }
+  if(!pending.retryTimer&&Date.now()-pending.createdAt<20000)pending.retryTimer=setTimeout(()=>{pending.retryTimer=null;medixRestorePendingViewer();},500);
   return;
  }
  pending.restoring=true;
@@ -2436,10 +2435,9 @@ function medixRestorePendingViewer(){
   handleIconClick(subject,block,type);
   window.medixPendingViewerRestore=null;
  }catch(e){
-  console.warn('MEDIX last Records window restore:',e);
+  console.warn('MEDIX category view restore failed:',e);
   pending.restoring=false;
-  if(Date.now()-pending.createdAt<20000&&!pending.retryTimer)
-   pending.retryTimer=setTimeout(()=>{pending.retryTimer=null;medixRestorePendingViewer();},500);
+  if(Date.now()-pending.createdAt<20000&&!pending.retryTimer)pending.retryTimer=setTimeout(()=>{pending.retryTimer=null;medixRestorePendingViewer();},500);
  }
 }
 
