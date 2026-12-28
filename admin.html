@@ -171,10 +171,6 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
                 </div>
               </div>
             </div>
-            <div class="maincard" style="margin-top:14px;margin-bottom:0">
-              <div class="sectionhead"><div><h3>آخر العمليات الإدارية</h3><p>سجل مختصر لآخر تعديلات المحررين وإجراءات إدارة الموقع.</p></div><button class="btn" type="button" data-owner-view="security">فتح سجل الأمان</button></div>
-              <div class="owner-dashboard-list" id="ownerRecentActivity"><div class="msg">جارٍ تحميل سجل العمليات...</div></div>
-            </div>
             <div class="msg" id="ownerDashboardMsg" role="status"></div>
           </div>
           <div class="notice" id="systemStatusMessage" style="margin-top:14px">اضغط تحديث لفحص حالة النظام مباشرة.</div></div>
@@ -871,10 +867,9 @@ async function loadOwnerDashboard(){
  const panel=$('ownerDashboardPanel');if(!panel)return;
  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
  const fmt=value=>Number(value||0).toLocaleString('ar-EG');
- const chart=$('ownerActivityChart'),activity=$('ownerRecentActivity');
+ const chart=$('ownerActivityChart');
  set('ownerDashboardMsg','جارٍ تحديث بيانات لوحة المالك...');
  if(chart)chart.replaceChildren(Object.assign(document.createElement('div'),{className:'msg',textContent:'جارٍ تحميل النشاط...'}));
- if(activity)activity.replaceChildren(Object.assign(document.createElement('div'),{className:'msg',textContent:'جارٍ تحميل سجل العمليات...'}));
  try{
   await verifyOwner();
   const since=new Date(Date.now()-7*86400000).toISOString();
@@ -885,11 +880,9 @@ async function loadOwnerDashboard(){
    supabaseClient.from('nova_site_assets').select('id',{count:'exact',head:true}),
    supabaseClient.from('nova_weekly_schedules').select('id',{count:'exact',head:true}).eq('is_published',true),
    supabaseClient.from('nova_timetable').select('id',{count:'exact',head:true}).eq('is_published',true),
-   supabaseClient.from('medix_site_events').select('created_at,event_type').gte('created_at',since).order('created_at',{ascending:true}).limit(2000),
-   supabaseClient.from('medix_editor_events').select('id,editor_id,action,resource_title,block_code,created_at').order('created_at',{ascending:false}).limit(7),
-   supabaseClient.from('medix_site_audit_logs').select('id,actor_id,action,entity_type,created_at').order('created_at',{ascending:false}).limit(7)
+   supabaseClient.from('medix_site_events').select('created_at,event_type').gte('created_at',since).order('created_at',{ascending:true}).limit(2000)
   ]);
-  const labels=['الإحصائيات','ملفات المحتوى','الملفات الظاهرة','الوسائط','الجداول الأسبوعية','المواعيد','أحداث الموقع','نشاط المحررين','سجل الموقع'];
+  const labels=['الإحصائيات','ملفات المحتوى','الملفات الظاهرة','الوسائط','الجداول الأسبوعية','المواعيد','أحداث الموقع'];
   for(let i=0;i<requests.length;i++){if(requests[i].error)throw new Error(labels[i]+': '+requests[i].error.message);}
   const analytics=requests[0].data||{};
   set('ownerVisits7d',fmt(analytics.visits));set('ownerVisitors7d',fmt(analytics.visitors));set('ownerOpens7d',fmt(analytics.opens));set('ownerDownloads7d',fmt(analytics.downloads));
@@ -901,12 +894,6 @@ async function loadOwnerDashboard(){
   for(const event of events){const key=new Date(event.created_at).toLocaleDateString('en-CA');const day=dayMap.get(key);if(day)day.count++;}
   const max=Math.max(1,...days.map(day=>day.count));
   if(chart){chart.replaceChildren();for(const day of days){const col=document.createElement('div');col.className='owner-dashboard-day';const count=document.createElement('b');count.textContent=fmt(day.count);const bar=document.createElement('div');bar.className='owner-dashboard-bar';bar.style.height=Math.max(3,day.count/max*100)+'%';bar.title=day.count+' حدث';const label=document.createElement('small');label.textContent=day.label;col.append(count,bar,label);chart.append(col);}}
-  const editorEvents=requests[7].data||[],auditEvents=requests[8].data||[];
-  const merged=[
-   ...editorEvents.map(row=>({date:row.created_at,kind:'editor',action:row.action,title:row.resource_title||'محتوى',detail:(MEDIX_BLOCK_NAMES[row.block_code]||row.block_code||'')+' · '+(editorRows.find(x=>x.user_id===row.editor_id)?.display_name||'محرر')})),
-   ...auditEvents.map(row=>({date:row.created_at,kind:'audit',action:row.action,title:row.entity_type||'إعدادات الموقع',detail:'إجراء إداري'}))
-  ].sort((x,y)=>new Date(y.date)-new Date(x.date)).slice(0,8);
-  if(activity){activity.replaceChildren();if(!merged.length){const empty=document.createElement('div');empty.className='msg';empty.textContent='لا توجد عمليات إدارية مسجلة حتى الآن.';activity.append(empty);}else{for(const row of merged){const item=document.createElement('div');item.className='owner-dashboard-activity';const icon=document.createElement('div');icon.className='owner-dashboard-activity-icon';const glyph=document.createElement('i');glyph.className=row.kind==='editor'?'fa-solid fa-pen-to-square':'fa-solid fa-shield-halved';icon.append(glyph);const body=document.createElement('div');const title=document.createElement('strong');const actionLabels={created:'إضافة',updated:'تعديل',deleted:'حذف',published:'نشر',unpublished:'إلغاء نشر',settings_updated:'تحديث إعدادات'};title.textContent=(actionLabels[row.action]||row.action||'عملية')+' · '+row.title;const meta=document.createElement('small');meta.textContent=row.detail+' · '+new Date(row.date).toLocaleString('ar-EG');body.append(title,meta);item.append(icon,body);activity.append(item);}}}
   set('ownerDashboardMsg','تم تحديث لوحة المالك بنجاح · '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}));
  }catch(error){
   set('ownerDashboardMsg','تعذر تحميل بعض مؤشرات لوحة المالك: '+error.message);
