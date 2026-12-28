@@ -1,12 +1,30 @@
-const CACHE_NAME = 'medix-app-shell-v24';
+const CACHE_NAME = 'medix-app-shell-v25';
 const APP_ROOT = new URL('./', self.registration.scope);
 const APP_SHELL = new URL('index.html', APP_ROOT).href;
 const APP_ROOT_PATH = APP_ROOT.pathname;
+const APP_SHELL_PATH = new URL(APP_SHELL).pathname;
+
+function isAppShell(response) {
+  if (!response?.ok || !response.url) return false;
+  const url = new URL(response.url);
+  return url.origin === APP_ROOT.origin
+    && (url.pathname === APP_ROOT_PATH || url.pathname === APP_SHELL_PATH)
+    && response.headers.get('content-type')?.includes('text/html');
+}
+
+async function fetchAppShell(request) {
+  const response = await fetch(request, { redirect: 'error' });
+  if (!isAppShell(response)) throw new Error('Invalid MEDIX app shell response');
+  return response;
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    try { await cache.add(new Request(APP_SHELL, { cache: 'reload' })); }
+    try {
+      const response = await fetchAppShell(new Request(APP_SHELL, { cache: 'reload' }));
+      await cache.put(APP_SHELL, response);
+    }
     catch (error) { console.warn('MEDIX app shell was not cached:', error); }
     await self.skipWaiting();
   })());
@@ -25,20 +43,26 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || request.mode !== 'navigate') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname !== APP_ROOT_PATH && url.pathname !== new URL(APP_SHELL).pathname) return;
+  if (url.pathname !== APP_ROOT_PATH && url.pathname !== APP_SHELL_PATH) return;
 
   event.respondWith((async () => {
     try {
-      const response = await fetch(request);
-      if (response.ok && response.headers.get('content-type')?.includes('text/html')) {
+      const response = await fetchAppShell(request);
+      try {
         const cache = await caches.open(CACHE_NAME);
         await cache.put(APP_SHELL, response.clone());
+      } catch (error) {
+        console.warn('MEDIX app shell cache update failed:', error);
       }
       return response;
     } catch (error) {
-      const cached = await caches.match(APP_SHELL);
-      if (cached) return cached;
-      throw error;
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(APP_SHELL);
+      if (isAppShell(cached)) return cached;
+      return new Response(
+        '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MEDIX</title><body style="background:#101113;color:#e8d09a;font-family:system-ui;text-align:center;padding:3rem"><h1>MEDIX</h1><p>تعذر الاتصال بالموقع الآن. حاول مرة أخرى عند توفر الاتصال.</p><button onclick="location.reload()">إعادة المحاولة</button></body></html>',
+        { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
+      );
     }
   })());
 });
