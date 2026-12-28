@@ -2126,7 +2126,7 @@ document.addEventListener('click', event => {
             document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
             document.getElementById('subjectDetailSection').classList.add('active');
             document.getElementById('subjectDetailTitle').innerText = subjectName;
-            if(!window.medixRestoringLastView)medixSaveLastView({section:'core',subject:subjectName});
+            if(!window.medixRestoringLastView)medixSaveLastView({section:'core',subject:subjectName,modal:null});
             const container = document.getElementById('subjectBlocksContainer');
             container.innerHTML = '';
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -2374,8 +2374,10 @@ function medixSaveLastView(patch={}){
  try{
   const key=medixLastViewKey(),old=JSON.parse(localStorage.getItem(key)||'{}');
   const active=document.querySelector('.section-content.active');
-  const section=patch.section||({home:'homeSection',core:'coreSection',extra:'extraSection',portfolio:'portfolioSection',saved:'savedSection',studentCard:'studentCardSection',other:'otherSection'}[active?.id]||'home');
-  const state={...old,section,subject:patch.subject===undefined?old.subject:patch.subject,modal:patch.modal===undefined?null:patch.modal,scrollY:window.scrollY||document.documentElement.scrollTop||0,updatedAt:Date.now()};
+  const sectionMap={home:'homeSection',core:'coreSection',subjectDetailSection:'core',extra:'extraSection',portfolio:'portfolioSection',saved:'savedSection',studentCard:'studentCardSection',other:'otherSection'};
+  const inferred=sectionMap[active?.id];
+  const section=patch.section||inferred||old.section||'home';
+  const state={...old,section,subject:patch.subject===undefined?old.subject:patch.subject,modal:patch.modal===undefined?old.modal:patch.modal,scrollY:window.scrollY||document.documentElement.scrollTop||0,updatedAt:Date.now()};
   if(section!=='core'){state.subject=null;state.modal=null;}
   localStorage.setItem(key,JSON.stringify(state));
  }catch(e){console.debug('MEDIX last view save skipped',e);}
