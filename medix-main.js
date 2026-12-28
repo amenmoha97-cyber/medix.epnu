@@ -2414,6 +2414,26 @@ function medixRestoreLastView(){
   showSection('home',document.querySelector('.tab-btn[onclick*="home"]'),{immediate:true,preserveScroll:true});
  }finally{window.medixRestoringLastView=false;}
 }
+// Final safety snapshot: persist the exact visible workspace immediately before a page reload.
+window.addEventListener('pagehide',function(){
+ try{
+  const modal=document.getElementById('dynamicSubjectModal');
+  const visible=!!modal&&modal.style.display!=='none'&&modal.offsetParent!==null;
+  if(visible&&currentSubjectModal?.subject&&currentSubjectModal?.b&&currentSubjectModal?.type){
+   medixSaveLastView({
+    section:'core',
+    subject:currentSubjectModal.subject,
+    modal:{block:currentSubjectModal.b,type:currentSubjectModal.type},
+    view:{kind:'category',subject:currentSubjectModal.subject,block:currentSubjectModal.b,type:currentSubjectModal.type}
+   });
+   return;
+  }
+  const detail=document.getElementById('subjectDetailSection');
+  if(detail?.classList.contains('active')&&currentSubject){
+   medixSaveLastView({section:'core',subject:currentSubject,modal:null,view:{kind:'subject',subject:currentSubject}});
+  }
+ }catch(error){console.debug('MEDIX final workspace snapshot skipped:',error);}
+},{capture:true});
 function medixRestorePendingViewer(){
  const pending=window.medixPendingViewerRestore;
  if(!pending||pending.restoring)return;
@@ -2440,6 +2460,14 @@ function medixRestorePendingViewer(){
  try{
   openSubject(subject,{preserveScroll:true});
   handleIconClick(subject,block,type);
+  // Do not mark restoration complete unless the requested list modal actually exists.
+  const restoredModal=document.getElementById('dynamicSubjectModal');
+  if(!restoredModal||restoredModal.style.display==='none'){
+   pending.restoring=false;
+   if(Date.now()-pending.createdAt<20000&&!pending.retryTimer)
+    pending.retryTimer=setTimeout(()=>{pending.retryTimer=null;medixRestorePendingViewer();},500);
+   return;
+  }
   window.medixPendingViewerRestore=null;
  }catch(e){
   console.warn('MEDIX category view restore failed:',e);
