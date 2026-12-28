@@ -6292,6 +6292,12 @@ body.nova-locked .medix-quick-access{display:none!important}
 <div class="medix-quick-access" aria-label="الوصول السريع">
  <button id="novaWeeklyOpen" type="button"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>الجداول</span><i class="fa-solid fa-arrow-left medix-schedule-arrow" aria-hidden="true"></i></button>
 </div>
+<script>
+(function(){
+ const quickAccess=document.querySelector('.medix-quick-access');
+ if(quickAccess && quickAccess.parentElement!==document.body) document.body.appendChild(quickAccess);
+})();
+</script>
 <div id="novaWeeklyModal"><div id="novaWeeklyPanel">
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">الجداول</h2><button id="nwClose" style="margin-inline-start:auto;padding:8px 14px">إغلاق</button></div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
@@ -13181,6 +13187,18 @@ html[data-theme="light"] .medix-workspace #coreSection .medix-subject-meta{color
  .medix-quick-access #novaWeeklyOpen i:first-child{width:25px!important;height:25px!important}
 }
 @media(prefers-reduced-motion:reduce){.medix-quick-access #novaWeeklyOpen{transition:none!important}}
+
+/* Anchor floating schedules control to the viewport, outside transformed app panels */
+body>.medix-quick-access{
+ position:fixed!important;z-index:9990!important;
+}
+@media(max-width:760px){
+ body>.medix-quick-access{
+  position:fixed!important;left:14px!important;right:auto!important;
+  bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;
+  top:auto!important;transform:none!important;
+ }
+}
 </style>
 </body>
 </html>
