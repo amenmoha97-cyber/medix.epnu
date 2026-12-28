@@ -3498,6 +3498,8 @@ document.addEventListener('click', event => {
             mxSaveAudioPosition();
             const modal = document.getElementById('audioPlayerModal');
             modal.style.display = 'flex';
+            modal.querySelector('.audio-player-body').scrollTop = 0;
+            modal.querySelector('.audio-modal-content').scrollTop = 0;
             document.getElementById('audioMiniPlayer')?.classList.remove('active');
             document.getElementById('audioTitle').innerText = name;
             document.getElementById('audioSubtitle').innerText = [subject, block, type, subType].filter(Boolean).join(' · ');
@@ -3548,10 +3550,17 @@ document.addEventListener('click', event => {
             mxRenderAudioNotes(url);
             mxUpdateAudioMini();
             document.getElementById('audioCurrentTime').innerText = '0:00';
-            document.getElementById('audioDuration').innerText = '0:00';
-            document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
+            const syncDuration = () => {
+                if (request !== mxAudioRequest) return;
+                const duration = audioEl.duration;
+                document.getElementById('audioDuration').textContent =
+                    Number.isFinite(duration) && duration > 0 ? formatAudioTime(duration) : '--:--';
+            };
+            syncDuration();
+            audioEl.ondurationchange = syncDuration;
+            document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
             audioEl.onloadedmetadata = () => {
-                document.getElementById('audioDuration').innerText = formatAudioTime(audioEl.duration);
+                syncDuration();
                 if(resumePosition>0&&Number.isFinite(audioEl.duration))audioEl.currentTime=Math.min(resumePosition,Math.max(0,audioEl.duration-.25));
                 mxRenderAudioTimelineMarkers();mxUpdateAudioMini();
             };
@@ -3569,8 +3578,14 @@ document.addEventListener('click', event => {
             };
             audioEl.onseeked=()=>{if(audioEl.src){mxSaveAudioPosition();mxUpdateAudioMini();}};
             audioEl.onended = () => { document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; mxStopAudioVisualizer(); };
-            audioEl.onplay = () => { mxStartAudioVisualizer(); };
-            audioEl.onpause = () => { mxStopAudioVisualizer(); };
+            audioEl.onplay = () => {
+                document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
+                mxStartAudioVisualizer();
+            };
+            audioEl.onpause = () => {
+                document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
+                mxStopAudioVisualizer();
+            };
             audioEl.play().then(()=>mxStartAudioVisualizer()).catch(() => { document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; mxStopAudioVisualizer(); });
             document.querySelectorAll('.audio-speed-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
             setLastOpened({ url, name, subject, block, type, subType, fileType: 'audio' });
@@ -13401,6 +13416,90 @@ body>.medix-quick-access{
 }
 @media(prefers-reduced-motion:reduce){
  #subjectDetailSection .bd-actions .bd-action-btn{transition:none!important;transform:none!important}
+}
+
+/* Phone layouts: keep modal actions accessible while content scrolls. */
+@media(max-width:700px){
+ #audioPlayerModal,#portfolioModal{
+  height:100dvh;box-sizing:border-box;align-items:center!important;
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
+ }
+ #audioPlayerModal>.audio-modal-content,#portfolioModal>.modal-content{
+  width:100%!important;max-height:100%!important;min-height:0;box-sizing:border-box;
+  overflow:hidden;overscroll-behavior:contain;
+ }
+ #audioPlayerModal>.audio-modal-content{padding:12px!important;gap:10px!important}
+ #audioPlayerModal .audio-modal-actions{justify-content:space-between!important;flex:none}
+ #audioPlayerModal .audio-modal-actions .close-btn{
+  min-height:44px;padding:6px 17px;border-radius:14px;
+  background:rgba(208,177,100,.09)!important;color:var(--gold-primary)!important;
+  border:1px solid var(--border-gold)!important;box-shadow:none!important;
+ }
+ #audioPlayerModal .audio-modal-actions .audio-modal-close{
+  background:#452725!important;color:#ffe0d6!important;border-color:#86534a!important;
+ }
+ #audioPlayerModal .audio-player-body{
+  flex:0 1 auto!important;min-height:0;overflow:auto;overscroll-behavior:contain;
+  gap:12px!important;padding:2px 2px 6px!important;
+ }
+ #audioPlayerModal .audio-player-body>*{flex-shrink:0}
+ #audioPlayerModal .audio-cover{height:clamp(80px,14dvh,124px);min-height:0}
+ #audioPlayerModal .audio-title{font-size:1rem;line-height:1.4}
+ #audioPlayerModal .audio-subtitle{overflow-wrap:anywhere;font-size:.8rem}
+ #audioPlayerModal .audio-progress-wrap{direction:ltr;gap:14px}
+ #audioPlayerModal .audio-time{min-width:4ch;flex:none;font-variant-numeric:tabular-nums;font-size:12px}
+ #audioPlayerModal #audioProgressBar{min-width:0;background:transparent;height:28px;display:flex;align-items:center}
+ #audioPlayerModal #audioProgressBar::before{inset:10px 0;background:var(--border-gold);opacity:.7}
+ #audioPlayerModal #audioProgressFill{min-height:0;height:8px;flex:none}
+ #audioPlayerModal #audioProgressFill::after{box-sizing:border-box;width:16px;height:16px;right:-8px!important}
+ #audioPlayerModal .audio-controls{
+  display:grid!important;direction:ltr;grid-template-columns:48px 62px 48px;
+  justify-items:center;gap:9px 18px;
+ }
+ #audioPlayerModal .audio-controls .audio-ctrl-btn:not(.play-btn){width:46px;height:46px}
+ #audioPlayerModal .audio-controls .play-btn{width:60px;height:60px}
+ #audioPlayerModal #audioFocusToggle{grid-column:1/-1;direction:rtl;margin:0;justify-content:center;min-height:44px}
+ #audioPlayerModal .audio-speed-heading{gap:10px;flex-wrap:wrap}
+ #audioSpeedValue{direction:ltr;unicode-bidi:isolate}
+ #audioPlayerModal .audio-speed-layout{grid-template-columns:44px minmax(0,1fr) 44px;gap:4px}
+ #audioPlayerModal .audio-speed-quick{width:44px;height:44px;font-size:12px}
+ #audioPlayerModal .audio-speed-dial-wrap{width:100%}
+ #audioPlayerModal .audio-speed-hints{width:100%;max-width:220px;gap:3px;text-align:center}
+ #audioPlayerModal .audio-speed-hints span:nth-child(2){direction:rtl;opacity:.9;font-size:10px}
+ #portfolioModal>.modal-content{height:100%!important}
+ #portfolioModal .close-btn{top:25px!important;left:16px!important;min-width:62px;padding:7px 10px!important}
+ #portfolioContent{overscroll-behavior:contain}
+ #portfolioContent .pf-hero{padding:20px 16px 16px!important}
+ #portfolioContent .pf-hero-left{padding-left:72px;gap:8px!important;min-height:54px}
+ #portfolioContent .pf-hero-badge{width:52px!important;height:52px!important;flex-basis:52px!important}
+ #portfolioContent .pf-hero-text h2{font-size:clamp(15px,4.4vw,20px)!important}
+ #portfolioContent .pf-hero-text p{margin-top:3px!important;line-height:1.4!important}
+ #portfolioContent .pf-hero-inner{gap:10px!important}
+ #portfolioContent .pf-hero-stats{justify-content:center!important;flex-wrap:wrap!important}
+ #portfolioContent .pf-stat-chip{padding:6px 7px!important}
+ #portfolioContent .pf-templates-grid,#portfolioContent .pf-split-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ #portfolioContent .pf-template-card{padding:12px!important;min-height:0}
+ #portfolioContent .pf-template-name,#portfolioContent .pf-file-name,#portfolioContent .pf-section-title-wrap{
+  white-space:normal;overflow-wrap:anywhere;line-height:1.5;
+ }
+ #portfolioContent .pf-template-actions{flex-wrap:wrap;gap:5px!important}
+ #portfolioContent .pf-action-btn,#portfolioContent .pf-file-actions .pf-action-btn{min-width:40px;min-height:40px}
+ #portfolioContent .pf-file-item{flex-wrap:wrap}
+}
+@media(max-width:700px) and (min-height:520px){
+ #portfolioContent .pf-hero{position:sticky;top:0;z-index:5}
+}
+@media(max-width:700px) and (max-height:519px){
+ #portfolioModal>.modal-content{padding-top:54px}
+ #portfolioModal .close-btn{top:5px!important}
+ #portfolioContent .pf-hero-left{padding-left:0}
+}
+@media(max-width:365px){
+ #portfolioContent .pf-template-card{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 10px!important}
+ #portfolioContent .pf-template-info{display:contents}
+ #portfolioContent .pf-template-icon{grid-row:1/3}
+ #portfolioContent .pf-template-actions{grid-column:1/-1;justify-content:center}
+ #portfolioContent .pf-file-actions{flex-wrap:wrap}
 }
 </style>
 </body>
