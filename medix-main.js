@@ -2418,7 +2418,7 @@ function medixRestoreLastView(){
 window.addEventListener('pagehide',function(){
  try{
   const modal=document.getElementById('dynamicSubjectModal');
-  const visible=!!modal&&modal.style.display!=='none'&&modal.offsetParent!==null;
+  const visible=!!modal&&getComputedStyle(modal).display!=='none'&&modal.getClientRects().length>0;
   if(visible&&currentSubjectModal?.subject&&currentSubjectModal?.b&&currentSubjectModal?.type){
    medixSaveLastView({
     section:'core',
