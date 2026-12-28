@@ -188,7 +188,7 @@ function updateEditorContentInputMode(){const c=$('editorContentCategory').value
  $('editorFileField').hidden=isRecord;$('editorStorageField').hidden=isRecord;$('editorUrlField').hidden=!isRecord;$('editorContentUrl').required=isRecord;$('editorContentFile').required=!isRecord&&!$('editorContentId').value;
  $('editorContentStorage').value='supabase';
  if(isRecord){$('editorR2UploadProgress').hidden=true;$('editorContentNotice').textContent='ارفع التسجيل إلى مجلد Google Drive المخصص لـ MEDIX ثم الصق رابط المشاركة هنا.';$('editorContentSave').innerHTML='<i class="fa-solid fa-link"></i> حفظ رابط التسجيل';}
- else{$('editorContentNotice').textContent=images?(c==='Mind Maps'?'ارفع خريطة ذهنية بصيغة PDF أو PNG أو JPG أو WebP حتى 50 MB.':'ارفع ملخصًا بصيغة PDF أو PNG أو JPG أو WebP حتى 50 MB.'):'PDF أو MP3 أو M4A. التخزين عبر Supabase فقط، بحد أقصى 50 MB للملف.';$('editorContentSave').innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> '+($('editorContentId').value?'حفظ التعديلات':'رفع وحفظ الملف');}}
+ else{$('editorContentNotice').textContent=images?'ارفع ملخصًا بصيغة PDF أو PNG أو JPG أو WebP حتى 50 MB.':'PDF أو MP3 أو M4A. التخزين عبر Supabase فقط، بحد أقصى 50 MB للملف.';$('editorContentSave').innerHTML='<i class="fa-solid fa-cloud-arrow-up"></i> '+($('editorContentId').value?'حفظ التعديلات':'رفع وحفظ الملف');}}
 function editorCan(permission){
  return Array.isArray(editorProfile?.editor_permissions)&&editorProfile.editor_permissions.includes(permission);
 }
