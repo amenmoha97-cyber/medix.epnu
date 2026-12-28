@@ -12421,8 +12421,28 @@ html body #novaOwnerConsoleButton[hidden]{
 /* MEDIX Portfolio — Signature Premium UI */
 #portfolioModal .modal-content{width:min(1160px,calc(100vw - 32px))!important;max-width:1160px!important;height:min(90dvh,980px)!important;max-height:90dvh!important;border:1px solid rgba(221,190,117,.62)!important;border-radius:28px!important;background:linear-gradient(155deg,#171715 0%,#101214 52%,#0c0e10 100%)!important;box-shadow:0 35px 100px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.035) inset,0 0 55px rgba(206,170,91,.12)!important}
 #portfolioContent{background:linear-gradient(180deg,#111315 0%,#0d0f10 100%)!important}
-#portfolioModal .close-btn{top:17px!important;left:17px!important;right:auto!important;min-height:42px!important;padding:9px 18px!important;border:1px solid rgba(255,130,113,.48)!important;border-radius:999px!important;background:linear-gradient(135deg,#e85b4d,#c83f36)!important;color:#fff!important;font:800 13px/1.2 var(--font-ui)!important;box-shadow:0 8px 24px rgba(213,68,55,.25),inset 0 1px 0 rgba(255,255,255,.22)!important}
-#portfolioModal .close-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+#portfolioModal .close-btn{
+ top:17px!important;left:17px!important;right:auto!important;min-height:42px!important;
+ padding:9px 19px!important;border:1px solid rgba(194,157,91,.52)!important;
+ border-radius:14px!important;
+ background:linear-gradient(145deg,#452522 0%,#321b1b 54%,#241617 100%)!important;
+ color:#f0dfbd!important;font:800 13px/1.2 var(--font-ui)!important;
+ letter-spacing:.15px!important;
+ box-shadow:inset 0 1px 0 rgba(255,235,195,.13),inset 0 -1px 0 rgba(0,0,0,.28),0 8px 22px rgba(0,0,0,.34),0 0 0 3px rgba(190,151,82,.045)!important;
+ transition:transform .24s cubic-bezier(.22,1,.36,1),background .24s ease,border-color .24s ease,box-shadow .24s ease!important;
+}
+#portfolioModal .close-btn::after{
+ content:"";position:absolute;inset:3px;border:1px solid rgba(225,194,133,.10);
+ border-radius:10px;pointer-events:none;
+}
+#portfolioModal .close-btn:hover{
+ transform:translateY(-2px)!important;
+ background:linear-gradient(145deg,#56302a 0%,#3d2220 58%,#2b191a 100%)!important;
+ border-color:rgba(218,183,119,.76)!important;
+ box-shadow:inset 0 1px 0 rgba(255,235,195,.17),0 12px 26px rgba(0,0,0,.4),0 0 18px rgba(190,151,82,.10)!important;
+}
+#portfolioModal .close-btn:active{transform:translateY(0) scale(.97)!important}
+@media(prefers-reduced-motion:reduce){#portfolioModal .close-btn{transition:none!important}}
 #portfolioContent .pf-hero{min-height:166px;padding:28px 34px 25px!important;isolation:isolate;border-bottom:1px solid rgba(218,185,108,.28)!important;background:radial-gradient(ellipse at 82% 0%,rgba(218,185,108,.18),transparent 48%),radial-gradient(ellipse at 8% 100%,rgba(111,88,42,.16),transparent 44%),linear-gradient(120deg,#211f19 0%,#171817 52%,#111315 100%)!important}
 #portfolioContent .pf-hero::before{background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.025) 48%,transparent 70%),radial-gradient(circle at 80% 22%,rgba(232,201,132,.14),transparent 38%)!important}
 #portfolioContent .pf-hero::after{content:"";position:absolute;inset:9px;border:1px solid rgba(226,196,127,.10);border-radius:18px;pointer-events:none;z-index:0}
