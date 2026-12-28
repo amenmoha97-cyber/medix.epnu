@@ -4856,19 +4856,35 @@ async function medixSuperRefresh(){
  if(button?.disabled)return;
  if(button){button.disabled=true;button.classList.add('is-refreshing');button.setAttribute('aria-busy','true');}
  try{
-  if('caches' in window){
-   const keys=await caches.keys();
-   await Promise.all(keys.filter(key=>key.startsWith('medix-app-shell-')).map(key=>caches.delete(key)));
-  }
+  // Preserve the exact workspace and scroll position; this refresh must not navigate away.
+  try{if(typeof medixSaveLastView==='function')medixSaveLastView();}catch(error){console.debug('MEDIX view state save skipped:',error);}
+  // Ask the service worker to check for a newer shell without deleting the active app cache.
   if('serviceWorker' in navigator){
    const registrations=await navigator.serviceWorker.getRegistrations();
-   await Promise.all(registrations.map(registration=>registration.update().catch(()=>{})));
+   await Promise.all(registrations.map(registration=>registration.update().catch(error=>console.debug('MEDIX worker update skipped:',error))));
   }
- }catch(error){console.warn('MEDIX super refresh cleanup:',error);}
- try{medixSaveLastView();}catch(_){}
- const freshUrl=new URL(window.location.href);
- freshUrl.searchParams.set('_medix_refresh',Date.now().toString());
- window.location.replace(freshUrl.href);
+  if(navigator.onLine===false)throw new Error('أنت غير متصل بالإنترنت. لم يتم تحديث المحتوى.');
+  if(window.naActive){
+   if(typeof mxRefreshVisible==='function')await mxRefreshVisible();
+   else if(typeof loadNOVAAdminFiles==='function')await loadNOVAAdminFiles();
+   if(typeof syncStudentProgressFromCloud==='function')await syncStudentProgressFromCloud();
+   if(typeof novaAnnouncementLoadForStudent==='function')await novaAnnouncementLoadForStudent();
+   if(typeof medixNotificationsRefresh==='function')await medixNotificationsRefresh();
+   // Refresh small widgets only when their section is currently open.
+   const activeSection=document.querySelector('.section-content.active')?.id;
+   if(activeSection==='otherSection'){
+    if(typeof renderMedixCalendar==='function')renderMedixCalendar();
+    if(typeof renderMedixRecent==='function')renderMedixRecent();
+   }
+  }
+  if(window.novaToast)window.novaToast('تم تحديث محتوى MEDIX بنجاح دون إعادة تحميل الصفحة.','success',3200);
+ }catch(error){
+  console.warn('MEDIX in-place refresh:',error);
+  if(window.novaToast)window.novaToast(error.message||'تعذر تحديث المحتوى. حاول مرة أخرى.','warn',4500);
+  else alert(error.message||'تعذر تحديث المحتوى. حاول مرة أخرى.');
+ }finally{
+  if(button){button.disabled=false;button.classList.remove('is-refreshing');button.removeAttribute('aria-busy');}
+ }
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
