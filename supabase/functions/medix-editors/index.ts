@@ -42,7 +42,7 @@ Deno.serve(async (request: Request) => {
     const body = await request.json();
     const action = String(body.action || "");
     const allBlocks = ["B2", "B3", "B4", "B5"];
-    const allCategories = ["Lectures","Prelabs","Book","Records","Summary","Prelab Summary","Mind Maps","Lecture Records","Prelab Records","From Doctor","Past Exams","Question Bank"];
+    const allCategories = ["Lectures","Prelabs","Book","Summary","Prelab Summary","Lecture Records","Prelab Records","From Doctor","Past Exams","Question Bank"];
     const allPermissions = ["create","edit","replace","publish","reorder","delete"];
     const validateSelection = (value: unknown, allowed: string[], label: string): string[] => {
       if (!Array.isArray(value) || value.some(item => typeof item !== "string" || !allowed.includes(item))) {
