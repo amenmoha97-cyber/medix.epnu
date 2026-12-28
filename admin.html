@@ -280,11 +280,11 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 </div>
             <div class="tablewrap"><table><thead><tr><th>ترتيب</th><th>العنوان</th><th>القسم</th><th>المادة / البورتفوليو</th><th>البلوك</th><th>التصنيف</th><th>التخزين</th><th>الظهور</th><th>إجراءات</th></tr></thead><tbody id="contentFilesBody"><tr><td colspan="9">جارٍ التحميل...</td></tr></tbody></table></div>
           </div>
-          <div class="maincard">
-            <div class="sectionhead"><div><h3>إدارة البلوكات</h3><p>إظهار وإخفاء البلوكات المتاحة للطلاب.</p></div><button class="btn" onclick="loadContent()"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
-            <div class="toolbar" id="blocksToolbar"></div>
-            <div class="tablewrap"><table><thead><tr><th>البلوك</th><th>الاسم</th><th>الترتيب</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="blocksBody"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
-            <div class="msg" id="contentMsg"></div>
+          <div class="maincard blocks-manager">
+            <div class="sectionhead blocks-manager-head"><div><h3><span class="blocks-manager-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span> إدارة البلوكات</h3><p>تحكم في ظهور البلوكات وإتاحتها للطلاب، وافتح ملفات أي بلوك مباشرة.</p></div><button class="btn" type="button" onclick="loadContent()"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
+            <div id="blocksToolbar" class="blocks-summary" aria-live="polite"></div>
+            <div id="blocksBody" class="blocks-grid"><p class="blocks-empty">جارٍ التحميل...</p></div>
+            <div class="msg" id="contentMsg" role="status" aria-live="polite"></div>
           </div>
         </section>
 
@@ -1183,29 +1183,73 @@ async function loadContent(){
     renderBlocks();renderContentFiles();message('contentMsg','تم تحميل بيانات المحتوى.');
   }catch(e){message('contentMsg','تعذر تحميل المحتوى: '+e.message);}
 }
+const pendingBlockUpdates=new Set();
+function showBlockFiles(code){
+  for(const id of ['contentSearch','contentFilterSubject','contentFilterCategory','contentFilterVisibility']){
+    const field=$(id);if(field)field.value='';
+  }
+  $('contentFilterBlock').value=code;
+  renderContentFiles();
+  $('contentFilesSummary').closest('.maincard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+async function updateBlockState(block,values){
+  if(pendingBlockUpdates.has(block.id))return;
+  pendingBlockUpdates.add(block.id);renderBlocks();
+  message('contentMsg','جارٍ حفظ حالة '+block.block_code+'...');
+  try{
+    if(await verifyOwner()!==true)throw new Error('الحساب غير مصرح له بإدارة البلوكات.');
+    const {data,error}=await supabaseClient.from('nova_content_blocks')
+      .update({...values,updated_at:new Date().toISOString()}).eq('id',block.id).select('*').single();
+    if(error)throw error;
+    contentBlocks=contentBlocks.map(item=>item.id===block.id?data:item);
+    message('contentMsg','تم تحديث حالة '+block.block_code+' بنجاح.');
+  }catch(error){message('contentMsg','تعذر تحديث البلوك: '+error.message);}
+  finally{pendingBlockUpdates.delete(block.id);renderBlocks();}
+}
 function renderBlocks(){
  const body=$('blocksBody');body.replaceChildren();
- contentBlocks.forEach(b=>{
-  const tr=document.createElement('tr');
-  tr.innerHTML=`<td>${esc(b.block_code)}</td><td>${esc(b.title)}</td><td>${esc(b.sort_order)}</td>
-   <td><span class="status ${b.is_visible?'approved':'blocked'}">${b.is_visible?'ظاهر':'مخفي'}</span>
-   <span class="status ${b.is_locked?'blocked':'approved'}">${b.is_locked?'مقفول':'مفتوح'}</span></td><td></td>`;
-  const visibility=document.createElement('button');visibility.className='btn';visibility.textContent=b.is_visible?'إخفاء':'إظهار';
-  const lock=document.createElement('button');lock.className='btn';lock.textContent=b.is_locked?'فتح القفل':'قفل البلوك';
-  async function update(values){
-   visibility.disabled=lock.disabled=true;
-   try{
-    await verifyOwner();
-    const {error}=await supabaseClient.from('nova_content_blocks').update({...values,updated_at:new Date().toISOString()}).eq('id',b.id);
-    if(error)throw error;await loadContent();
-   }catch(e){message('contentMsg',e.message);}
-   finally{visibility.disabled=lock.disabled=false;}
-  }
-  visibility.onclick=()=>update({is_visible:!b.is_visible});
-  lock.onclick=()=>update({is_locked:!b.is_locked});
-  tr.lastElementChild.append(visibility,lock);body.append(tr);
- });
- if(!contentBlocks.length)body.innerHTML='<tr><td colspan="5">لا توجد بلوكات.</td></tr>';
+ const ready=contentBlocks.filter(block=>block.is_visible&&!block.is_locked).length;
+ const hidden=contentBlocks.filter(block=>!block.is_visible).length;
+ const locked=contentBlocks.filter(block=>block.is_locked).length;
+ const metrics=[
+  ['البلوكات',contentBlocks.length,'fa-layer-group',''],
+  ['متاحة للطلاب',ready,'fa-circle-check','ready'],
+  ['مخفية',hidden,'fa-eye-slash','hidden-block'],
+  ['مقفولة',locked,'fa-lock','locked-block']
+ ];
+ $('blocksToolbar').innerHTML=metrics.map(([label,count,icon,style])=>`<div class="blocks-metric ${style}"><span class="blocks-metric-icon"><i class="fa-solid ${icon}" aria-hidden="true"></i></span><div><small>${label}</small><strong>${count}</strong></div></div>`).join('');
+ const icons={B2:'fa-heart-pulse',B3:'fa-dna',B4:'fa-lungs',B5:'fa-brain'};
+ for(const block of contentBlocks){
+  const files=contentFiles.filter(file=>file.block_code===block.block_code);
+  const visibleFiles=files.filter(file=>file.is_visible===true).length;
+  const available=block.is_visible&&!block.is_locked;
+  const card=document.createElement('article');
+  card.className='block-manager-card'+(available?' is-available':'');
+  card.innerHTML=`<div class="block-manager-card-head">
+    <div class="block-manager-code"><i class="fa-solid ${icons[block.block_code]||'fa-layer-group'}" aria-hidden="true"></i><strong>${esc(block.block_code)}</strong></div>
+    <div class="block-manager-title"><h4 dir="auto">${esc(block.title)}</h4><small>الترتيب ${esc(block.sort_order??'—')}</small></div>
+   </div>
+   <div class="block-manager-status">
+    <span class="block-state ${block.is_visible?'positive':'muted-state'}"><i class="fa-solid ${block.is_visible?'fa-eye':'fa-eye-slash'}" aria-hidden="true"></i> ${block.is_visible?'ظاهر':'مخفي'}</span>
+    <span class="block-state ${block.is_locked?'negative':'positive'}"><i class="fa-solid ${block.is_locked?'fa-lock':'fa-lock-open'}" aria-hidden="true"></i> ${block.is_locked?'مقفول':'مفتوح'}</span>
+    <small>${available?'متاح للطلاب':'غير متاح للطلاب'}</small>
+   </div>
+   <div class="block-manager-files"><div><strong>${files.length}</strong> <span>ملف · ${visibleFiles} ظاهر</span></div><button class="btn block-files-link" type="button"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> عرض الملفات</button></div>
+   <div class="block-manager-actions"></div>`;
+  const visibility=document.createElement('button');visibility.type='button';visibility.className='btn block-state-action'+(block.is_visible?'':' enable-action');
+  visibility.innerHTML=`<i class="fa-solid ${block.is_visible?'fa-eye-slash':'fa-eye'}" aria-hidden="true"></i> ${block.is_visible?'إخفاء البلوك':'إظهار البلوك'}`;
+  visibility.setAttribute('aria-label',(block.is_visible?'إخفاء ':'إظهار ')+block.block_code);
+  const lock=document.createElement('button');lock.type='button';lock.className='btn block-state-action'+(block.is_locked?' enable-action':' lock-action');
+  lock.innerHTML=`<i class="fa-solid ${block.is_locked?'fa-lock-open':'fa-lock'}" aria-hidden="true"></i> ${block.is_locked?'فتح القفل':'قفل البلوك'}`;
+  lock.setAttribute('aria-label',(block.is_locked?'فتح قفل ':'قفل ')+block.block_code);
+  visibility.disabled=lock.disabled=pendingBlockUpdates.has(block.id);
+  visibility.onclick=()=>updateBlockState(block,{is_visible:!block.is_visible});
+  lock.onclick=()=>updateBlockState(block,{is_locked:!block.is_locked});
+  card.querySelector('.block-files-link').onclick=()=>showBlockFiles(block.block_code);
+  card.querySelector('.block-manager-actions').append(visibility,lock);
+  body.append(card);
+ }
+ if(!contentBlocks.length)body.innerHTML='<p class="blocks-empty">لا توجد بلوكات.</p>';
 }
 
 let draggedContentId=null;
@@ -2288,5 +2332,59 @@ tbody tr:hover{background:#d4af370b}
  #view-editors .editor-member-actions .btn{padding:7px;font-size:11px}
 }
 </style>
-<style>#editorContentForm[hidden]{display:none!important}</style></body>
+<style>#editorContentForm[hidden]{display:none!important}</style><style>
+/* Block management */
+#view-content .blocks-manager{container-type:inline-size}
+#view-content .blocks-manager-head h3{display:flex;gap:10px;align-items:center}
+#view-content .blocks-manager-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;color:#e8cc84;background:#d4af3714;border:1px solid #d4af373b;font-size:15px}
+#view-content .blocks-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+#view-content .blocks-metric{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border-radius:12px;border:1px solid #d4af372a;background:linear-gradient(145deg,#221e16,#151513)}
+#view-content .blocks-metric-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:9px;color:#e5c477;background:#d4af3712;font-size:14px}
+#view-content .blocks-metric>div{display:grid;gap:3px;min-width:0}
+#view-content .blocks-metric small{color:#a99e8c;font-size:11px;line-height:1.4}
+#view-content .blocks-metric strong{color:#f2d48b;font:800 22px/1.1 Inter,Cairo,sans-serif}
+#view-content .blocks-metric.ready .blocks-metric-icon{color:#77d6a5;background:#39c98715}
+#view-content .blocks-metric.ready strong{color:#84d9ac}
+#view-content .blocks-metric.hidden-block .blocks-metric-icon{color:#b4b0a6;background:#c9c2b312}
+#view-content .blocks-metric.locked-block .blocks-metric-icon{color:#e4a097;background:#e66b6315}
+#view-content .blocks-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#view-content .block-manager-card{display:grid;grid-template-rows:auto auto 1fr auto;gap:11px;min-width:0;padding:14px;border:1px solid #b9954d40;border-radius:16px;background:radial-gradient(ellipse at 100% 0%,#d4af3710,transparent 55%),linear-gradient(145deg,#1e1b15,#141413);box-shadow:0 8px 20px #0003}
+#view-content .block-manager-card.is-available{border-color:#69c99a50}
+#view-content .block-manager-card-head{display:flex;align-items:center;gap:10px;min-width:0}
+#view-content .block-manager-code{display:grid;place-items:center;gap:4px;flex:0 0 50px;height:50px;border-radius:12px;background:linear-gradient(150deg,#42351c,#272116);border:1px solid #d4af3755;color:#f0d28a}
+#view-content .block-manager-code i{font-size:15px}
+#view-content .block-manager-code strong{font:800 12px/1 Inter,Cairo,sans-serif}
+#view-content .block-manager-title{flex:1;min-width:0}
+#view-content .block-manager-title h4{margin:0 0 3px;font-size:14px;line-height:1.45;font-weight:800;color:#f4e5c6;overflow-wrap:anywhere;text-align:right}
+#view-content .block-manager-title small{color:#a99e8c;font-size:11px}
+#view-content .block-manager-status{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#view-content .block-state{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:7px;border:1px solid transparent;font-size:11px;font-weight:800;line-height:1.3}
+#view-content .block-state.positive{color:#83dba9;background:#39c98714;border-color:#39c98728}
+#view-content .block-state.muted-state{color:#d1c4af;background:#c9bca415;border-color:#c9bca429}
+#view-content .block-state.negative{color:#eda79f;background:#e66b6315;border-color:#e66b6333}
+#view-content .block-manager-status small{font-size:10px;color:#b1a38c;margin-inline-start:auto}
+#view-content .is-available .block-manager-status small{color:#9bd4b5}
+#view-content .block-manager-files{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;padding:10px 0;border-block:1px solid #453822}
+#view-content .block-manager-files strong{font:800 19px/1 Inter,Cairo,sans-serif;color:#f0d28a}
+#view-content .block-manager-files span{font-size:11px;color:#b6aa93}
+#view-content .block-files-link{min-height:32px;padding:5px 9px;font-size:11px;color:#f0d28a;background:#d4af370d;border-color:#d4af3740}
+#view-content .block-manager-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#view-content .block-state-action{min-height:40px;min-width:0;padding:8px 5px;font-size:12px;font-weight:800;line-height:1.4;color:#e5dbc8}
+#view-content .block-state-action i{margin-inline-end:4px;font-size:11px}
+#view-content .block-state-action.enable-action{background:linear-gradient(135deg,#e8cb80,#c39a46);color:#1c160c;border-color:#d4af37}
+#view-content .block-state-action.lock-action{border-color:#a85f4d66;color:#e5ae99;background:#a85f4d13}
+#view-content .block-state-action:disabled{opacity:.5;cursor:wait}
+#view-content .blocks-empty{grid-column:1/-1;padding:18px;text-align:center;color:var(--muted)}
+@container(max-width:1050px){#view-content .blocks-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:520px){#view-content .blocks-grid{grid-template-columns:minmax(0,1fr)}}
+@container(max-width:600px){
+ #view-content .blocks-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #view-content .blocks-metric{padding:9px;gap:7px}
+ #view-content .blocks-metric-icon{flex-basis:29px;height:29px;font-size:12px}
+ #view-content .blocks-metric strong{font-size:19px}
+ #view-content .blocks-grid{gap:9px}
+ #view-content .block-manager-card{padding:12px}
+}
+</style>
+</body>
 </html>
