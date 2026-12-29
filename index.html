@@ -2364,7 +2364,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                     <p id="apptFormStatus" role="status" aria-live="polite"></p>
                     <ul class="appt-list" id="apptList"></ul>
                     <div class="alarm-tools-row">
-                    <details class="medix-alarm-settings">
+                    <details id="fakkarniAlarmSound" class="medix-alarm-settings">
                         <summary><i class="fa-solid fa-volume-high"></i> صوت المنبه</summary>
                         <div class="medix-alarm-controls">
                             <label>الصوت <select id="apptSound" onchange="saveAlarmPreferences()"><option value="pulse">Pulse</option><option value="chime">Soft Chime</option><option value="beep">Digital Beep</option><option value="marimba">Marimba</option></select></label>
@@ -2372,11 +2372,11 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                             <button type="button" id="apptPreview" onclick="previewAppointmentSound()">سماع الصوت</button>
                         </div>
                     </details>
-                    <details class="medix-alarm-settings">
+                    <details id="fakkarniAlarmHistory" class="medix-alarm-settings">
                         <summary><i class="fa-solid fa-clock-rotate-left"></i> سجل التنبيهات</summary>
                         <ul id="apptHistory" class="appt-list"></ul>
                     </details>
-                    <details class="medix-alarm-settings">
+                    <details id="fakkarniAlarmCalendar" class="medix-alarm-settings">
                         <summary><i class="fa-solid fa-calendar-days"></i> التقويم الشهري</summary>
                         <div class="medix-calendar-head">
                             <button type="button" class="n2-btn" onclick="moveMedixCalendar(-1)">السابق</button>
@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=fakkarni-final-card-and-icon-colors-33" defer></script>
+    <script src="./medix-main.js?v=fakkarni-direct-id-colors-34" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -13053,6 +13053,43 @@ html[data-theme="light"] .countdown-section>h3>i{
  .alarm-tools-row>details.medix-alarm-settings>summary>i{
   width:52px!important;height:52px!important;flex-basis:52px!important;
   border-radius:16px!important;font-size:22px!important;
+ }
+}
+
+
+/* FAKKARNI — hard-targeted card identity colors */
+#fakkarniAlarmSound{
+ background:linear-gradient(135deg,#254b35 0%,#1c3928 54%,#14271c 100%)!important;
+ border:1px solid #83b88e!important;
+ box-shadow:inset 0 1px 0 rgba(230,255,232,.13),0 10px 28px rgba(0,0,0,.24),0 0 18px rgba(108,171,120,.12)!important;
+}
+#fakkarniAlarmHistory{
+ background:linear-gradient(135deg,#51412a 0%,#3d3020 54%,#2a2117 100%)!important;
+ border:1px solid #c5a16a!important;
+ box-shadow:inset 0 1px 0 rgba(255,244,217,.13),0 10px 28px rgba(0,0,0,.24),0 0 18px rgba(196,157,94,.12)!important;
+}
+#fakkarniAlarmCalendar{
+ background:linear-gradient(135deg,#285052 0%,#1e3e40 54%,#142c2e 100%)!important;
+ border:1px solid #7eb8b0!important;
+ box-shadow:inset 0 1px 0 rgba(226,255,249,.13),0 10px 28px rgba(0,0,0,.24),0 0 18px rgba(104,174,165,.12)!important;
+}
+#fakkarniAlarmSound>summary{color:#dcefe0!important;background:transparent!important}
+#fakkarniAlarmHistory>summary{color:#f4e3c3!important;background:transparent!important}
+#fakkarniAlarmCalendar>summary{color:#d9efeb!important;background:transparent!important}
+#fakkarniAlarmSound>summary>i,
+#fakkarniAlarmHistory>summary>i,
+#fakkarniAlarmCalendar>summary>i{
+ width:64px!important;height:64px!important;flex:0 0 64px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ border-radius:19px!important;font-size:27px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -7px 12px rgba(0,0,0,.18),0 8px 18px rgba(0,0,0,.24)!important;
+}
+#fakkarniAlarmSound>summary>i{color:#e6f5e4!important;background:linear-gradient(145deg,#91c49a,#527e5b)!important;border:1px solid #c4e6c2!important}
+#fakkarniAlarmHistory>summary>i{color:#fff2d2!important;background:linear-gradient(145deg,#d4b77e,#967346)!important;border:1px solid #f4dcab!important}
+#fakkarniAlarmCalendar>summary>i{color:#e4f7f2!important;background:linear-gradient(145deg,#91c8bf,#4d8982)!important;border:1px solid #c1e7de!important}
+@media(max-width:760px){
+ #fakkarniAlarmSound>summary>i,#fakkarniAlarmHistory>summary>i,#fakkarniAlarmCalendar>summary>i{
+  width:52px!important;height:52px!important;flex-basis:52px!important;border-radius:16px!important;font-size:22px!important;
  }
 }
 
