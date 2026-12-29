@@ -2358,7 +2358,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                             </div>
                         </div>
                         <label class="appt-field"><span>تكرار الموعد</span><select id="apptRepeat"><option value="none">مرة واحدة</option><option value="daily">يومياً</option><option value="weekly">أسبوعياً</option></select></label>
-                        <button type="submit"><i class="fa-solid fa-plus"></i> إضافة موعد</button>
+                        <button type="submit"><i class="fa-solid fa-calendar-plus"></i> إضافة موعد</button>
                         <button type="button" id="apptCancelEdit" hidden onclick="cancelAppointmentEdit()">إلغاء التعديل</button>
                     </form>
                     <p id="apptFormStatus" role="status" aria-live="polite"></p>
@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=fakkarni-luxury-icons-25" defer></script>
+    <script src="./medix-main.js?v=fakkarni-icon-suite-26" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -12504,6 +12504,77 @@ html[data-theme="light"] .countdown-section .medix-alarm-settings>summary i{
  .countdown-section .medix-alarm-settings>summary i{
   width:35px!important;height:35px!important;flex-basis:35px!important;font-size:15px!important;
   border-radius:11px!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .countdown-section .medix-alarm-settings>summary i{transition:none!important}
+}
+
+
+/* FAKKARNI — cohesive forest-sage / champagne icon suite */
+.countdown-section .appt-input-group>button[type="submit"]{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:10px!important;
+ border:1px solid rgba(235,220,176,.62)!important;
+ color:#253329!important;
+ background:linear-gradient(135deg,#f0e2b9 0%,#dfca91 52%,#c9ad70 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.82),
+  inset 0 -2px 0 rgba(113,91,49,.12),
+  0 8px 20px rgba(0,0,0,.20),0 0 16px rgba(211,190,137,.09)!important;
+}
+.countdown-section .appt-input-group>button[type="submit"] i{
+ width:32px!important;height:32px!important;flex:0 0 32px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ border:1px solid rgba(91,112,83,.30)!important;border-radius:10px!important;
+ color:#e9e2c8!important;font-size:15px!important;
+ background:linear-gradient(145deg,#718a70,#435e4c)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),
+  0 3px 9px rgba(40,55,40,.20)!important;
+}
+.countdown-section .medix-alarm-settings>summary i{
+ width:39px!important;height:39px!important;flex:0 0 39px!important;
+ border-radius:12px!important;font-size:16px!important;
+ color:#e9dfbd!important;
+ border:1px solid rgba(194,207,174,.34)!important;
+ background:linear-gradient(145deg,rgba(208,192,143,.20),rgba(111,143,112,.22))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),
+  inset 0 -5px 10px rgba(0,0,0,.14),
+  0 5px 13px rgba(0,0,0,.19)!important;
+ text-shadow:0 1px 9px rgba(220,207,162,.20)!important;
+ transition:transform .32s cubic-bezier(.2,.8,.2,1),
+  background .3s ease,border-color .3s ease,box-shadow .3s ease!important;
+}
+.countdown-section .medix-alarm-settings:nth-child(1)>summary i{
+ color:#d9e5d2!important;
+ background:linear-gradient(145deg,rgba(137,171,133,.30),rgba(76,112,84,.22))!important;
+ border-color:rgba(166,202,164,.36)!important;
+}
+.countdown-section .medix-alarm-settings:nth-child(2)>summary i{
+ color:#ead9a9!important;
+ background:linear-gradient(145deg,rgba(194,166,108,.28),rgba(115,97,62,.20))!important;
+ border-color:rgba(220,194,139,.38)!important;
+}
+.countdown-section .medix-alarm-settings:nth-child(3)>summary i{
+ color:#d4e4d1!important;
+ background:linear-gradient(145deg,rgba(130,166,139,.30),rgba(73,111,91,.22))!important;
+ border-color:rgba(166,205,177,.38)!important;
+}
+.countdown-section .medix-alarm-settings:hover>summary i,
+.countdown-section .medix-alarm-settings[open]>summary i{
+ transform:translateY(-2px) scale(1.06)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.20),
+  0 7px 17px rgba(0,0,0,.22),0 0 16px rgba(174,202,160,.10)!important;
+}
+.countdown-section .medix-alarm-settings>summary{
+ color:#d8e5d9!important;
+}
+@media(max-width:760px){
+ .countdown-section .appt-input-group>button[type="submit"]{gap:8px!important}
+ .countdown-section .appt-input-group>button[type="submit"] i{
+  width:29px!important;height:29px!important;flex-basis:29px!important;font-size:14px!important;
+ }
+ .countdown-section .medix-alarm-settings>summary i{
+  width:36px!important;height:36px!important;flex-basis:36px!important;font-size:15px!important;
  }
 }
 @media(prefers-reduced-motion:reduce){
