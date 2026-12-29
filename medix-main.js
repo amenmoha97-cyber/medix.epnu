@@ -3586,7 +3586,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
    action=null;
   };
   mini.addEventListener('pointerdown',e=>{
-   if(e.button!==0||e.target.closest('button,a,input,select,textarea'))return;
+   if(e.button!==0||(e.target.closest('button,a,input,select,textarea')&&!e.target.closest('.mx-mini-resize-grip')))return;
    const r=mini.getBoundingClientRect();
    const isResize=e.target.closest('.mx-mini-resize-grip');
    action={type:isResize?'resize':'drag',id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,width:r.width,height:r.height,moved:false};
