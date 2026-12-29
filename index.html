@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-settings-visible-fix-17" defer></script>
+    <script src="./medix-main.js?v=medix-dual-identity-focus-reminders-18" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11880,6 +11880,112 @@ html[data-theme="light"] .study-timer-section .timer-stat{
  .study-timer-section .timer-modes .focus-settings[open]>summary{
   height:34px!important;min-height:34px!important;
  }
+}
+
+
+/* MEDIX visual system: GOLDEN FOCUS = champagne / FAKKARNI = calm sage reminder identity */
+.study-timer-section{
+ --focus-accent:#e4c477!important;
+ margin-bottom:0!important;
+ border-color:rgba(226,193,119,.38)!important;
+}
+.countdown-section{
+ --reminder-accent:#9bc6b1;
+ position:relative!important;isolation:isolate!important;
+ overflow:hidden!important;
+ margin:54px 0 28px!important;
+ padding:clamp(24px,3.4vw,42px)!important;
+ border:1px solid rgba(143,190,164,.34)!important;
+ border-radius:25px!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(118,174,145,.14),transparent 48%),
+  radial-gradient(ellipse at 100% 100%,rgba(84,139,116,.09),transparent 44%),
+  linear-gradient(145deg,#1a211e 0%,#121816 58%,#18201c 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(225,247,232,.07),
+  inset 0 -28px 60px rgba(0,0,0,.18),
+  0 18px 48px rgba(0,0,0,.24)!important;
+}
+.countdown-section::before{
+ content:"";position:absolute;inset:9px;z-index:-1;pointer-events:none;
+ border:1px solid rgba(164,205,179,.10);border-radius:18px;
+}
+.countdown-section::after{
+ content:"UPCOMING  /  YOUR NEXT MILESTONE";
+ display:block;position:absolute;top:17px;left:50%;transform:translateX(-50%);
+ width:max-content;max-width:calc(100% - 36px);
+ color:rgba(173,211,187,.68);font:800 9px/1.2 var(--font-ui,sans-serif);
+ letter-spacing:.19em;text-align:center;white-space:nowrap;
+}
+.countdown-section h3{
+ position:relative!important;z-index:1!important;
+ display:flex!important;align-items:center!important;gap:12px!important;
+ margin:22px 0 25px!important;padding-bottom:15px!important;
+ color:#b8d7c2!important;
+ font-size:clamp(25px,3vw,34px)!important;font-weight:850!important;
+ border-bottom:1px solid rgba(150,195,166,.20)!important;
+}
+.countdown-section h3 i{
+ color:#a8cfb5!important;
+ filter:drop-shadow(0 0 12px rgba(125,183,145,.28))!important;
+}
+.countdown-section .countdown-timer{
+ gap:clamp(8px,1.4vw,14px)!important;
+ margin:0 auto 22px!important;
+}
+.countdown-section .time-unit{
+ min-width:0!important;
+ border:1px solid rgba(147,193,163,.32)!important;
+ border-radius:16px!important;
+ padding:14px 12px!important;
+ color:rgba(218,232,220,.82)!important;
+ background:linear-gradient(155deg,rgba(77,111,89,.20),rgba(13,22,18,.68))!important;
+ box-shadow:inset 0 1px 0 rgba(230,247,234,.07),0 8px 20px rgba(0,0,0,.13)!important;
+}
+.countdown-section .time-unit span{
+ display:block!important;margin-bottom:7px!important;
+ color:#c4dfcb!important;
+ font-size:clamp(24px,3.2vw,38px)!important;
+ text-shadow:0 0 18px rgba(139,191,151,.16)!important;
+}
+.countdown-section .next-appt-label{
+ color:#b8d7c2!important;
+ border-color:rgba(147,193,163,.22)!important;
+}
+.countdown-section .appt-field>span{color:#c1d8c7!important}
+.countdown-section .appt-field input,
+.countdown-section .appt-field select{
+ border-color:rgba(147,193,163,.28)!important;
+ background:rgba(8,16,12,.72)!important;
+}
+.countdown-section .appt-input-group button,
+.countdown-section .appt-input-group .n2-btn{
+ border-color:rgba(147,193,163,.35)!important;
+}
+html[data-theme="light"] .countdown-section{
+ border-color:rgba(83,132,101,.28)!important;
+ background:radial-gradient(ellipse at 50% 0%,rgba(120,169,133,.13),transparent 48%),linear-gradient(145deg,#f7faf6,#eaf1e9 60%,#f5f8f3)!important;
+ box-shadow:inset 0 1px 0 #fff,0 14px 35px rgba(55,83,62,.09)!important;
+}
+html[data-theme="light"] .countdown-section h3,
+html[data-theme="light"] .countdown-section .time-unit span{color:#456d53!important}
+html[data-theme="light"] .countdown-section .time-unit{
+ background:linear-gradient(145deg,#f9fcf8,#e7f0e7)!important;
+ border-color:rgba(83,132,101,.25)!important;color:#526b58!important;
+}
+@media(max-width:760px){
+ .study-timer-section{margin-bottom:0!important}
+ .countdown-section{
+  margin:36px 0 22px!important;padding:25px 14px 20px!important;
+  border-radius:20px!important;
+ }
+ .countdown-section::after{top:13px;font-size:8px;letter-spacing:.12em}
+ .countdown-section h3{margin:21px 0 19px!important;padding-bottom:12px!important;font-size:25px!important}
+ .countdown-section .countdown-timer{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ .countdown-section .time-unit{padding:12px 3px!important;border-radius:13px!important;font-size:10px!important}
+ .countdown-section .time-unit span{font-size:clamp(18px,5.5vw,25px)!important}
+}
+@media(max-width:360px){
+ .countdown-section .countdown-timer{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:250px!important}
 }
 
 </style>
