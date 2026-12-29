@@ -2345,6 +2345,11 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
 
                 <div class="study-timer-section">
                     <div class="focus-heading"><span class="focus-eyebrow">YOUR PERSONAL PRODUCTIVITY SPACE</span><h3><i class="fa-solid fa-gem" aria-hidden="true"></i> GOLDEN FOCUS</h3></div>
+
+                    <div class="timer-modes">
+                        <button class="timer-mode-btn active" data-mode="focus" onclick="setTimerMode('focus', this)">تركيز 50د</button>
+                        <button class="timer-mode-btn break-mode" data-mode="short" onclick="setTimerMode('short', this)">راحة 10د</button>
+                        <button class="timer-mode-btn long-mode" data-mode="long" onclick="setTimerMode('long', this)">راحة طويلة 30د</button>
                     <details class="medix-alarm-settings focus-settings">
                         <summary aria-label="إعدادات GOLDEN FOCUS"><i class="fa-solid fa-sliders"></i><span>الإعدادات</span></summary>
                         <form id="focusSettingsForm" onsubmit="event.preventDefault(); saveFocusSettings();">
@@ -2358,10 +2363,6 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                         </form>
                         <p id="focusSettingsStatus" role="status" aria-live="polite"></p>
                     </details>
-                    <div class="timer-modes">
-                        <button class="timer-mode-btn active" data-mode="focus" onclick="setTimerMode('focus', this)">تركيز 50د</button>
-                        <button class="timer-mode-btn break-mode" data-mode="short" onclick="setTimerMode('short', this)">راحة 10د</button>
-                        <button class="timer-mode-btn long-mode" data-mode="long" onclick="setTimerMode('long', this)">راحة طويلة 30د</button>
                     </div>
                     <div class="timer-display-wrap">
                         <div class="golden-dial-ticks" aria-hidden="true"></div>
@@ -2549,7 +2550,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-controls-centered-13" defer></script>
+    <script src="./medix-main.js?v=golden-settings-integrated-14" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11531,6 +11532,65 @@ html[data-theme="light"] .study-timer-section .timer-stat{
  .study-timer-section .timer-controls #timerStartBtn{
   flex:1.12 1 0!important;min-width:0!important;min-height:51px!important;
   transform:none!important;
+ }
+}
+
+
+/* GOLDEN FOCUS — integrate settings into the mode selector */
+.study-timer-section .timer-modes{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-wrap:nowrap!important;gap:6px!important;overflow:visible!important;
+}
+.study-timer-section .timer-modes .focus-settings{
+ display:flex!important;align-items:center!important;position:relative!important;
+ flex:0 0 auto!important;width:auto!important;max-width:none!important;
+ margin:0!important;padding:0!important;border:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+.study-timer-section .timer-modes .focus-settings>summary{
+ min-height:42px!important;height:42px!important;padding:9px 13px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;white-space:nowrap!important;border-radius:13px!important;
+ border:1px solid rgba(226,193,119,.25)!important;
+ background:linear-gradient(145deg,rgba(235,207,148,.075),rgba(255,255,255,.018))!important;
+ color:rgba(241,216,164,.9)!important;font-size:11px!important;font-weight:800!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+.study-timer-section .timer-modes .focus-settings>summary i{
+ color:#e5c578!important;font-size:12px!important;
+}
+.study-timer-section .timer-modes .focus-settings>summary::after{
+ content:none!important;display:none!important;
+}
+.study-timer-section .timer-modes .focus-settings[open]{
+ position:absolute!important;z-index:30!important;
+ width:min(920px,calc(100vw - 32px))!important;
+ top:calc(100% + 12px)!important;left:50%!important;transform:translateX(-50%)!important;
+ padding:0 16px 14px!important;border:1px solid rgba(226,193,119,.3)!important;
+ border-radius:17px!important;
+ background:linear-gradient(145deg,#22221e,#111314)!important;
+ box-shadow:0 18px 48px rgba(0,0,0,.42),0 0 24px rgba(224,190,116,.08)!important;
+}
+.study-timer-section .timer-modes .focus-settings[open]>summary{
+ height:36px!important;min-height:36px!important;padding:7px 3px!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ justify-content:flex-start!important;
+}
+.study-timer-section .timer-modes .focus-settings[open] form{
+ display:grid!important;grid-template-columns:repeat(4,minmax(90px,1fr)) auto auto!important;
+ align-items:end!important;gap:9px!important;
+}
+@media(max-width:600px){
+ .study-timer-section .timer-modes{gap:4px!important;padding:5px!important}
+ .study-timer-section .timer-modes .focus-settings>summary{
+  min-height:40px!important;height:40px!important;padding:7px 9px!important;
+  gap:5px!important;font-size:10px!important;
+ }
+ .study-timer-section .timer-modes .focus-settings[open]{
+  width:calc(100vw - 24px)!important;padding:0 10px 11px!important;
+ }
+ .study-timer-section .timer-modes .focus-settings[open] form{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
  }
 }
 
