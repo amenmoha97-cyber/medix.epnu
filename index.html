@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-settings-motion-19" defer></script>
+    <script src="./medix-main.js?v=golden-dial-controls-scale-20" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -12093,6 +12093,79 @@ html[data-theme="light"] .countdown-section .time-unit{
  .study-timer-section .timer-modes .focus-settings>summary i{
   transition:none!important;animation:none!important;filter:none!important;
  }
+}
+
+
+/* GOLDEN FOCUS — balanced dial scale and compact action bar */
+.study-timer-section .timer-display-wrap{
+ width:clamp(250px,25vw,310px)!important;
+ height:clamp(250px,25vw,310px)!important;
+ max-width:calc(100% - 48px)!important;
+ margin:22px auto 0!important;
+}
+.study-timer-section .timer-controls{
+ width:100%!important;max-width:410px!important;
+ margin:27px auto 16px!important;
+ padding:0 8px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:9px!important;flex-wrap:nowrap!important;
+}
+.study-timer-section .timer-controls .timer-btn{
+ flex:0 1 112px!important;width:auto!important;min-width:0!important;max-width:112px!important;
+ min-height:39px!important;height:39px!important;
+ padding:7px 12px!important;border-radius:11px!important;
+ font-size:11px!important;line-height:1!important;font-weight:750!important;
+ gap:6px!important;white-space:nowrap!important;
+}
+.study-timer-section .timer-controls .timer-btn.primary,
+.study-timer-section .timer-controls #timerStartBtn{
+ flex:0 1 120px!important;width:auto!important;min-width:0!important;max-width:120px!important;
+ min-height:42px!important;height:42px!important;padding:8px 14px!important;
+}
+.study-timer-section .timer-controls .timer-btn i{
+ font-size:10px!important;line-height:1!important;margin:0!important;
+}
+.study-timer-section .timer-display{
+ padding:0!important;
+}
+.study-timer-section .timer-display #timerTime{
+ font-size:clamp(46px,5.2vw,62px)!important;
+ line-height:1!important;letter-spacing:-.045em!important;
+}
+@media(max-width:760px){
+ .study-timer-section .timer-display-wrap{
+  width:min(62vw,250px)!important;height:min(62vw,250px)!important;
+  min-width:210px!important;max-width:calc(100% - 54px)!important;
+  margin:20px auto 0!important;
+ }
+ .study-timer-section .timer-controls{
+  width:min(100%,350px)!important;max-width:350px!important;
+  margin:24px auto 14px!important;padding:0 5px!important;gap:7px!important;
+ }
+ .study-timer-section .timer-controls .timer-btn{
+  flex:1 1 0!important;min-width:0!important;max-width:105px!important;
+  min-height:37px!important;height:37px!important;
+  padding:6px 5px!important;border-radius:10px!important;
+  font-size:10px!important;gap:5px!important;
+ }
+ .study-timer-section .timer-controls .timer-btn.primary,
+ .study-timer-section .timer-controls #timerStartBtn{
+  flex:1.08 1 0!important;min-width:0!important;max-width:112px!important;
+  min-height:40px!important;height:40px!important;padding:7px 6px!important;
+ }
+ .study-timer-section .timer-controls .timer-btn i{font-size:9px!important}
+ .study-timer-section .timer-display #timerTime{
+  font-size:clamp(43px,11.5vw,56px)!important;
+ }
+}
+@media(max-width:360px){
+ .study-timer-section .timer-display-wrap{
+  width:60vw!important;height:60vw!important;min-width:195px!important;
+ }
+ .study-timer-section .timer-controls{gap:5px!important}
+ .study-timer-section .timer-controls .timer-btn{font-size:9px!important;padding-inline:3px!important}
+ .study-timer-section .timer-controls .timer-btn.primary,
+ .study-timer-section .timer-controls #timerStartBtn{max-width:100px!important}
 }
 
 </style>
