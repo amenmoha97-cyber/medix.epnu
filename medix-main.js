@@ -1839,29 +1839,39 @@ function renderDashboardLastOpened(){
             });
         }
 
-        function playTimerBeep(isLong) {
+        async function playTimerBeep(isLong) {
             const ctx = getAlarmCtx();
-            if (!ctx) return;
-            if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
-            const start = ctx.currentTime + 0.02;
-            const freq = isLong ? 880 : 1200;
+            if (!ctx) return false;
+            // Safari/iOS may suspend Web Audio between the start gesture and
+            // the timer finishing. Resume first, then schedule against live time.
+            try {
+                if (ctx.state !== 'running') await ctx.resume();
+            } catch (e) {
+                console.warn('[GOLDEN FOCUS] Audio context could not resume:', e);
+                return false;
+            }
+            if (ctx.state !== 'running') return false;
+
+            const start = ctx.currentTime + 0.08;
+            const freq = isLong ? 784 : 1046.5;
             const beeps = isLong
-                ? [0, 0.24, 0.48, 0.72, 0.96, 1.20, 1.44, 1.68]
-                : [0, 0.22, 0.44, 0.66, 0.88, 1.10, 1.32, 1.54];
+                ? [0, 0.30, 0.60, 0.90, 1.20, 1.50, 1.80]
+                : [0, 0.28, 0.56, 0.84, 1.12, 1.40];
             beeps.forEach((offset, i) => {
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.connect(gain);
                 gain.connect(ctx.destination);
-                osc.type = 'square';
-                osc.frequency.value = i % 2 === 0 ? freq : freq * 1.33;
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(i % 2 === 0 ? freq : freq * 1.25, start + offset);
                 const t = start + offset;
                 gain.gain.setValueAtTime(0.0001, t);
-                gain.gain.exponentialRampToValueAtTime(0.75, t + 0.012);
-                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+                gain.gain.exponentialRampToValueAtTime(0.24, t + 0.035);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.23);
                 osc.start(t);
-                osc.stop(t + 0.18);
+                osc.stop(t + 0.25);
             });
+            return true;
         }
 
         const TIMER_DURATIONS = { focus: 50 * 60, short: 10 * 60, long: 30 * 60 };
