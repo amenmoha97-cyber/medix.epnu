@@ -900,6 +900,17 @@ function renderDashboardLastOpened(){
         function mxInitAudioVisualizer(media){
             const canvas=document.getElementById('audioVisualizerCanvas');
             if(!canvas||!media)return;
+            // Keep mobile playback on the native HTMLMediaElement output path.
+            // iOS/Android may suspend Web Audio when the screen locks; routing
+            // the media element through a suspended AudioContext can make the
+            // timeline advance while the user hears silence.
+            const mxMobileNativeAudio = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+                || (navigator.maxTouchPoints > 1 && window.matchMedia('(max-width: 900px)').matches);
+            if(mxMobileNativeAudio){
+                mxVisualizerActive=false;
+                mxDrawAudioVisualizerIdle();
+                return;
+            }
             try{
                 const AudioCtx=window.AudioContext||window.webkitAudioContext;
                 if(!AudioCtx)return;
