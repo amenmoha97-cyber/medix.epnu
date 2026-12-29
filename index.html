@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-focus-smooth-low-lag-29" defer></script>
+    <script src="./medix-main.js?v=fakkarni-card-palette-definitive-30" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -12836,6 +12836,61 @@ html[data-theme="light"] .countdown-section>h3>i{
  .study-timer-section .timer-modes .focus-settings *,
  .study-timer-section .timer-modes .focus-settings>summary i{
   transition:none!important;animation:none!important;filter:none!important;transform:none!important;
+ }
+}
+
+
+/* FAKKARNI — definitive card palette (direct alarm-tools children) */
+.alarm-tools-row>details.medix-alarm-settings{
+ position:relative!important;
+ overflow:hidden!important;
+ border:1px solid rgba(188,199,166,.34)!important;
+ border-radius:26px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 12px 28px rgba(0,0,0,.24)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(1){
+ background:radial-gradient(ellipse at 88% 12%,rgba(125,178,137,.23),transparent 54%),linear-gradient(135deg,#203c2c 0%,#17291f 55%,#101c16 100%)!important;
+ border-color:rgba(145,195,153,.52)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(2){
+ background:radial-gradient(ellipse at 88% 12%,rgba(205,174,112,.22),transparent 54%),linear-gradient(135deg,#3a3425 0%,#29251c 55%,#1b1a15 100%)!important;
+ border-color:rgba(215,190,133,.52)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(3){
+ background:radial-gradient(ellipse at 88% 12%,rgba(112,169,162,.23),transparent 54%),linear-gradient(135deg,#203b39 0%,#172b2a 55%,#101e1d 100%)!important;
+ border-color:rgba(139,195,185,.52)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings>summary{
+ min-height:112px!important;
+ color:#eee6ce!important;
+ background:transparent!important;
+}
+.alarm-tools-row>details.medix-alarm-settings>summary i{
+ width:66px!important;height:66px!important;flex:0 0 66px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ border-radius:20px!important;font-size:29px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -7px 13px rgba(0,0,0,.18),0 8px 18px rgba(0,0,0,.24)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(1)>summary i{
+ color:#e1f2df!important;background:linear-gradient(145deg,#83ad85,#426c4d)!important;
+ border:1px solid rgba(190,228,190,.62)!important;text-shadow:0 0 13px rgba(210,245,211,.30)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(2)>summary i{
+ color:#fff0c7!important;background:linear-gradient(145deg,#c3a76c,#78613b)!important;
+ border:1px solid rgba(244,221,170,.62)!important;text-shadow:0 0 13px rgba(255,233,182,.30)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(3)>summary i{
+ color:#e0f5f1!important;background:linear-gradient(145deg,#79aaa1,#3d716a)!important;
+ border:1px solid rgba(184,228,219,.62)!important;text-shadow:0 0 13px rgba(194,241,231,.30)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:hover{
+ transform:translateY(-2px)!important;
+}
+@media(max-width:760px){
+ .alarm-tools-row>details.medix-alarm-settings>summary{min-height:86px!important}
+ .alarm-tools-row>details.medix-alarm-settings>summary i{
+  width:52px!important;height:52px!important;flex-basis:52px!important;
+  border-radius:16px!important;font-size:23px!important;
  }
 }
 
