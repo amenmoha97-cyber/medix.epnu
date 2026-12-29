@@ -900,22 +900,13 @@ function renderDashboardLastOpened(){
         function mxInitAudioVisualizer(media){
             const canvas=document.getElementById('audioVisualizerCanvas');
             if(!canvas||!media)return;
-            try{
-                const AudioCtx=window.AudioContext||window.webkitAudioContext;
-                if(!AudioCtx)return;
-                if(!mxVisualizerContext){
-                    mxVisualizerContext=new AudioCtx();
-                    mxVisualizerSource=mxVisualizerContext.createMediaElementSource(media);
-                    mxVisualizerAnalyser=mxVisualizerContext.createAnalyser();
-                    mxVisualizerAnalyser.fftSize=256;
-                    mxVisualizerAnalyser.smoothingTimeConstant=.82;
-                    mxVisualizerSource.connect(mxVisualizerAnalyser);
-                    mxVisualizerAnalyser.connect(mxVisualizerContext.destination);
-                    mxVisualizerData=new Uint8Array(mxVisualizerAnalyser.frequencyBinCount);
-                }
-                if(mxVisualizerContext.state==='suspended')mxVisualizerContext.resume().catch(()=>{});
-                mxDrawAudioVisualizer();
-            }catch(error){console.warn('MEDIX audio visualizer unavailable:',error);mxDrawAudioVisualizerIdle();}
+            // Universal safe playback path: never route the media element through
+            // Web Audio. Some browser/OS combinations suspend AudioContext when
+            // the tab is backgrounded or the screen locks, which can silence the
+            // media element while its timeline continues. Keep native media output
+            // on every device/browser; the visualizer remains in its idle display.
+            mxVisualizerActive=false;
+            mxDrawAudioVisualizerIdle();
         }
         let mxECGGridCanvas=null,mxECGGridKey='',mxECGSmoothEnergy=.10,mxECGSmoothBass=.10,mxECGLastFrame=0,mxECGLastTime=0;
         function mxPrepareECGGrid(w,h,dpr){
