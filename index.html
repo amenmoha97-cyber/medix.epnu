@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-dial-numeral-scale-22" defer></script>
+    <script src="./medix-main.js?v=fakkarni-luxury-sage-cards-23" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -12187,6 +12187,226 @@ html[data-theme="light"] .countdown-section .time-unit{
  .study-timer-section .timer-display #timerTime{
   font-size:clamp(50px,13.5vw,60px)!important;
  }
+}
+
+
+/* FAKKARNI — unified sage, deep-forest and champagne luxury system */
+.countdown-section{
+ --reminder-ink:#e3eee6!important;
+ --reminder-muted:#a8bdb0!important;
+ --reminder-accent:#b8d8c4!important;
+ --reminder-gold:#d8bd7b!important;
+ color:var(--reminder-ink)!important;
+ border:1px solid rgba(166,202,179,.28)!important;
+ background:
+  radial-gradient(ellipse at 88% 0%,rgba(130,177,146,.14),transparent 38%),
+  radial-gradient(ellipse at 8% 100%,rgba(92,137,109,.11),transparent 42%),
+  linear-gradient(145deg,#18221d 0%,#111915 55%,#17211b 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(235,248,237,.08),
+  inset 0 -30px 65px rgba(0,0,0,.18),
+  0 20px 48px rgba(0,0,0,.25)!important;
+}
+.countdown-section::before{
+ border:1px solid rgba(174,211,186,.12)!important;
+ border-radius:18px!important;
+}
+.countdown-section::after{
+ color:rgba(193,218,199,.55)!important;
+ letter-spacing:.22em!important;
+}
+.countdown-section h3{
+ color:#c5dfcd!important;
+ border-bottom:1px solid rgba(164,201,176,.19)!important;
+ text-shadow:0 2px 18px rgba(137,184,151,.12)!important;
+}
+.countdown-section h3 i{color:#d8bd7b!important;filter:drop-shadow(0 0 9px rgba(216,189,123,.2))!important}
+.countdown-section .countdown-timer{gap:clamp(9px,1.5vw,16px)!important}
+.countdown-section .time-unit{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ min-height:112px!important;padding:17px 14px 14px!important;
+ border:1px solid rgba(169,207,182,.27)!important;border-radius:19px!important;
+ color:#b9cbbd!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(164,207,177,.13),transparent 70%),
+  linear-gradient(155deg,rgba(49,75,59,.52),rgba(18,29,22,.94))!important;
+ box-shadow:inset 0 1px 0 rgba(240,250,241,.10),
+  inset 0 -12px 25px rgba(0,0,0,.16),0 12px 26px rgba(0,0,0,.20)!important;
+ transition:transform .32s cubic-bezier(.2,.8,.2,1),border-color .3s ease,box-shadow .3s ease!important;
+}
+.countdown-section .time-unit::before{
+ content:"";position:absolute;inset:1px 12% auto;height:1px;z-index:-1;
+ background:linear-gradient(90deg,transparent,rgba(223,205,153,.38),transparent);
+}
+.countdown-section .time-unit:hover{
+ transform:translateY(-3px)!important;border-color:rgba(190,222,198,.46)!important;
+ box-shadow:inset 0 1px 0 rgba(240,250,241,.13),0 16px 30px rgba(0,0,0,.24),0 0 18px rgba(151,195,164,.07)!important;
+}
+.countdown-section .time-unit span{
+ color:#d7e9db!important;
+ font-size:clamp(27px,3.4vw,40px)!important;
+ font-weight:850!important;letter-spacing:-.035em!important;
+ text-shadow:0 3px 18px rgba(160,205,172,.19)!important;
+}
+.countdown-section .next-appt-label{
+ width:fit-content!important;max-width:100%!important;
+ margin:20px auto 24px!important;padding:10px 18px!important;
+ border:1px solid rgba(172,207,182,.22)!important;border-radius:999px!important;
+ color:#c6ddcc!important;
+ background:linear-gradient(135deg,rgba(77,111,86,.24),rgba(21,33,25,.48))!important;
+ box-shadow:inset 0 1px 0 rgba(240,250,241,.06)!important;
+}
+.countdown-section .appt-input-group{
+ display:grid!important;
+ grid-template-columns:repeat(12,minmax(0,1fr))!important;
+ align-items:end!important;gap:12px!important;
+ padding:18px!important;margin:0 0 18px!important;
+ border:1px solid rgba(168,204,178,.20)!important;border-radius:19px!important;
+ background:linear-gradient(145deg,rgba(38,57,44,.46),rgba(13,22,17,.58))!important;
+ box-shadow:inset 0 1px 0 rgba(238,248,239,.06),0 12px 28px rgba(0,0,0,.12)!important;
+}
+.countdown-section .appt-field{
+ grid-column:span 3!important;min-width:0!important;gap:8px!important;
+}
+.countdown-section .appt-field>span{
+ color:#c4daca!important;font-size:12px!important;font-weight:750!important;
+}
+.countdown-section .appt-field input,
+.countdown-section .appt-field select{
+ min-width:0!important;width:100%!important;min-height:43px!important;
+ border:1px solid rgba(164,201,176,.25)!important;border-radius:11px!important;
+ color:#e0ebe2!important;
+ background:linear-gradient(145deg,rgba(11,21,15,.88),rgba(24,39,29,.86))!important;
+ box-shadow:inset 0 1px 3px rgba(0,0,0,.24),0 1px 0 rgba(240,250,241,.035)!important;
+ transition:border-color .25s ease,box-shadow .25s ease!important;
+}
+.countdown-section .appt-field input:focus,
+.countdown-section .appt-field select:focus{
+ outline:none!important;border-color:rgba(194,220,173,.68)!important;
+ box-shadow:0 0 0 3px rgba(158,195,145,.10),0 0 18px rgba(157,194,147,.08)!important;
+}
+.countdown-section .appt-selects{display:flex!important;gap:6px!important;min-width:0!important}
+.countdown-section .appt-input-group>button{
+ min-height:43px!important;padding:10px 16px!important;border-radius:12px!important;
+ border:1px solid rgba(240,224,181,.55)!important;
+ color:#282417!important;font-weight:800!important;
+ background:linear-gradient(135deg,#f0dfb0,#d6bb7c)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 7px 18px rgba(0,0,0,.18)!important;
+ transition:transform .22s ease,filter .22s ease,box-shadow .22s ease!important;
+}
+.countdown-section .appt-input-group>button:hover{transform:translateY(-2px)!important;filter:brightness(1.05)!important}
+.countdown-section #apptForm>button[type="submit"]{grid-column:span 2!important}
+.countdown-section #apptCancelEdit{grid-column:span 2!important}
+.countdown-section #apptFormStatus{color:#c5dfcd!important}
+.countdown-section .appt-list{
+ display:grid!important;gap:9px!important;padding:0!important;
+}
+.countdown-section .appt-list>li{
+ border:1px solid rgba(163,201,174,.22)!important;border-radius:15px!important;
+ color:#dce9df!important;
+ background:linear-gradient(145deg,rgba(48,72,55,.42),rgba(17,28,21,.82))!important;
+ box-shadow:inset 0 1px 0 rgba(242,250,242,.06),0 8px 20px rgba(0,0,0,.13)!important;
+}
+.countdown-section .alarm-tools-row{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:12px!important;margin-top:26px!important;
+}
+.countdown-section .medix-alarm-settings{
+ min-width:0!important;overflow:hidden!important;
+ border:1px solid rgba(169,204,178,.25)!important;border-radius:17px!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(148,190,157,.10),transparent 72%),
+  linear-gradient(150deg,rgba(37,56,43,.76),rgba(16,25,19,.94))!important;
+ box-shadow:inset 0 1px 0 rgba(239,249,240,.08),0 12px 26px rgba(0,0,0,.19)!important;
+ transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease!important;
+}
+.countdown-section .medix-alarm-settings:hover{
+ transform:translateY(-3px)!important;border-color:rgba(191,219,195,.43)!important;
+ box-shadow:inset 0 1px 0 rgba(239,249,240,.10),0 17px 32px rgba(0,0,0,.24),0 0 18px rgba(151,195,164,.06)!important;
+}
+.countdown-section .medix-alarm-settings>summary{
+ min-height:76px!important;padding:18px 17px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:11px!important;list-style:none!important;
+ color:#d4e5d8!important;font-size:clamp(13px,1.3vw,16px)!important;font-weight:800!important;
+ cursor:pointer!important;
+}
+.countdown-section .medix-alarm-settings>summary::-webkit-details-marker{display:none!important}
+.countdown-section .medix-alarm-settings>summary i{
+ width:34px!important;height:34px!important;flex:0 0 34px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ border:1px solid rgba(216,189,123,.38)!important;border-radius:11px!important;
+ color:#e1cb96!important;
+ background:linear-gradient(145deg,rgba(216,189,123,.16),rgba(216,189,123,.045))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 12px rgba(0,0,0,.16)!important;
+}
+.countdown-section .medix-alarm-settings[open]{
+ grid-column:1/-1!important;border-color:rgba(189,218,193,.40)!important;
+}
+.countdown-section .medix-alarm-settings> :not(summary){
+ padding:0 17px 17px!important;
+}
+.countdown-section .medix-alarm-controls,
+.countdown-section .medix-calendar-head{
+ display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important;
+}
+.countdown-section .medix-alarm-settings label{color:#c8ddce!important}
+.countdown-section .medix-alarm-settings button,
+.countdown-section .medix-alarm-settings .n2-btn{
+ border-radius:10px!important;border-color:rgba(174,207,182,.30)!important;
+}
+.countdown-section .medix-calendar-grid{
+ display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:5px!important;
+}
+.countdown-section .medix-calendar-grid>*{
+ min-width:0!important;border-radius:9px!important;
+ border:1px solid rgba(166,203,177,.16)!important;
+ background:rgba(108,151,119,.09)!important;color:#d7e6da!important;
+}
+html[data-theme="light"] .countdown-section{
+ color:#26392c!important;
+ background:linear-gradient(145deg,#f3f7f1,#e7efe7 58%,#f4f6ef)!important;
+}
+html[data-theme="light"] .countdown-section .time-unit,
+html[data-theme="light"] .countdown-section .medix-alarm-settings{
+ background:linear-gradient(145deg,#f9fcf8,#e8f0e8)!important;
+ border-color:rgba(91,132,101,.24)!important;
+ box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(44,75,52,.08)!important;
+}
+html[data-theme="light"] .countdown-section .time-unit span,
+html[data-theme="light"] .countdown-section .medix-alarm-settings>summary{color:#456d53!important}
+html[data-theme="light"] .countdown-section .appt-field input,
+html[data-theme="light"] .countdown-section .appt-field select{
+ color:#314737!important;background:#f9fcf8!important;border-color:rgba(91,132,101,.25)!important;
+}
+html[data-theme="light"] .countdown-section .appt-field>span{color:#496e53!important}
+@media(max-width:760px){
+ .countdown-section{padding:25px 13px 19px!important}
+ .countdown-section .time-unit{min-height:91px!important;padding:13px 4px 11px!important;border-radius:15px!important}
+ .countdown-section .next-appt-label{margin:16px auto 18px!important;padding:9px 12px!important;font-size:12px!important}
+ .countdown-section .appt-input-group{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;padding:13px!important;border-radius:16px!important;
+ }
+ .countdown-section .appt-field{grid-column:span 1!important}
+ .countdown-section .appt-field:first-child{grid-column:1/-1!important}
+ .countdown-section .appt-selects{gap:5px!important}
+ .countdown-section .appt-field input,
+ .countdown-section .appt-field select{min-height:41px!important;font-size:12px!important;padding:7px!important}
+ .countdown-section #apptForm>button[type="submit"],
+ .countdown-section #apptCancelEdit{grid-column:span 1!important}
+ .countdown-section .alarm-tools-row{grid-template-columns:1fr!important;gap:9px!important;margin-top:20px!important}
+ .countdown-section .medix-alarm-settings>summary{min-height:61px!important;padding:13px 14px!important;justify-content:flex-start!important}
+ .countdown-section .medix-alarm-settings> :not(summary){padding:0 13px 14px!important}
+}
+@media(max-width:380px){
+ .countdown-section .appt-input-group{grid-template-columns:1fr!important}
+ .countdown-section .appt-field,
+ .countdown-section .appt-field:first-child{grid-column:1/-1!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .countdown-section .time-unit,
+ .countdown-section .medix-alarm-settings,
+ .countdown-section .appt-input-group>button{transition:none!important}
 }
 
 </style>
