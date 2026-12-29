@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-dial-fakkarni-card-palette-28" defer></script>
+    <script src="./medix-main.js?v=golden-focus-smooth-low-lag-29" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -12770,6 +12770,75 @@ html[data-theme="light"] .countdown-section>h3>i{
  .countdown-section .medix-alarm-settings{transition:none!important}
 }
 
+
+/* GOLDEN FOCUS — low-jank compositor motion for desktop and mobile */
+.study-timer-section .timer-modes .focus-settings{
+ max-height:52px!important;
+ overflow:hidden!important;
+ opacity:1!important;
+ transform:translate3d(0,0,0) scale(1)!important;
+ transform-origin:top center!important;
+ contain:paint!important;
+ transition:opacity .62s ease,transform .76s cubic-bezier(.22,.75,.22,1)!important;
+ will-change:auto!important;
+}
+.study-timer-section .timer-modes .focus-settings[open]{
+ max-height:none!important;
+ opacity:.78!important;
+ transform:translate3d(0,7px,0) scale(.985)!important;
+ transition:opacity .62s ease,transform .76s cubic-bezier(.22,.75,.22,1)!important;
+}
+.study-timer-section .timer-modes .focus-settings[open].is-open{
+ opacity:1!important;
+ transform:translate3d(0,0,0) scale(1)!important;
+ will-change:transform,opacity!important;
+}
+.study-timer-section .timer-modes .focus-settings.is-closing{
+ max-height:none!important;
+ opacity:0!important;
+ transform:translate3d(0,-5px,0) scale(.98)!important;
+ filter:none!important;
+ pointer-events:none!important;
+ transition:opacity .52s ease,transform .62s cubic-bezier(.4,0,.2,1)!important;
+}
+.study-timer-section .timer-modes .focus-settings>summary i{
+ transition:transform .72s cubic-bezier(.22,.75,.22,1),filter .55s ease!important;
+}
+.study-timer-section .timer-modes .focus-settings form#focusSettingsForm{
+ opacity:0!important;
+ transform:translate3d(0,9px,0)!important;
+ transition:opacity .58s ease .10s,transform .68s cubic-bezier(.22,.75,.22,1) .06s!important;
+}
+.study-timer-section .timer-modes .focus-settings.is-open form#focusSettingsForm{
+ opacity:1!important;transform:translate3d(0,0,0)!important;
+}
+.study-timer-section .timer-modes .focus-settings #focusSettingsStatus{
+ opacity:0!important;transform:translate3d(0,5px,0)!important;
+ transition:opacity .48s ease .16s,transform .55s ease .12s!important;
+}
+.study-timer-section .timer-modes .focus-settings.is-open #focusSettingsStatus{
+ opacity:1!important;transform:translate3d(0,0,0)!important;
+}
+@media(max-width:760px){
+ .study-timer-section .timer-modes .focus-settings[open]{
+  max-height:none!important;
+  transition:opacity .68s ease,transform .82s cubic-bezier(.22,.75,.22,1)!important;
+ }
+ .study-timer-section .timer-modes .focus-settings[open].is-open{
+  opacity:1!important;transform:translate3d(0,0,0) scale(1)!important;
+ }
+ .study-timer-section .timer-modes .focus-settings.is-closing{
+  max-height:none!important;transition:opacity .52s ease,transform .66s cubic-bezier(.4,0,.2,1)!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .study-timer-section .timer-modes .focus-settings,
+ .study-timer-section .timer-modes .focus-settings *,
+ .study-timer-section .timer-modes .focus-settings>summary i{
+  transition:none!important;animation:none!important;filter:none!important;transform:none!important;
+ }
+}
+
 </style>
 <script id="mx-plan-script">
 (()=>{
@@ -12888,7 +12957,7 @@ html[data-theme="light"] .countdown-section>h3>i{
       details.open=false;
       details.classList.remove('is-closing','is-open');
       details.__goldenCloseTimer=null;
-    },900);
+    },660);
   };
   const openSettings=(details)=>{
     if(details.__goldenCloseTimer)clearTimeout(details.__goldenCloseTimer);
