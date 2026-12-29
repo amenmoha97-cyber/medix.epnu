@@ -10541,6 +10541,17 @@ body:has(#audioMiniPlayer.active) .medix-workspace{padding-bottom:110px}
  .medix-workspace>.section-content.active,#audioMiniPlayer.active{animation:mxSectionIn .2s ease-out}
  @keyframes mxSectionIn{from{opacity:.5;translate:0 5px}to{opacity:1;translate:0 0}}
 }
+
+/* User-requested: remove the study-plan card from the student home view. */
+#mxPlan{display:none!important}
+/* Floating audio mini-player: movable and resizable. */
+#audioMiniPlayer.active{touch-action:pan-y;max-width:calc(100vw - 16px);min-width:260px;}
+#audioMiniPlayer .audio-mini-meta{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+#audioMiniPlayer .audio-mini-meta:active{cursor:grabbing}
+#audioMiniPlayer .mx-mini-resize-grip{position:absolute;right:3px;bottom:3px;width:18px;height:18px;border:0;border-radius:5px;background:linear-gradient(135deg,transparent 42%,rgba(220,190,112,.28) 43%,rgba(220,190,112,.28) 52%,transparent 53%,transparent 65%,rgba(220,190,112,.55) 66%,rgba(220,190,112,.55) 75%,transparent 76%);cursor:nwse-resize;touch-action:none;opacity:.75;padding:0;z-index:2}
+#audioMiniPlayer .mx-mini-resize-grip:hover{opacity:1;background-color:rgba(212,175,55,.08)}
+#audioMiniPlayer.mx-mini-custom-position{transform:none;bottom:auto}
+@media(max-width:600px){#audioMiniPlayer.active{min-width:240px;max-width:calc(100vw - 12px)}}
 </style>
 <script id="mx-plan-script">
 (()=>{
