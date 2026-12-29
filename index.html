@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=fakkarni-icon-suite-26" defer></script>
+    <script src="./medix-main.js?v=fakkarni-lifta-centered-heading-27" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -12579,6 +12579,83 @@ html[data-theme="light"] .countdown-section .medix-alarm-settings>summary i{
 }
 @media(prefers-reduced-motion:reduce){
  .countdown-section .medix-alarm-settings>summary i{transition:none!important}
+}
+
+
+/* FAKKARNI — centered Lifta display heading with signature hourglass jewel */
+.countdown-section>h3{
+ position:relative!important;
+ width:100%!important;
+ min-height:76px!important;
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:15px!important;
+ text-align:center!important;
+ direction:rtl!important;
+ padding:8px 12px 22px!important;
+ margin:0 auto 24px!important;
+ border:0!important;
+ color:#c9dfcf!important;
+ font-family:'Lifta Swash',var(--font-arabic),serif!important;
+ font-size:clamp(32px,3.2vw,42px)!important;
+ font-weight:700!important;
+ line-height:1.35!important;
+ letter-spacing:0!important;
+ text-shadow:0 3px 20px rgba(145,190,153,.17)!important;
+}
+.countdown-section>h3::after{
+ content:""!important;
+ position:absolute!important;
+ bottom:0!important;left:50%!important;
+ width:clamp(115px,15vw,180px)!important;height:1px!important;
+ transform:translateX(-50%)!important;
+ background:linear-gradient(90deg,transparent,rgba(213,190,131,.72),rgba(175,210,182,.55),transparent)!important;
+ box-shadow:0 0 12px rgba(193,207,151,.13)!important;
+}
+.countdown-section>h3>i{
+ width:48px!important;height:48px!important;flex:0 0 48px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ border-radius:15px!important;
+ border:1px solid rgba(220,202,151,.52)!important;
+ color:#ead8a5!important;font-size:22px!important;
+ background:
+  radial-gradient(circle at 30% 20%,rgba(247,232,185,.24),transparent 55%),
+  linear-gradient(145deg,rgba(125,151,116,.52),rgba(50,77,58,.92))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),
+  inset 0 -7px 13px rgba(0,0,0,.19),
+  0 7px 19px rgba(0,0,0,.22),
+  0 0 18px rgba(216,193,132,.12)!important;
+ text-shadow:0 0 12px rgba(238,220,168,.36)!important;
+ filter:none!important;
+ transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease!important;
+}
+.countdown-section:hover>h3>i{
+ transform:translateY(-2px) rotate(-7deg)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.27),
+  0 10px 22px rgba(0,0,0,.24),0 0 22px rgba(216,193,132,.18)!important;
+}
+html[data-theme="light"] .countdown-section>h3{
+ color:#456d53!important;
+}
+html[data-theme="light"] .countdown-section>h3>i{
+ color:#f1e4bc!important;
+ background:linear-gradient(145deg,#829c79,#506e56)!important;
+}
+@media(max-width:760px){
+ .countdown-section>h3{
+  min-height:66px!important;gap:12px!important;
+  font-size:clamp(29px,8vw,36px)!important;
+  padding:5px 8px 18px!important;margin-bottom:19px!important;
+ }
+ .countdown-section>h3>i{
+  width:42px!important;height:42px!important;flex-basis:42px!important;
+  border-radius:13px!important;font-size:19px!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .countdown-section>h3>i{transition:none!important}
 }
 
 </style>
