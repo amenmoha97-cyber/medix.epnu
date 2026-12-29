@@ -3543,3 +3543,87 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 
         console.log("MEDIX Portal loaded.");
     
+/* MEDIX_MINI_PLAYER_MOVE_RESIZE */
+(function initMedixMiniPlayerControls(){
+    const init=()=>{
+        const mini=document.getElementById('audioMiniPlayer');
+        if(!mini||mini.dataset.mxMoveResizeReady==='1')return;
+        mini.dataset.mxMoveResizeReady='1';
+        const key='medix_audio_mini_geometry_v1';
+        let saved=null;
+        try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+        const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+        const apply=(g)=>{
+            if(!g||!Number.isFinite(g.left)||!Number.isFinite(g.top))return;
+            const maxW=Math.max(240,innerWidth-12),maxH=Math.max(76,innerHeight-12);
+            mini.classList.add('mx-mini-custom-position');
+            mini.style.left=clamp(g.left,6,Math.max(6,innerWidth-120))+'px';
+            mini.style.top=clamp(g.top,6,Math.max(6,innerHeight-70))+'px';
+            mini.style.bottom='auto';
+            if(Number.isFinite(g.width))mini.style.width=clamp(g.width,240,maxW)+'px';
+            if(Number.isFinite(g.height))mini.style.height=clamp(g.height,72,maxH)+'px';
+        };
+        const save=()=>{
+            const r=mini.getBoundingClientRect();
+            try{localStorage.setItem(key,JSON.stringify({left:r.left,top:r.top,width:r.width,height:r.height}))}catch(e){}
+        };
+        if(saved)apply(saved);
+        const grip=document.createElement('button');
+        grip.type='button';grip.className='mx-mini-resize-grip';
+        grip.setAttribute('aria-label','تغيير حجم المشغل العائم');
+        grip.title='اسحب لتغيير الحجم';
+        mini.appendChild(grip);
+        let drag=null,resize=null,moved=false,suppressClick=false;
+        const point=e=>({x:e.clientX,y:e.clientY});
+        mini.querySelector('.audio-mini-meta')?.addEventListener('pointerdown',e=>{
+            if(e.button!==0||e.target.closest('button,a,input'))return;
+            const r=mini.getBoundingClientRect();
+            drag={id:e.pointerId,start:point(e),left:r.left,top:r.top,started:false};
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+        });
+        mini.querySelector('.audio-mini-meta')?.addEventListener('pointermove',e=>{
+            if(!drag||drag.id!==e.pointerId)return;
+            const dx=e.clientX-drag.start.x,dy=e.clientY-drag.start.y;
+            if(!drag.started&&Math.hypot(dx,dy)<5)return;
+            drag.started=true;moved=true;
+            apply({left:drag.left+dx,top:drag.top+dy});
+        });
+        const endDrag=e=>{
+            if(!drag||drag.id!==e.pointerId)return;
+            if(drag.started){save();suppressClick=true;setTimeout(()=>{suppressClick=false},350)}
+            drag=null;
+        };
+        mini.querySelector('.audio-mini-meta')?.addEventListener('pointerup',endDrag);
+        mini.querySelector('.audio-mini-meta')?.addEventListener('pointercancel',endDrag);
+        mini.addEventListener('click',e=>{
+            if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false}
+        },true);
+        grip.addEventListener('pointerdown',e=>{
+            if(e.button!==0)return;
+            e.preventDefault();e.stopPropagation();
+            const r=mini.getBoundingClientRect();
+            resize={id:e.pointerId,x:e.clientX,y:e.clientY,width:r.width,height:r.height};
+            grip.setPointerCapture(e.pointerId);
+        });
+        grip.addEventListener('pointermove',e=>{
+            if(!resize||resize.id!==e.pointerId)return;
+            const dx=e.clientX-resize.x,dy=e.clientY-resize.y;
+            mini.classList.add('mx-mini-custom-position');
+            mini.style.width=clamp(resize.width+dx,240,innerWidth-12)+'px';
+            mini.style.height=clamp(resize.height+dy,72,innerHeight-12)+'px';
+        });
+        const endResize=e=>{
+            if(!resize||resize.id!==e.pointerId)return;
+            resize=null;save();
+        };
+        grip.addEventListener('pointerup',endResize);
+        grip.addEventListener('pointercancel',endResize);
+        window.addEventListener('resize',()=>{
+            if(!mini.classList.contains('mx-mini-custom-position'))return;
+            const r=mini.getBoundingClientRect();
+            apply({left:Math.min(r.left,innerWidth-r.width-6),top:Math.min(r.top,innerHeight-r.height-6),width:Math.min(r.width,innerWidth-12),height:r.height});
+            save();
+        },{passive:true});
+    };
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
