@@ -2729,6 +2729,13 @@ function medixRestorePendingViewer(){
             fieldEl.classList.add("error");
             setTimeout(() => fieldEl.classList.remove("error"), 550);
         }
+        function animatePasswordSlopeDrop(fieldEl) {
+            if (!fieldEl) return;
+            fieldEl.classList.remove("password-slope-drop");
+            void fieldEl.offsetWidth;
+            fieldEl.classList.add("password-slope-drop");
+            setTimeout(() => fieldEl.classList.remove("password-slope-drop"), 900);
+        }
         function markFieldSuccess(fieldEl) {
             if (!fieldEl) return;
             fieldEl.classList.add("success");
@@ -2911,7 +2918,9 @@ function medixRestorePendingViewer(){
                 if (authError || !authData || !authData.user) {
                     setBtnLoading(btn, false);
                     medixSetLoginJourney("hide");
-                    shakeField(document.getElementById("loginPassword").closest(".auth-field"));
+                    const passwordField = document.getElementById("loginPassword").closest(".auth-field");
+                    shakeField(passwordField);
+                    animatePasswordSlopeDrop(passwordField);
                     return showErr("البريد الإلكتروني أو كلمة السر غير صحيحة.");
                 }
                 const { data: profile } = await supabaseClient.from("profiles").select("full_name,email").eq("id", authData.user.id).maybeSingle();
