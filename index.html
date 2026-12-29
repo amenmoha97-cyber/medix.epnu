@@ -2345,7 +2345,6 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
 
                 <div class="study-timer-section">
                     <div class="focus-heading"><span class="focus-eyebrow">YOUR PERSONAL PRODUCTIVITY SPACE</span><h3><i class="fa-solid fa-gem" aria-hidden="true"></i> GOLDEN FOCUS</h3></div>
-                    <p class="timer-cycle-info" id="focusCycleInfo"></p>
                     <details class="medix-alarm-settings focus-settings">
                         <summary aria-label="إعدادات GOLDEN FOCUS"><i class="fa-solid fa-sliders"></i><span>الإعدادات</span></summary>
                         <form id="focusSettingsForm" onsubmit="event.preventDefault(); saveFocusSettings();">
@@ -2554,7 +2553,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-settings-centered-11" defer></script>
+    <script src="./medix-main.js?v=golden-settings-replaces-guidance-12" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11479,6 +11478,29 @@ html[data-theme="light"] .study-timer-section .timer-stat{
  }
  .study-timer-section .focus-settings[open]{
   width:100%!important;margin:0 auto 13px!important;
+ }
+}
+
+
+/* GOLDEN FOCUS — settings button takes the former guidance line */
+.study-timer-section .focus-settings:not([open]){
+ display:table!important;width:max-content!important;max-width:100%!important;
+ margin:12px auto 20px!important;position:relative!important;
+}
+.study-timer-section .focus-settings:not([open])>summary{
+ min-height:36px!important;padding:8px 18px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;font-size:11px!important;letter-spacing:.02em!important;
+}
+.study-timer-section .focus-settings[open]{
+ width:min(100%,920px)!important;margin:10px auto 18px!important;
+}
+@media(max-width:600px){
+ .study-timer-section .focus-settings:not([open]){
+  margin:9px auto 15px!important;
+ }
+ .study-timer-section .focus-settings:not([open])>summary{
+  min-height:34px!important;padding:7px 15px!important;font-size:10px!important;
  }
 }
 
