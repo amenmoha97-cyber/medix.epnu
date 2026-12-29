@@ -2554,7 +2554,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-rhythm-compact-9" defer></script>
+    <script src="./medix-main.js?v=golden-guidance-10" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11423,6 +11423,36 @@ html[data-theme="light"] .study-timer-section .timer-stat{
  .study-timer-section .golden-rhythm-item strong{font-size:10px!important}
  .study-timer-section .golden-rhythm-item em{font-size:9px!important}
  .study-timer-section .golden-rhythm-dot{font-size:10px!important}
+}
+
+
+/* GOLDEN FOCUS — concise premium focus guidance */
+.study-timer-section .timer-cycle-info{
+ width:fit-content!important;max-width:min(100%,760px)!important;
+ min-height:0!important;margin:5px auto 14px!important;
+ padding:9px 17px!important;display:flex!important;
+ flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:10px!important;flex-wrap:nowrap!important;
+ border:1px solid rgba(224,190,116,.20)!important;border-radius:999px!important;
+ background:linear-gradient(105deg,rgba(224,190,116,.065),rgba(255,255,255,.018),rgba(224,190,116,.045))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 5px 16px rgba(0,0,0,.10)!important;
+ color:rgba(241,229,205,.78)!important;font-size:11px!important;
+ font-weight:600!important;line-height:1.55!important;text-align:center!important;
+}
+.study-timer-section .timer-cycle-info>i{
+ flex:0 0 auto!important;color:#dfbd72!important;font-size:12px!important;
+ filter:drop-shadow(0 0 6px rgba(224,190,116,.22));
+}
+.study-timer-section .timer-cycle-info>span{
+ display:block!important;white-space:normal!important;
+}
+@media(max-width:600px){
+ .study-timer-section .timer-cycle-info{
+  width:100%!important;max-width:100%!important;margin:4px auto 11px!important;
+  padding:8px 11px!important;border-radius:13px!important;
+  gap:8px!important;font-size:10px!important;line-height:1.5!important;
+ }
+ .study-timer-section .timer-cycle-info>i{font-size:11px!important}
 }
 
 </style>
