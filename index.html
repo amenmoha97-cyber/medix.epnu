@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-responsive-mobile-header-15" defer></script>
+    <script src="./medix-main.js?v=golden-compact-premium-controls-16" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11774,6 +11774,64 @@ html[data-theme="light"] .study-timer-section .timer-stat{
  .study-timer-section .timer-modes .focus-settings>summary{font-size:8px!important}
  .study-timer-section .timer-display-wrap{width:70vw!important;height:70vw!important}
  .study-timer-section .timer-display #timerTime{font-size:clamp(45px,12vw,56px)!important}
+}
+
+
+/* GOLDEN FOCUS — refined compact premium controls, desktop + mobile */
+.study-timer-section .timer-controls{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-wrap:wrap!important;gap:10px!important;margin:0 auto 15px!important;
+}
+.study-timer-section .timer-controls .timer-btn{
+ flex:0 1 auto!important;min-width:104px!important;min-height:46px!important;
+ padding:9px 18px!important;border-radius:13px!important;
+ font-size:13px!important;font-weight:800!important;letter-spacing:.01em!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;
+ border:1px solid rgba(235,205,139,.27)!important;
+ background:linear-gradient(145deg,rgba(49,48,43,.96),rgba(23,24,23,.98))!important;
+ color:#f0dba9!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.22),0 5px 14px rgba(0,0,0,.2)!important;
+ transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,filter .18s ease!important;
+}
+.study-timer-section .timer-controls .timer-btn:hover{
+ transform:translateY(-1px)!important;border-color:rgba(242,215,158,.58)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 18px rgba(0,0,0,.25),0 0 13px rgba(221,184,103,.09)!important;
+ filter:brightness(1.06)!important;
+}
+.study-timer-section .timer-controls .timer-btn:active{transform:translateY(0) scale(.98)!important}
+.study-timer-section .timer-controls .timer-btn.primary{
+ min-width:116px!important;min-height:48px!important;padding:10px 22px!important;
+ border-color:rgba(255,239,198,.92)!important;color:#2b200d!important;
+ background:linear-gradient(135deg,#fff0c8 0%,#ebce88 52%,#d0a95d 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -2px 0 rgba(132,94,37,.16),0 7px 18px rgba(193,150,67,.2)!important;
+}
+.study-timer-section .timer-controls .timer-btn.primary:hover{
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.98),0 9px 22px rgba(193,150,67,.28),0 0 16px rgba(229,195,122,.13)!important;
+}
+.study-timer-section .timer-controls .timer-btn i{font-size:12px!important}
+@media(max-width:760px){
+ .study-timer-section .timer-controls{
+  width:100%!important;max-width:390px!important;margin-inline:auto!important;
+  gap:7px!important;flex-wrap:nowrap!important;
+ }
+ .study-timer-section .timer-controls .timer-btn{
+  flex:1 1 0!important;min-width:0!important;max-width:none!important;
+  min-height:41px!important;padding:7px 5px!important;
+  border-radius:11px!important;font-size:11px!important;gap:5px!important;
+ }
+ .study-timer-section .timer-controls .timer-btn.primary{
+  flex:1.08 1 0!important;min-width:0!important;min-height:44px!important;
+  padding:8px 6px!important;
+ }
+ .study-timer-section .timer-controls .timer-btn i{font-size:10px!important}
+}
+@media(max-width:360px){
+ .study-timer-section .timer-controls{gap:5px!important}
+ .study-timer-section .timer-controls .timer-btn{font-size:10px!important;padding-inline:3px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .study-timer-section .timer-controls .timer-btn{transition:none!important}
 }
 
 </style>
