@@ -1867,7 +1867,7 @@ function renderDashboardLastOpened(){
         const TIMER_DURATIONS = { focus: 50 * 60, short: 10 * 60, long: 30 * 60 };
         const FOCUS_DEFAULTS = {focus:50, short:10, long:30, cycles:4, auto:true};
         const TIMER_LABELS = {
-            focus: 'Focus Time · وقت التركيز',
+            focus: 'GOLDEN FOCUS · وقت التركيز',
             short: 'Short Break · راحة قصيرة',
             long:  'Long Break · راحة طويلة'
         };
