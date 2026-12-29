@@ -1145,13 +1145,13 @@ function renderDashboardLastOpened(){
             // Persist the exact playback position before unloading the media element.
             mxSaveAudioPosition();
             ++mxAudioRequest;
-            mxClearMediaSession();
             if (audioEl) {
                 audioEl.pause();
                 mxSaveAudioPosition();
                 audioEl.removeAttribute('src');
                 audioEl.load();
             }
+            mxClearMediaSession();
             mxStopAudioVisualizer();
             if(mxOfflineAudioUrl){URL.revokeObjectURL(mxOfflineAudioUrl);mxOfflineAudioUrl='';}
             document.getElementById('audioPlayerModal').style.display = 'none';
