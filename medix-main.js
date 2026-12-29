@@ -792,15 +792,31 @@ document.addEventListener('click', event => {
         function getLastOpened() {
             try { const r = localStorage.getItem('nova_last_opened:'+getUserKey()); const item = r ? JSON.parse(r) : null; if(item?.storagePath)rememberMedixDownload(item.url,item.storagePath); return item && !/^B(?:1|6)$/i.test(item.block || '') ? item : null; } catch (e) { return null; }
         }
-        function renderDashboardLastOpened(){
+        function mxResumeLabel(file){
+  if(file.storagePath)rememberMedixDownload(file.url,file.storagePath);
+  if(file.fileType==='audio'||isAudioUrl(file.url)){
+    const state=mxGetAudioState(file.url);
+    return state?.position>0 ? 'من '+formatAudioTime(state.position) : '';
+  }
+  const pos=window.getMedixReadingPosition?.(file.url);
+  return pos?.page ? 'صفحة '+pos.page+(pos.total?' من '+pos.total:'') : '';
+}
+function mxRefreshResume(){
+  window.mxStudyPlan?.();
+  if(document.getElementById('homeSection')?.classList.contains('active') && getUserKey()!=='guest'){
+    renderDashboardLastOpened();
+    renderMedixSmartDashboard();
+  }
+}
+function renderDashboardLastOpened(){
             const card=document.getElementById('dashResumeLastFile');
             if(!card)return;
             const item=getLastOpened();
-            if(!item||!item.url){card.hidden=true;return;}
+            if(!item?.url||!mxBlockCanOpen(item.block)||!mxResourceCanOpen(item.url)){card.hidden=true;return;}
             const name=document.getElementById('dashResumeLastFileName');
             const meta=document.getElementById('dashResumeLastFileMeta');
             if(name)name.textContent=item.name||'آخر ملف فتحته';
-            if(meta)meta.textContent=[item.subject,item.block,item.fileType==='audio'?'تسجيل صوتي':item.fileType==='pdf'?'ملف PDF':'ملف دراسي'].filter(Boolean).join(' · ');
+            if(meta)meta.textContent=[mxResumeLabel(item),item.subject,item.block,item.fileType==='audio'?'تسجيل صوتي':item.fileType==='pdf'?'ملف PDF':'ملف دراسي'].filter(Boolean).join(' · ');
             card.hidden=false;
         }
         function openLastOpenedFromDashboard(){
@@ -986,7 +1002,7 @@ document.addEventListener('click', event => {
         async function openAudioPlayer(url, name, subject, block, type, subType, event) {
             if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;
             if (event) { event.preventDefault(); event.stopPropagation(); }
-            mxSaveAudioPosition();
+            if(audioEl?.src)closeAudioPlayer(false);
             const modal = document.getElementById('audioPlayerModal');
             modal.style.display = 'flex';
             modal.querySelector('.audio-player-body').scrollTop = 0;
@@ -997,7 +1013,7 @@ document.addEventListener('click', event => {
             audioEl = document.getElementById('novaAudioPlayer');
             // Set CORS mode before assigning the remote media URL so Web Audio can analyse it.
             audioEl.crossOrigin = 'anonymous';
-            medixCurrentAudioDownload = {url,name};window.mxAudioBlock=block;
+            medixCurrentAudioDownload = {url,name,owner:getUserKey()};window.mxAudioBlock=block;
             const request=++mxAudioRequest;
             let driveRetries=0;
             audioEl.onerror=async()=>{
@@ -1020,7 +1036,7 @@ document.addEventListener('click', event => {
                 target=blob?(mxOfflineAudioUrl=URL.createObjectURL(blob)):await window.mxFreshFileUrl(url);
             }catch(error){
                 const blob=await window.medixOfflineBlob?.(url);
-                if(!blob){console.warn(error);return;}
+                if(!blob){if(request===mxAudioRequest){closeAudioPlayer();alert('تعذّر فتح التسجيل. حاول مرة تانية.')}console.warn(error);return;}
                 target=mxOfflineAudioUrl=URL.createObjectURL(blob);
             }
             if(request!==mxAudioRequest||modal.style.display!=="flex")return;
@@ -1068,12 +1084,12 @@ document.addEventListener('click', event => {
                 const stamp=document.getElementById('audioNoteTimestamp');if(stamp)stamp.textContent='عند '+formatAudioTime(audioEl.currentTime);
             };
             audioEl.onseeked=()=>{if(audioEl.src){mxSaveAudioPosition();mxUpdateAudioMini();}};
-            audioEl.onended = () => { document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; mxStopAudioVisualizer(); };
-            audioEl.onplay = () => {
+            audioEl.onended = () => { mxSaveAudioPosition();mxUpdateAudioMini(); document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; mxStopAudioVisualizer(); };
+            audioEl.onplay = () => { mxUpdateAudioMini();
                 document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
                 mxStartAudioVisualizer();
             };
-            audioEl.onpause = () => {
+            audioEl.onpause = () => { mxSaveAudioPosition();mxUpdateAudioMini();
                 document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
                 mxStopAudioVisualizer();
             };
@@ -1082,7 +1098,7 @@ document.addEventListener('click', event => {
             setLastOpened({ url, name, subject, block, type, subType, fileType: 'audio' });
             updateAudioStatusButtons();
         }
-        function closeAudioPlayer() {
+        function closeAudioPlayer(refresh=true) {
             // Persist the exact playback position before unloading the media element.
             mxSaveAudioPosition();
             ++mxAudioRequest;
@@ -1096,22 +1112,24 @@ document.addEventListener('click', event => {
             if(mxOfflineAudioUrl){URL.revokeObjectURL(mxOfflineAudioUrl);mxOfflineAudioUrl='';}
             document.getElementById('audioPlayerModal').style.display = 'none';
             document.getElementById('audioMiniPlayer')?.classList.remove('active');
+            if(refresh&&medixCurrentAudioDownload?.owner===getUserKey())mxRefreshResume();
+            medixCurrentAudioDownload=null;
         }
         function mxAudioKeyPart(value){let h=2166136261;const v=String(value||'');for(let i=0;i<v.length;i++){h^=v.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'_'+v.length;}
-        function mxAudioStateKey(url){return 'medix_audio_state:'+getUserKey()+':'+mxAudioKeyPart(url);}
-        function mxGetAudioState(url){try{return JSON.parse(localStorage.getItem(mxAudioStateKey(url))||'null')}catch(e){return null}}
+        function mxAudioStateKey(url){return 'medix_audio_state:'+getUserKey()+':'+mxAudioKeyPart(medixResourceKey(url));}
+        function mxGetAudioState(url){try{return JSON.parse(localStorage.getItem(mxAudioStateKey(url))||localStorage.getItem('medix_audio_state:'+getUserKey()+':'+mxAudioKeyPart(url))||'null')}catch(e){return null}}
         function mxSaveAudioPosition(){
             const url=medixCurrentAudioDownload?.url;
-            if(!url||!audioEl||!audioEl.src)return;
+            if(!url||!audioEl?.src||!audioEl.readyState||medixCurrentAudioDownload.owner!==getUserKey()||getUserKey()==='guest')return;
             try{
                 const old=mxGetAudioState(url)||{};
-                const position=Number.isFinite(audioEl.currentTime)?Math.max(0,audioEl.currentTime):Number(old.position)||0;
+                const position=audioEl.ended?0:Number.isFinite(audioEl.currentTime)?Math.max(0,audioEl.currentTime):Number(old.position)||0;
                 localStorage.setItem(mxAudioStateKey(url),JSON.stringify({...old,position,duration:Number(audioEl.duration)||old.duration||0,playbackSpeed:Number(audioEl.playbackRate)||1,loopAB:mxAudioLoopState||null,updatedAt:Date.now()}));
             }catch(e){}
         }
         window.addEventListener('pagehide',mxSaveAudioPosition);
         document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')mxSaveAudioPosition();});
-        function minimizeAudioPlayer(){if(!audioEl||!audioEl.src)return;mxSaveAudioPosition();document.getElementById('audioPlayerModal').style.display='none';document.getElementById('audioMiniPlayer').classList.add('active');mxUpdateAudioMini();}
+        function minimizeAudioPlayer(){if(!audioEl?.src)return closeAudioPlayer();mxSaveAudioPosition();document.getElementById('audioPlayerModal').style.display='none';document.getElementById('audioMiniPlayer').classList.add('active');mxUpdateAudioMini();mxRefreshResume();}
         function restoreAudioPlayer(){if(!audioEl||!audioEl.src)return;document.getElementById('audioMiniPlayer').classList.remove('active');document.getElementById('audioPlayerModal').style.display='flex';}
         function mxUpdateAudioMini(){const mini=document.getElementById('audioMiniPlayer');if(!mini||!audioEl?.src)return;document.getElementById('audioMiniTitle').textContent=document.getElementById('audioTitle')?.textContent||'التسجيل الصوتي';document.getElementById('audioMiniSubtitle').textContent=document.getElementById('audioSubtitle')?.textContent||'MEDIX';document.getElementById('audioMiniPlayBtn').innerHTML=audioEl.paused?'<i class="fa-solid fa-play"></i>':'<i class="fa-solid fa-pause"></i>';const pct=audioEl.duration?Math.max(0,Math.min(100,audioEl.currentTime/audioEl.duration*100)):0;const fill=document.getElementById('audioMiniProgressFill');if(fill)fill.style.width=pct+'%';const time=document.getElementById('audioMiniTime');if(time)time.textContent=formatAudioTime(audioEl.currentTime||0)+' / '+formatAudioTime(audioEl.duration||0);}
         function mxAudioNotesKey(url){return 'medix_audio_notes:'+getUserKey()+':'+mxAudioKeyPart(url);}
@@ -1424,6 +1442,7 @@ document.addEventListener('click', event => {
         function closePDFViewer() {
             setMedixPdfSource('');
             document.getElementById('pdfViewerModal').style.display = 'none';
+            mxRefreshResume();
         }
 
         function initCarousel() {
@@ -3080,7 +3099,7 @@ function medixRestorePendingViewer(){
   const seen=new Set();recent=recent.filter(f=>{const k=medixResourceKey(f.url);if(seen.has(k))return false;seen.add(k);return true}).slice(0,3);
   recentHost.replaceChildren();
   if(!recent.length){const e=document.createElement('p');e.className='medix-smart-empty';e.textContent='لسه مفيش ملفات اتفتحت مؤخرًا. افتح أول محاضرة وهتظهر هنا.';recentHost.append(e);}
-  recent.forEach(file=>{const b=document.createElement('button');b.type='button';b.className='medix-recent-learning';const icon=document.createElement('span');icon.className='medix-recent-icon';const glyph=document.createElement('i');glyph.className='fa-solid '+(isAudioUrl(file.url)||file.fileType==='audio'?'fa-headphones':file.fileType==='record'?'fa-microphone-lines':'fa-file-pdf');icon.append(glyph);const copy=document.createElement('span');copy.className='medix-recent-copy';const title=document.createElement('strong');title.textContent=file.name||'ملف دراسي';const meta=document.createElement('small');meta.textContent=[file.subject,file.block,file.type||file.subType].filter(Boolean).join(' · ');copy.append(title,meta);const arrow=document.createElement('i');arrow.className='fa-solid fa-arrow-up-left';b.append(icon,copy,arrow);b.onclick=()=>openMedixFeatureFile(file);recentHost.append(b);});
+  recent.forEach(file=>{const b=document.createElement('button');b.type='button';b.className='medix-recent-learning';const icon=document.createElement('span');icon.className='medix-recent-icon';const glyph=document.createElement('i');glyph.className='fa-solid '+(isAudioUrl(file.url)||file.fileType==='audio'?'fa-headphones':file.fileType==='record'?'fa-microphone-lines':'fa-file-pdf');icon.append(glyph);const copy=document.createElement('span');copy.className='medix-recent-copy';const title=document.createElement('strong');title.textContent=file.name||'ملف دراسي';const meta=document.createElement('small');meta.textContent=[mxResumeLabel(file),file.subject,file.block,file.type||file.subType].filter(Boolean).join(' · ');copy.append(title,meta);const arrow=document.createElement('i');arrow.className='fa-solid fa-arrow-up-left';b.append(icon,copy,arrow);b.onclick=()=>openMedixFeatureFile(file);recentHost.append(b);});
  }
  if(subjectHost){
   subjectHost.replaceChildren();const subjects=(Array.isArray(coreSubjects)?coreSubjects:[]).map(s=>({subject:s,progress:computeSubjectProgress(s.name)})).filter(x=>x.progress>0).sort((a,b)=>b.progress-a.progress).slice(0,3);
@@ -3090,6 +3109,7 @@ function medixRestorePendingViewer(){
 }
 
 function renderHomeOverview() {
+            window.mxStudyPlan?.();
             renderDashboardLastOpened();
             renderMedixSmartDashboard();
             updateDashboardStats();
@@ -3154,7 +3174,7 @@ function renderHomeOverview() {
         document.addEventListener("click", function(e) {
             if (e.target.classList.contains("modal")) {
                 const id = e.target.id;
-                if (id === "audioPlayerModal") closeAudioPlayer();
+                if (id === "audioPlayerModal") minimizeAudioPlayer();
                 else if (id === "pdfViewerModal") closePDFViewer();
                 else e.target.style.display = "none";
             }
@@ -3163,7 +3183,7 @@ function renderHomeOverview() {
             if (e.key !== "Escape") return;
             const audio = document.getElementById("audioPlayerModal");
             const pdf = document.getElementById("pdfViewerModal");
-            if (audio && audio.style.display === "flex") { closeAudioPlayer(); return; }
+            if (audio && audio.style.display === "flex") { minimizeAudioPlayer(); return; }
             if (pdf && pdf.style.display === "flex") { closePDFViewer(); return; }
         });
 
