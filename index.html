@@ -2347,7 +2347,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                     <div class="focus-heading"><span class="focus-eyebrow">YOUR PERSONAL PRODUCTIVITY SPACE</span><h3><i class="fa-solid fa-gem" aria-hidden="true"></i> GOLDEN FOCUS</h3></div>
                     <p class="timer-cycle-info" id="focusCycleInfo"></p>
                     <details class="medix-alarm-settings focus-settings">
-                        <summary><i class="fa-solid fa-sliders"></i> إعدادات GOLDEN FOCUS</summary>
+                        <summary aria-label="إعدادات GOLDEN FOCUS"><i class="fa-solid fa-sliders"></i><span>الإعدادات</span></summary>
                         <form id="focusSettingsForm" onsubmit="event.preventDefault(); saveFocusSettings();">
                             <label>التركيز بالدقائق <input id="focusMinutes" type="number" min="1" max="180" required></label>
                             <label>الراحة القصيرة <input id="shortMinutes" type="number" min="1" max="60" required></label>
@@ -2554,7 +2554,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-rhythm-luxury-7" defer></script>
+    <script src="./medix-main.js?v=golden-settings-pill-8" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11338,6 +11338,50 @@ html[data-theme="light"] .study-timer-section .timer-stat{
  .study-timer-section .golden-rhythm-separator{display:none!important}
  .study-timer-section .golden-rhythm-item strong{font-size:15px!important}
  .study-timer-section .golden-rhythm-item em{font-size:9px!important}
+}
+
+
+/* GOLDEN FOCUS — discreet luxury settings control */
+.study-timer-section .focus-settings:not([open]){
+ width:max-content!important;max-width:100%!important;
+ margin:0 0 13px auto!important;
+ padding:0!important;border-radius:999px!important;
+ border:1px solid rgba(226,193,119,.25)!important;
+ background:linear-gradient(120deg,rgba(232,199,126,.075),rgba(255,255,255,.018))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 5px 16px rgba(0,0,0,.12)!important;
+}
+.study-timer-section .focus-settings:not([open])>summary{
+ min-height:34px!important;padding:7px 13px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;border:0!important;border-radius:999px!important;
+ color:rgba(242,218,166,.88)!important;font-size:11px!important;
+ font-weight:800!important;line-height:1!important;white-space:nowrap!important;
+}
+.study-timer-section .focus-settings:not([open])>summary i{
+ color:#e4c477!important;font-size:11px!important;
+}
+.study-timer-section .focus-settings:not([open])>summary::after{
+ font-size:9px!important;opacity:.72!important;margin-inline-start:2px!important;
+}
+.study-timer-section .focus-settings[open]{
+ display:block!important;width:min(100%,920px)!important;
+ margin:0 auto 15px!important;padding:0 15px 13px!important;
+ border-radius:17px!important;
+}
+.study-timer-section .focus-settings[open]>summary{
+ min-height:39px!important;padding:9px 3px!important;
+ justify-content:flex-start!important;font-size:12px!important;
+}
+@media(max-width:600px){
+ .study-timer-section .focus-settings:not([open]){
+  margin:0 0 11px auto!important;
+ }
+ .study-timer-section .focus-settings:not([open])>summary{
+  min-height:32px!important;padding:6px 11px!important;font-size:10px!important;
+ }
+ .study-timer-section .focus-settings[open]{
+  width:100%!important;padding:0 10px 11px!important;margin-bottom:12px!important;
+ }
 }
 
 </style>
