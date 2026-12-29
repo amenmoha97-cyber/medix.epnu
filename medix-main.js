@@ -2729,12 +2729,84 @@ function medixRestorePendingViewer(){
             fieldEl.classList.add("error");
             setTimeout(() => fieldEl.classList.remove("error"), 550);
         }
-        function animatePasswordSlopeDrop(fieldEl) {
-            if (!fieldEl) return;
-            fieldEl.classList.remove("password-slope-drop");
-            void fieldEl.offsetWidth;
-            fieldEl.classList.add("password-slope-drop");
-            setTimeout(() => fieldEl.classList.remove("password-slope-drop"), 900);
+        function animateLoginDots(input, success) {
+            const field = input.parentElement;
+            const count = input.value.length;
+            if (!count || !input.animate) return;
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const css = getComputedStyle(input);
+            const right = parseFloat(css.paddingRight) + input.clientLeft;
+            const width = input.clientWidth - right - Math.max(44, parseFloat(css.paddingLeft));
+            if (width < 32) return;
+            const layer = document.createElement("span");
+            layer.setAttribute("aria-hidden", "true");
+            layer.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;z-index:1";
+            const mask = document.createElement("style");
+            mask.textContent = "#loginPassword.mx-masked{color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent!important;text-shadow:none!important}";
+            layer.append(mask);
+            field.append(layer);
+            input.classList.add("mx-masked");
+            let timer;
+            function clean() {
+                clearTimeout(timer);
+                input.classList.remove("mx-masked");
+                layer.remove();
+                input.removeEventListener("input", clean);
+                field.removeEventListener("pointerdown", clean);
+            }
+            input.addEventListener("input", clean);
+            field.addEventListener("pointerdown", clean);
+            timer = setTimeout(clean, success ? 10000 : 890);
+            if (!success) {
+                input.value = "";
+                input.focus({preventScroll:true});
+            }
+            try {
+                const center = input.offsetWidth / 2;
+                const start = input.offsetWidth - right;
+                const pitch = parseFloat(css.fontSize) * .56;
+                const n = Math.min(count, Math.floor(width / pitch), 64);
+                const point = (x,y,scale=1) => "translate3d("+x+"px,"+y+"px,0) scale("+scale+")";
+                function part(style) {
+                    const el = document.createElement("span");
+                    el.style.cssText = "position:absolute;left:0;top:50%;border-radius:50%;" + style;
+                    layer.append(el);
+                    return el;
+                }
+                const green = "#41df91", red = "#ff7676";
+                const rail = part("height:2px;left:12px;right:12px;top:auto;bottom:5px;background:"+(success?green:red)+";box-shadow:0 0 8px currentColor;color:"+(success?green:red));
+                if (!reduced) {
+                    rail.animate([{transform:"scaleX(.1)",opacity:0},{transform:success?"scaleX(1)":"rotate(-2deg)",opacity:1,offset:.12},{transform:success?"none":"rotate(-2deg)",opacity:1,offset:.75},{opacity:0}],{duration:success?680:855,fill:"both"});
+                    const y = input.offsetHeight/2 - 9;
+                    for (let i=0;i<n;i++) {
+                        const x = start - (i+.5)*pitch;
+                        const dot = part("width:6px;height:6px;margin:-3px;background:"+css.color);
+                        const delay = (n-1-i)/Math.max(n-1,1);
+                        if (success) {
+                            dot.animate([
+                                {transform:point(x,0)},
+                                {transform:point((x+center)/2,-6),background:green,offset:.45},
+                                {transform:point(center,0,.5),background:green}
+                            ],{duration:305,delay:delay*72,easing:"cubic-bezier(.42,0,.45,1)",fill:"both"});
+                        } else {
+                            const floor = y - (x-center)*.035;
+                            dot.animate([
+                                {transform:point(x,0),easing:"ease-in"},
+                                {transform:point(x,floor),background:red,offset:.23,easing:"ease-out"},
+                                {transform:point(x*.95,floor-4),background:red,offset:.32,easing:"ease-in"},
+                                {transform:point(15,y+center*.035),background:red,offset:.82},
+                                {transform:point(-3,y+32,.7),background:red,opacity:0}
+                            ],{duration:520,delay:delay*310,fill:"both"});
+                        }
+                    }
+                }
+                if (success) {
+                    const mark = part("left:50%;width:18px;height:18px;margin:-9px;display:grid;place-items:center;background:radial-gradient(circle at 35% 20%,#87f6b7,#2ad684 68%);box-shadow:0 0 0 4px #41df911a,0 0 16px #41df9166");
+                    mark.innerHTML = '<svg width="13" height="13" viewBox="0 0 16 16"><path d="M3 8l3 3 7-7" fill="none" stroke="#083b25" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    if (!reduced) mark.animate([{transform:"scale(0)"},{transform:"scale(1.16)",offset:.7},{transform:"scale(1)"}],{delay:280,duration:205,fill:"both"});
+                }
+            } catch { clean(); }
+            return clean;
         }
         function markFieldSuccess(fieldEl) {
             if (!fieldEl) return;
@@ -2895,9 +2967,11 @@ function medixRestorePendingViewer(){
         document.getElementById("loginForm").addEventListener("submit", async function(e) {
             e.preventDefault();
             const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-            const password = document.getElementById("loginPassword").value;
+            const input = document.getElementById("loginPassword");
+            const password = input.value;
             const alertBox = document.getElementById("loginAlert");
             const btn = document.getElementById("loginSubmitBtn");
+            if (btn.disabled) return;
             const showErr = (msg, ok = false) => {
                 alertBox.innerText = msg;
                 alertBox.className = "alert-msg" + (ok ? " success" : "");
@@ -2909,7 +2983,7 @@ function medixRestorePendingViewer(){
                 return showErr("أدخل البريد الإلكتروني وكلمة السر.");
             }
             if (!isValidEmail(email)) return showErr("أدخل بريدًا إلكترونيًا صحيحًا.");
-            showErr("جارٍ التحقق...");
+            alertBox.style.display = "none";
             alertBox.className = "alert-msg";
             medixSetLoginJourney("loading");
             setBtnLoading(btn, true);
@@ -2918,18 +2992,33 @@ function medixRestorePendingViewer(){
                 if (authError || !authData || !authData.user) {
                     setBtnLoading(btn, false);
                     medixSetLoginJourney("hide");
-                    const passwordField = document.getElementById("loginPassword").closest(".auth-field");
-                    shakeField(passwordField);
-                    animatePasswordSlopeDrop(passwordField);
+                    if (authError?.code === "invalid_credentials" || authError?.message === "Invalid login credentials") {
+                        if (input.value === password) animateLoginDots(input, false);
+                    } else {
+                        return showErr("تعذّر التحقق من بيانات الدخول. حاول مرة أخرى بعد قليل.");
+                    }
                     return showErr("البريد الإلكتروني أو كلمة السر غير صحيحة.");
                 }
                 const { data: profile } = await supabaseClient.from("profiles").select("full_name,email").eq("id", authData.user.id).maybeSingle();
                 const displayName = (profile && profile.full_name) ? profile.full_name : (authData.user.user_metadata?.full_name || email);
                 localStorage.setItem("nova_active_user", JSON.stringify({name: displayName, email, supabaseId: authData.user.id}));
-                setBtnLoading(btn, false);
+                btn.classList.remove("loading");
                 medixSetLoginJourney("success");
                 setBtnSuccess(btn);
-                setTimeout(() => { showMainApp(displayName); }, 700);
+                let finish;
+                try {
+                    if (input.value === password) finish = animateLoginDots(input, true);
+                    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+                        await new Promise(resolve => setTimeout(resolve, 650));
+                    await showMainApp(displayName);
+                } finally {
+                    if (finish) finish();
+                    btn.disabled = false;
+                    btn.classList.remove("success");
+                    btn.querySelector("span").textContent = "تسجيل الدخول";
+                    btn.querySelector("i").className = "fa-solid fa-right-to-bracket";
+                    medixSetLoginJourney("hide");
+                }
             } catch (err) {
                 console.error(err);
                 setBtnLoading(btn, false);
