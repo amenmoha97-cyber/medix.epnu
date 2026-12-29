@@ -2554,7 +2554,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-settings-pill-8" defer></script>
+    <script src="./medix-main.js?v=golden-rhythm-compact-9" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11382,6 +11382,47 @@ html[data-theme="light"] .study-timer-section .timer-stat{
  .study-timer-section .focus-settings[open]{
   width:100%!important;padding:0 10px 11px!important;margin-bottom:12px!important;
  }
+}
+
+
+/* GOLDEN FOCUS — ultra-compact rhythm hint */
+.study-timer-section .timer-cycle-info{
+ width:fit-content!important;max-width:100%!important;
+ min-height:0!important;margin:4px auto 13px!important;padding:0 8px!important;
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:center!important;flex-wrap:wrap!important;
+ gap:7px!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+.study-timer-section .golden-rhythm-item{
+ display:inline-flex!important;flex-direction:row!important;align-items:baseline!important;
+ justify-content:center!important;gap:4px!important;min-width:0!important;
+ white-space:nowrap!important;
+}
+.study-timer-section .golden-rhythm-item strong{
+ display:inline-flex!important;align-items:baseline!important;gap:1px!important;
+ color:rgba(236,207,145,.9)!important;font-size:11px!important;font-weight:850!important;
+ line-height:1.2!important;font-variant-numeric:tabular-nums!important;
+}
+.study-timer-section .golden-rhythm-item strong small{
+ color:rgba(229,202,151,.62)!important;font-size:8px!important;
+}
+.study-timer-section .golden-rhythm-item em{
+ color:rgba(235,228,211,.66)!important;font-style:normal!important;
+ font-size:10px!important;font-weight:600!important;line-height:1.2!important;
+}
+.study-timer-section .golden-rhythm-dot{
+ color:rgba(220,187,116,.48)!important;font-size:12px!important;line-height:1!important;
+}
+@media(max-width:600px){
+ .study-timer-section .timer-cycle-info{
+  width:100%!important;margin:3px auto 11px!important;padding:0 3px!important;
+  gap:5px!important;
+ }
+ .study-timer-section .golden-rhythm-item{gap:3px!important}
+ .study-timer-section .golden-rhythm-item strong{font-size:10px!important}
+ .study-timer-section .golden-rhythm-item em{font-size:9px!important}
+ .study-timer-section .golden-rhythm-dot{font-size:10px!important}
 }
 
 </style>
