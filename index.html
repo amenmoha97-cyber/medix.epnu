@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-compact-premium-controls-16" defer></script>
+    <script src="./medix-main.js?v=golden-settings-visible-fix-17" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11832,6 +11832,54 @@ html[data-theme="light"] .study-timer-section .timer-stat{
 }
 @media(prefers-reduced-motion:reduce){
  .study-timer-section .timer-controls .timer-btn{transition:none!important}
+}
+
+
+/* GOLDEN FOCUS — keep settings visible when expanded; no clipped floating panel */
+.study-timer-section .timer-modes{
+ position:relative!important;overflow:visible!important;
+}
+.study-timer-section .timer-modes .focus-settings{
+ position:relative!important;align-self:stretch!important;
+ min-width:0!important;
+}
+.study-timer-section .timer-modes .focus-settings[open]{
+ position:relative!important;top:auto!important;left:auto!important;right:auto!important;
+ bottom:auto!important;transform:none!important;
+ grid-column:1 / -1!important;grid-row:auto!important;
+ display:block!important;width:100%!important;max-width:100%!important;
+ margin:7px 0 0!important;padding:0 14px 14px!important;
+ overflow:visible!important;
+ border:1px solid rgba(226,193,119,.34)!important;border-radius:15px!important;
+ background:linear-gradient(145deg,rgba(39,37,30,.98),rgba(17,19,19,.99))!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+.study-timer-section .timer-modes .focus-settings[open]>summary{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;top:auto!important;left:auto!important;
+ width:100%!important;height:38px!important;min-height:38px!important;
+ justify-content:flex-start!important;padding:7px 2px!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;
+}
+.study-timer-section .timer-modes .focus-settings[open] form#focusSettingsForm{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:10px!important;width:100%!important;max-width:100%!important;
+ padding:9px 0 0!important;margin:0!important;
+}
+.study-timer-section .timer-modes .focus-settings[open] #focusSettingsStatus{
+ display:block!important;grid-column:1/-1!important;
+}
+@media(max-width:760px){
+ .study-timer-section .timer-modes .focus-settings[open]{
+  grid-column:1/-1!important;width:100%!important;max-width:100%!important;
+  margin:6px 0 0!important;padding:0 10px 11px!important;
+ }
+ .study-timer-section .timer-modes .focus-settings[open] form#focusSettingsForm{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+ }
+ .study-timer-section .timer-modes .focus-settings[open]>summary{
+  height:34px!important;min-height:34px!important;
+ }
 }
 
 </style>
