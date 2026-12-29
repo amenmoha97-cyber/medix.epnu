@@ -2554,7 +2554,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-guidance-10" defer></script>
+    <script src="./medix-main.js?v=golden-settings-centered-11" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11453,6 +11453,33 @@ html[data-theme="light"] .study-timer-section .timer-stat{
   gap:8px!important;font-size:10px!important;line-height:1.5!important;
  }
  .study-timer-section .timer-cycle-info>i{font-size:11px!important}
+}
+
+
+/* GOLDEN FOCUS settings — centered with the timer controls, not detached at page edge */
+.study-timer-section .focus-settings:not([open]){
+ position:relative!important;
+ display:table!important;
+ width:max-content!important;max-width:100%!important;
+ margin:0 auto 16px!important;
+ inset:auto!important;float:none!important;
+}
+.study-timer-section .focus-settings:not([open])>summary{
+ min-height:32px!important;padding:6px 14px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;
+}
+.study-timer-section .focus-settings[open]{
+ position:relative!important;inset:auto!important;
+ width:min(100%,920px)!important;margin:0 auto 16px!important;
+}
+@media(max-width:600px){
+ .study-timer-section .focus-settings:not([open]){
+  margin:0 auto 13px!important;
+ }
+ .study-timer-section .focus-settings[open]{
+  width:100%!important;margin:0 auto 13px!important;
+ }
 }
 
 </style>
