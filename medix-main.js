@@ -1890,7 +1890,18 @@ function renderDashboardLastOpened(){
         function updateFocusLabels() {
             const f = TIMER_DURATIONS.focus / 60, s = TIMER_DURATIONS.short / 60, l = TIMER_DURATIONS.long / 60;
             const info = document.getElementById('focusCycleInfo');
-            if (info) info.textContent = '' + f + ' دقيقة تركيز · ' + s + ' دقيقة راحة · ' + l + ' دقيقة راحة طويلة بعد ' + LONG_BREAK_EVERY + ' جلسات';
+            if (info) {
+                info.innerHTML = '<span class="golden-rhythm-kicker"><i class="fa-solid fa-sparkles" aria-hidden="true"></i> YOUR FOCUS RHYTHM</span>' +
+                    '<span class="golden-rhythm-items" dir="rtl">' +
+                    '<span class="golden-rhythm-item"><strong dir="ltr">' + f + '<small> MIN</small></strong><em>تركيز عميق</em></span>' +
+                    '<span class="golden-rhythm-separator" aria-hidden="true"></span>' +
+                    '<span class="golden-rhythm-item"><strong dir="ltr">' + s + '<small> MIN</small></strong><em>استراحة قصيرة</em></span>' +
+                    '<span class="golden-rhythm-separator" aria-hidden="true"></span>' +
+                    '<span class="golden-rhythm-item"><strong dir="ltr">' + l + '<small> MIN</small></strong><em>استعادة طويلة</em></span>' +
+                    '<span class="golden-rhythm-separator" aria-hidden="true"></span>' +
+                    '<span class="golden-rhythm-item"><strong dir="ltr">' + LONG_BREAK_EVERY + '<small> SESSIONS</small></strong><em>قبل الاستراحة الطويلة</em></span>' +
+                    '</span>';
+            }
             const labels = {
                 focus:{name:'تركيز',duration:f},
                 short:{name:'راحة',duration:s},
