@@ -1892,13 +1892,8 @@ function renderDashboardLastOpened(){
             const info = document.getElementById('focusCycleInfo');
             if (info) {
                 info.innerHTML =
-                    '<span class="golden-rhythm-item"><strong dir="ltr">' + f + '<small>m</small></strong><em>تركيز</em></span>' +
-                    '<span class="golden-rhythm-dot" aria-hidden="true">·</span>' +
-                    '<span class="golden-rhythm-item"><strong dir="ltr">' + s + '<small>m</small></strong><em>راحة</em></span>' +
-                    '<span class="golden-rhythm-dot" aria-hidden="true">·</span>' +
-                    '<span class="golden-rhythm-item"><strong dir="ltr">' + l + '<small>m</small></strong><em>راحة طويلة</em></span>' +
-                    '<span class="golden-rhythm-dot" aria-hidden="true">·</span>' +
-                    '<span class="golden-rhythm-item"><strong dir="ltr">' + LONG_BREAK_EVERY + '</strong><em>جلسات لكل راحة طويلة</em></span>';
+                    '<i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>' +
+                    '<span>ابدأ بمهمة واحدة، أبعد المشتتات، وخذ استراحة بوعي… ثم عُد أقوى.</span>';
             }
             const labels = {
                 focus:{name:'تركيز',duration:f},
