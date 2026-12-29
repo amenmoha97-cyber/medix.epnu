@@ -4905,35 +4905,43 @@ function showMedixOfflineFile(r){
 async function medixSuperRefresh(){
  const button=document.getElementById('medixSuperRefresh');
  if(button?.disabled)return;
+ if(navigator.onLine===false){
+  if(window.novaToast)window.novaToast('لا يوجد اتصال بالإنترنت؛ لم يتم تنفيذ التحديث.','warn',4200);
+  return;
+ }
  if(button){button.disabled=true;button.classList.add('is-refreshing');button.setAttribute('aria-busy','true');}
  try{
-  // Preserve the exact workspace and scroll position; this refresh must not navigate away.
-  try{if(typeof medixSaveLastView==='function')medixSaveLastView();}catch(error){console.debug('MEDIX view state save skipped:',error);}
-  // Ask the service worker to check for a newer shell without deleting the active app cache.
+  // Save the exact active page/category and scroll position before a real reload.
+  try{if(typeof medixSaveLastView==='function')medixSaveLastView();}catch(error){console.warn('MEDIX workspace snapshot:',error);}
+  // Preserve the current audio timestamp as well.
+  try{if(typeof mxSaveAudioPosition==='function')mxSaveAudioPosition();}catch(error){console.debug('MEDIX audio snapshot skipped:',error);}
+  if(window.novaToast)window.novaToast('جارٍ تحديث MEDIX وتحميل أحدث نسخة…','info',1800);
+
+  // Check for a newer service worker. The worker uses network-first navigation,
+  // so the subsequent reload retrieves the latest GitHub Pages app shell.
   if('serviceWorker' in navigator){
-   const registrations=await navigator.serviceWorker.getRegistrations();
-   await Promise.all(registrations.map(registration=>registration.update().catch(error=>console.debug('MEDIX worker update skipped:',error))));
+   try{
+    const registrations=await navigator.serviceWorker.getRegistrations();
+    await Promise.all(registrations.map(registration=>registration.update().catch(error=>{
+     console.warn('MEDIX service-worker update check failed:',error);
+    })));
+    const installing=registrations.map(registration=>registration.installing).filter(Boolean);
+    if(installing.length){
+     await Promise.all(installing.map(worker=>new Promise(resolve=>{
+      if(worker.state==='activated'||worker.state==='redundant'){resolve();return;}
+      const done=()=>{if(worker.state==='activated'||worker.state==='redundant'){worker.removeEventListener('statechange',done);resolve();}};
+      worker.addEventListener('statechange',done);
+      setTimeout(()=>{worker.removeEventListener('statechange',done);resolve();},5000);
+     })));
+    }
+   }catch(error){console.warn('MEDIX worker refresh check skipped:',error);}
   }
-  if(navigator.onLine===false)throw new Error('أنت غير متصل بالإنترنت. لم يتم تحديث المحتوى.');
-  if(typeof naActive!=='undefined'&&naActive){
-   if(typeof mxRefreshVisible==='function')await mxRefreshVisible();
-   else if(typeof loadNOVAAdminFiles==='function')await loadNOVAAdminFiles();
-   if(typeof syncStudentProgressFromCloud==='function')await syncStudentProgressFromCloud();
-   if(typeof novaAnnouncementLoadForStudent==='function')await novaAnnouncementLoadForStudent();
-   if(typeof medixNotificationsRefresh==='function')await medixNotificationsRefresh();
-   // Refresh small widgets only when their section is currently open.
-   const activeSection=document.querySelector('.section-content.active')?.id;
-   if(activeSection==='otherSection'){
-    if(typeof renderMedixCalendar==='function')renderMedixCalendar();
-    if(typeof renderMedixRecent==='function')renderMedixRecent();
-   }
-  }
-  if(window.novaToast)window.novaToast('تم تحديث محتوى MEDIX بنجاح دون إعادة تحميل الصفحة.','success',3200);
+  // Real page reload: service-worker navigation is network-first and updates the shell cache.
+  window.location.reload();
  }catch(error){
-  console.warn('MEDIX in-place refresh:',error);
-  if(window.novaToast)window.novaToast(error.message||'تعذر تحديث المحتوى. حاول مرة أخرى.','warn',4500);
-  else alert(error.message||'تعذر تحديث المحتوى. حاول مرة أخرى.');
- }finally{
+  console.error('MEDIX Super Refresh failed:',error);
+  if(window.novaToast)window.novaToast(error.message||'تعذر تحديث MEDIX. حاول مرة أخرى.','error',4500);
+  else alert(error.message||'تعذر تحديث MEDIX. حاول مرة أخرى.');
   if(button){button.disabled=false;button.classList.remove('is-refreshing');button.removeAttribute('aria-busy');}
  }
 }
