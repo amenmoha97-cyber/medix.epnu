@@ -1996,6 +1996,8 @@ function renderDashboardLastOpened(){
             return 'long-txt';
         }
         function renderTimer() {
+            const timerSection = document.querySelector('.study-timer-section');
+            if (timerSection) timerSection.setAttribute('data-focus-mode', timerMode);
             const m = Math.floor(timerRemaining / 60);
             const s = timerRemaining % 60;
             const el = document.getElementById('timerTime');
