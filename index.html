@@ -2344,10 +2344,10 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                 </div>
 
                 <div class="study-timer-section">
-                    <div class="focus-heading"><span class="focus-eyebrow">YOUR PERSONAL PRODUCTIVITY SPACE</span><h3><i class="fa-solid fa-stopwatch"></i> Focus Time</h3></div>
+                    <div class="focus-heading"><span class="focus-eyebrow">YOUR PERSONAL PRODUCTIVITY SPACE</span><h3><i class="fa-solid fa-gem" aria-hidden="true"></i> GOLDEN FOCUS</h3></div>
                     <p class="timer-cycle-info" id="focusCycleInfo"></p>
                     <details class="medix-alarm-settings focus-settings">
-                        <summary><i class="fa-solid fa-sliders"></i> إعدادات Focus Time</summary>
+                        <summary><i class="fa-solid fa-sliders"></i> إعدادات GOLDEN FOCUS</summary>
                         <form id="focusSettingsForm" onsubmit="event.preventDefault(); saveFocusSettings();">
                             <label>التركيز بالدقائق <input id="focusMinutes" type="number" min="1" max="180" required></label>
                             <label>الراحة القصيرة <input id="shortMinutes" type="number" min="1" max="60" required></label>
@@ -2365,6 +2365,8 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                         <button class="timer-mode-btn long-mode" data-mode="long" onclick="setTimerMode('long', this)">راحة طويلة 30د</button>
                     </div>
                     <div class="timer-display-wrap">
+                        <div class="golden-dial-ticks" aria-hidden="true"></div>
+                        <div class="golden-dial-bezel" aria-hidden="true"></div>
                         <svg class="timer-ring" viewBox="0 0 200 200" aria-hidden="true">
                             <circle class="timer-ring-bg" cx="100" cy="100" r="88"></circle>
                             <circle class="timer-ring-fill" id="timerRingFill" cx="100" cy="100" r="88"></circle>
@@ -2551,7 +2553,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=focus-labels-clean-4" defer></script>
+    <script src="./medix-main.js?v=golden-focus-signature-5" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11121,6 +11123,94 @@ html[data-theme="light"] .study-timer-section .timer-stat{
   font-size:clamp(10px,2.7vw,12px)!important;
  }
  .study-timer-section .timer-mode-btn .mode-duration{font-size:.92em!important}
+}
+
+
+/* GOLDEN FOCUS — true signature luxury chronograph dial */
+.study-timer-section .focus-heading h3{
+ font-size:clamp(31px,3vw,40px)!important;letter-spacing:.015em!important;
+ text-transform:uppercase!important;
+ background:linear-gradient(180deg,#fff3d1 0%,#f1d58f 43%,#bd9147 100%);
+ -webkit-background-clip:text!important;background-clip:text!important;
+ -webkit-text-fill-color:transparent!important;
+ filter:drop-shadow(0 5px 16px rgba(226,188,104,.2));
+}
+.study-timer-section .focus-heading h3 i{
+ -webkit-text-fill-color:#f2d797!important;color:#f2d797!important;
+ background:linear-gradient(145deg,rgba(245,221,165,.26),rgba(178,132,57,.10))!important;
+ border:1px solid rgba(243,211,143,.58)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 0 4px rgba(227,190,108,.045),0 8px 24px rgba(0,0,0,.3),0 0 25px rgba(224,184,99,.16)!important;
+}
+.study-timer-section .timer-display-wrap{
+ isolation:isolate!important;overflow:visible!important;
+ border:1px solid rgba(247,220,164,.42)!important;
+ background:
+  radial-gradient(circle at 50% 32%,rgba(255,239,199,.22),rgba(218,177,91,.10) 34%,rgba(18,17,14,.16) 72%),
+  radial-gradient(circle,rgba(255,255,255,.045),rgba(0,0,0,.20) 78%)!important;
+ box-shadow:
+  inset 0 3px 8px rgba(255,255,255,.16),
+  inset 0 -18px 34px rgba(0,0,0,.32),
+  0 0 0 3px rgba(240,211,151,.11),
+  0 0 0 8px rgba(171,133,66,.24),
+  0 0 0 11px rgba(255,228,171,.18),
+  0 0 0 17px rgba(130,98,46,.20),
+  0 0 0 20px rgba(239,211,151,.10),
+  0 0 42px rgba(230,190,105,.23),
+  0 26px 60px rgba(0,0,0,.42)!important;
+}
+.study-timer-section .golden-dial-bezel{
+ position:absolute;inset:-10px;border-radius:50%;z-index:0;pointer-events:none;
+ border:2px solid transparent;
+ background:linear-gradient(135deg,rgba(255,239,193,.9),rgba(138,99,37,.75) 22%,rgba(255,230,166,.75) 46%,rgba(115,82,34,.8) 70%,rgba(246,222,170,.9)) border-box;
+ -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+ box-shadow:0 0 18px rgba(224,186,102,.20);
+}
+.study-timer-section .golden-dial-ticks{
+ position:absolute;inset:-25px;border-radius:50%;z-index:0;pointer-events:none;
+ background:repeating-conic-gradient(from -90deg,
+  rgba(250,225,172,.88) 0deg .38deg,transparent .38deg 3deg);
+ -webkit-mask:radial-gradient(circle,transparent 0 87%,#000 87.5% 90%,transparent 90.5%);
+ mask:radial-gradient(circle,transparent 0 87%,#000 87.5% 90%,transparent 90.5%);
+ opacity:.72;
+ filter:drop-shadow(0 0 3px rgba(238,201,123,.28));
+}
+.study-timer-section .timer-ring{z-index:1!important}
+.study-timer-section .timer-ring-bg{
+ stroke:rgba(248,224,178,.20)!important;stroke-width:4.5!important;
+}
+.study-timer-section .timer-ring-fill{
+ stroke:url(#goldenFocusStroke)!important;stroke-width:7.5!important;
+ filter:drop-shadow(0 0 5px rgba(255,231,169,.95)) drop-shadow(0 0 15px rgba(224,181,92,.55))!important;
+}
+.study-timer-section .timer-display{
+ z-index:3!important;
+}
+.study-timer-section .timer-display::before{
+ content:"✦  GOLDEN FOCUS  ✦"!important;
+ font-size:9px!important;letter-spacing:.28em!important;
+ color:rgba(255,232,184,.78)!important;
+ text-shadow:0 0 14px rgba(235,202,133,.32)!important;
+}
+.study-timer-section .timer-display #timerTime{
+ font-size:clamp(64px,7vw,88px)!important;
+ letter-spacing:-.065em!important;
+ filter:drop-shadow(0 5px 9px rgba(255,230,171,.24)) drop-shadow(0 0 20px rgba(220,180,99,.24))!important;
+}
+.study-timer-section[data-focus-mode="focus"] .timer-display-wrap{
+ animation:goldenDialBreath 6s ease-in-out infinite!important;
+}
+@keyframes goldenDialBreath{
+ 0%,100%{filter:brightness(1)}
+ 50%{filter:brightness(1.075)}
+}
+@media(max-width:600px){
+ .study-timer-section .golden-dial-ticks{inset:-19px}
+ .study-timer-section .golden-dial-bezel{inset:-7px}
+ .study-timer-section .timer-display::before{letter-spacing:.19em!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .study-timer-section[data-focus-mode="focus"] .timer-display-wrap{animation:none!important}
 }
 
 </style>
