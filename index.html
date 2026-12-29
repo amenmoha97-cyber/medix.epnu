@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=medix-editorial-announcement-luxury-32" defer></script>
+    <script src="./medix-main.js?v=fakkarni-final-card-and-icon-colors-33" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -12986,6 +12986,74 @@ html[data-theme="light"] .countdown-section>h3>i{
 @media(prefers-reduced-motion:no-preference){
  .medix-announcement{animation:medixNoticeReveal .7s cubic-bezier(.2,.75,.25,1) both!important}
  @keyframes medixNoticeReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+}
+
+
+/* FAKKARNI — final coordinated card + icon color system */
+.alarm-tools-row>details.medix-alarm-settings{
+ border:1px solid rgba(190,202,178,.34)!important;
+ border-radius:25px!important;
+ overflow:hidden!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 12px 30px rgba(0,0,0,.22)!important;
+ transition:border-color .28s ease,box-shadow .28s ease,transform .28s ease!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(1){
+ background:linear-gradient(125deg,#203e2d 0%,#1b3225 48%,#14251c 100%)!important;
+ border-color:rgba(139,190,148,.55)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(2){
+ background:linear-gradient(125deg,#443725 0%,#352a1d 48%,#261f17 100%)!important;
+ border-color:rgba(205,169,112,.56)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(3){
+ background:linear-gradient(125deg,#214344 0%,#1a3638 48%,#12282a 100%)!important;
+ border-color:rgba(126,184,178,.58)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings>summary{
+ background:transparent!important;
+ color:#f0eadb!important;
+}
+.alarm-tools-row>details.medix-alarm-settings>summary>i{
+ width:64px!important;height:64px!important;flex:0 0 64px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ border-radius:19px!important;font-size:27px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -7px 12px rgba(0,0,0,.18),0 8px 18px rgba(0,0,0,.24)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(1)>summary>i{
+ color:#e2f3e2!important;
+ background:linear-gradient(145deg,#82ad88 0%,#527e5b 55%,#365b40 100%)!important;
+ border:1px solid rgba(196,230,194,.72)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(2)>summary>i{
+ color:#fff0ca!important;
+ background:linear-gradient(145deg,#c6a66b 0%,#a17d4d 55%,#755735 100%)!important;
+ border:1px solid rgba(244,220,171,.72)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(3)>summary>i{
+ color:#e0f5f1!important;
+ background:linear-gradient(145deg,#80b5ad 0%,#568d86 55%,#356b67 100%)!important;
+ border:1px solid rgba(193,231,222,.72)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(1)>summary{color:#dcebdd!important}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(2)>summary{color:#f0dfbd!important}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(3)>summary{color:#d9eeea!important}
+.alarm-tools-row>details.medix-alarm-settings:hover{
+ transform:translateY(-2px)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(1):hover{
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 32px rgba(0,0,0,.25),0 0 20px rgba(116,177,128,.12)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(2):hover{
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 32px rgba(0,0,0,.25),0 0 20px rgba(194,158,99,.12)!important;
+}
+.alarm-tools-row>details.medix-alarm-settings:nth-of-type(3):hover{
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 32px rgba(0,0,0,.25),0 0 20px rgba(111,177,169,.13)!important;
+}
+@media(max-width:760px){
+ .alarm-tools-row>details.medix-alarm-settings>summary>i{
+  width:52px!important;height:52px!important;flex-basis:52px!important;
+  border-radius:16px!important;font-size:22px!important;
+ }
 }
 
 </style>
