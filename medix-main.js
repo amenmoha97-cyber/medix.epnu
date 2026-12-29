@@ -998,6 +998,48 @@ function renderDashboardLastOpened(){
         }
         window.addEventListener('resize',()=>{if(!mxVisualizerActive)mxDrawAudioVisualizerIdle();});
 
+        /* MEDIX_MEDIA_SESSION_BACKGROUND_AUDIO_V1
+           Native browser media session controls for lock-screen / notification playback. */
+        let mxMediaSessionLastPositionUpdate=0;
+        function mxUpdateMediaSessionPosition(force=false){
+            const ms=navigator.mediaSession;
+            if(!ms||!audioEl||!Number.isFinite(audioEl.duration)||audioEl.duration<=0||!Number.isFinite(audioEl.currentTime))return;
+            const now=Date.now();if(!force&&now-mxMediaSessionLastPositionUpdate<1000)return;
+            mxMediaSessionLastPositionUpdate=now;
+            try{ms.setPositionState({duration:audioEl.duration,playbackRate:audioEl.playbackRate||1,position:Math.min(audioEl.currentTime,audioEl.duration)});}catch(_){}
+        }
+        function mxUpdateMediaSessionState(){
+            const ms=navigator.mediaSession;if(!ms||!audioEl)return;
+            try{ms.playbackState=audioEl.ended?'none':audioEl.paused?'paused':'playing';}catch(_){}
+            mxUpdateMediaSessionPosition(true);
+        }
+        function mxSetupMediaSession(name,subject){
+            const ms=navigator.mediaSession;if(!ms)return;
+            try{
+                if('MediaMetadata'in window){
+                    ms.metadata=new MediaMetadata({
+                        title:String(name||'تسجيل MEDIX'),
+                        artist:'MEDIX · '+String(subject||'Lecture Records'),
+                        album:'MEDIX Learning Platform'
+                    });
+                }
+                const handlers={
+                    play:()=>{if(audioEl?.src)audioEl.play().catch(error=>console.warn('Lock-screen play was blocked:',error));},
+                    pause:()=>{if(audioEl&&!audioEl.paused)audioEl.pause();},
+                    stop:()=>{if(audioEl){audioEl.pause();mxSaveAudioPosition();}},
+                    seekbackward:details=>{if(audioEl&&Number.isFinite(audioEl.duration)){audioEl.currentTime=Math.max(0,audioEl.currentTime-(details.seekOffset||15));mxSaveAudioPosition();}},
+                    seekforward:details=>{if(audioEl&&Number.isFinite(audioEl.duration)){audioEl.currentTime=Math.min(audioEl.duration,audioEl.currentTime+(details.seekOffset||15));mxSaveAudioPosition();}},
+                    seekto:details=>{if(audioEl&&Number.isFinite(audioEl.duration)&&Number.isFinite(details.seekTime)){audioEl.currentTime=Math.max(0,Math.min(audioEl.duration,details.seekTime));mxSaveAudioPosition();}}
+                };
+                Object.entries(handlers).forEach(([action,handler])=>{try{ms.setActionHandler(action,handler);}catch(_){}});
+                mxUpdateMediaSessionState();
+            }catch(error){console.debug('MEDIX media session unavailable:',error);}
+        }
+        function mxClearMediaSession(){
+            const ms=navigator.mediaSession;if(!ms)return;
+            try{ms.playbackState='none';ms.metadata=null;ms.setPositionState();}catch(_){}
+        }
+
         let audioEl = null, mxAudioRequest=0, mxOfflineAudioUrl='';
         async function openAudioPlayer(url, name, subject, block, type, subType, event) {
             if(!mxBlockCanOpen(block)||!mxResourceCanOpen(url))return;
@@ -1014,6 +1056,7 @@ function renderDashboardLastOpened(){
             // Set CORS mode before assigning the remote media URL so Web Audio can analyse it.
             audioEl.crossOrigin = 'anonymous';
             medixCurrentAudioDownload = {url,name,owner:getUserKey()};window.mxAudioBlock=block;
+            mxSetupMediaSession(name,[subject,block,type,subType].filter(Boolean).join(' · '));
             const request=++mxAudioRequest;
             let driveRetries=0;
             audioEl.onerror=async()=>{
@@ -1080,16 +1123,16 @@ function renderDashboardLastOpened(){
                 const current=document.getElementById('audioCurrentTime');
                 if(current)current.innerText = formatAudioTime(audioEl.currentTime);
                 if(mxAudioLoopState&&audioEl.currentTime>=mxAudioLoopState.b-.04){audioEl.currentTime=mxAudioLoopState.a;}
-                mxUpdateAudioMini();mxSaveAudioPosition();
+                mxUpdateAudioMini();mxSaveAudioPosition();mxUpdateMediaSessionPosition();
                 const stamp=document.getElementById('audioNoteTimestamp');if(stamp)stamp.textContent='عند '+formatAudioTime(audioEl.currentTime);
             };
             audioEl.onseeked=()=>{if(audioEl.src){mxSaveAudioPosition();mxUpdateAudioMini();}};
-            audioEl.onended = () => { mxSaveAudioPosition();mxUpdateAudioMini(); document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; mxStopAudioVisualizer(); };
-            audioEl.onplay = () => { mxUpdateAudioMini();
+            audioEl.onended = () => { mxSaveAudioPosition();mxUpdateAudioMini();mxUpdateMediaSessionState(); document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; mxStopAudioVisualizer(); };
+            audioEl.onplay = () => { mxUpdateMediaSessionState();mxUpdateAudioMini();
                 document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
                 mxStartAudioVisualizer();
             };
-            audioEl.onpause = () => { mxSaveAudioPosition();mxUpdateAudioMini();
+            audioEl.onpause = () => { mxSaveAudioPosition();mxUpdateMediaSessionState();mxUpdateAudioMini();
                 document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
                 mxStopAudioVisualizer();
             };
@@ -1102,6 +1145,7 @@ function renderDashboardLastOpened(){
             // Persist the exact playback position before unloading the media element.
             mxSaveAudioPosition();
             ++mxAudioRequest;
+            mxClearMediaSession();
             if (audioEl) {
                 audioEl.pause();
                 mxSaveAudioPosition();
@@ -1155,7 +1199,7 @@ function renderDashboardLastOpened(){
         function audioTogglePlay() {
             if (!audioEl) return;
             if (audioEl.paused) {
-                audioEl.play().then(()=>{document.getElementById('audioPlayBtn').innerHTML='<i class="fa-solid fa-pause"></i>';mxUpdateAudioMini();}).catch(()=>{});
+                audioEl.play().then(()=>{mxUpdateMediaSessionState();document.getElementById('audioPlayBtn').innerHTML='<i class="fa-solid fa-pause"></i>';mxUpdateAudioMini();}).catch(()=>{});
             } else {
                 audioEl.pause();
                 document.getElementById('audioPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
