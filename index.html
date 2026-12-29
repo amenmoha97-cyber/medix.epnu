@@ -2551,7 +2551,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=focus-wave-signature-20261229" defer></script>
+    <script src="./medix-main.js?v=focus-tabs-arabic-2" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -10994,6 +10994,38 @@ html[data-theme="light"] .study-timer-section .timer-stat{
  .study-timer-section .timer-stat{padding:12px 10px!important;border-radius:13px!important}
  .study-timer-section .timer-stat strong{font-size:22px!important;margin-bottom:6px!important}
  .study-timer-section .timer-stat span{font-size:11px!important}
+}
+
+
+/* Focus Time mode tabs — clean Arabic bidi and balanced button sizing */
+.study-timer-section .timer-modes{
+ direction:rtl!important;
+ align-items:stretch!important;
+}
+.study-timer-section .timer-mode-btn{
+ direction:rtl!important;
+ unicode-bidi:isolate!important;
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ text-align:center!important;
+ white-space:nowrap!important;
+ word-break:keep-all!important;
+ overflow-wrap:normal!important;
+ letter-spacing:0!important;
+ line-height:1.35!important;
+ flex:0 1 auto!important;
+ min-width:max-content!important;
+ padding-inline:clamp(13px,1.5vw,22px)!important;
+}
+@media(max-width:600px){
+ .study-timer-section .timer-mode-btn{
+  flex:1 1 0!important;
+  min-width:0!important;
+  padding-inline:5px!important;
+  font-size:clamp(10px,2.8vw,12px)!important;
+  letter-spacing:0!important;
+ }
 }
 
 </style>
