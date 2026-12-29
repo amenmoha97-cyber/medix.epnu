@@ -2377,13 +2377,9 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                         </div>
                     </div>
                     <div class="timer-controls">
+                        <button class="timer-btn" onclick="skipTimer()"><i class="fa-solid fa-forward"></i> <span>تخطي</span></button>
                         <button class="timer-btn primary" id="timerStartBtn" onclick="toggleTimer()"><i class="fa-solid fa-play"></i> <span>بدء</span></button>
-                        <button class="timer-btn" onclick="resetTimer()"><i class="fa-solid fa-rotate-left"></i> إعادة</button>
-                        <button class="timer-btn" onclick="skipTimer()"><i class="fa-solid fa-forward"></i> تخطي</button>
-                    </div>
-                    <div class="focus-adjust">
-                        <button type="button" class="n2-btn" onclick="adjustFocusTimer(-5)">− ٥ دقائق</button>
-                        <button type="button" class="n2-btn" onclick="adjustFocusTimer(5)">+ ٥ دقائق</button>
+                        <button class="timer-btn" onclick="resetTimer()"><i class="fa-solid fa-rotate-left"></i> <span>إعادة</span></button>
                     </div>
                     <div class="timer-stats">
                         <div class="timer-stat"><strong id="timerSessions">0</strong><span>جلسات مكتملة</span></div>
@@ -2553,7 +2549,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-settings-replaces-guidance-12" defer></script>
+    <script src="./medix-main.js?v=golden-controls-centered-13" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11501,6 +11497,40 @@ html[data-theme="light"] .study-timer-section .timer-stat{
  }
  .study-timer-section .focus-settings:not([open])>summary{
   min-height:34px!important;padding:7px 15px!important;font-size:10px!important;
+ }
+}
+
+
+/* GOLDEN FOCUS — centered primary action, simplified controls */
+.study-timer-section .timer-controls{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-wrap:nowrap!important;gap:12px!important;
+}
+.study-timer-section .timer-controls .timer-btn{
+ order:0!important;flex:0 1 132px!important;min-width:112px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:9px!important;text-align:center!important;
+}
+.study-timer-section .timer-controls #timerStartBtn{
+ order:2!important;flex:0 1 148px!important;min-width:128px!important;
+ min-height:56px!important;transform:scale(1.035)!important;
+}
+.study-timer-section .timer-controls .timer-btn[onclick="skipTimer()"]{order:1!important}
+.study-timer-section .timer-controls .timer-btn[onclick="resetTimer()"]{order:3!important}
+.study-timer-section .timer-controls .timer-btn i{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ margin:0!important;flex:0 0 auto!important;
+}
+.study-timer-section .focus-adjust{display:none!important}
+@media(max-width:600px){
+ .study-timer-section .timer-controls{gap:7px!important;width:min(100%,390px)!important;margin-inline:auto!important}
+ .study-timer-section .timer-controls .timer-btn{
+  flex:1 1 0!important;min-width:0!important;padding:10px 5px!important;
+  min-height:47px!important;font-size:11px!important;gap:6px!important;
+ }
+ .study-timer-section .timer-controls #timerStartBtn{
+  flex:1.12 1 0!important;min-width:0!important;min-height:51px!important;
+  transform:none!important;
  }
 }
 
