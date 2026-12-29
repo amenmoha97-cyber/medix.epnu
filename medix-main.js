@@ -1891,8 +1891,17 @@ function renderDashboardLastOpened(){
             const f = TIMER_DURATIONS.focus / 60, s = TIMER_DURATIONS.short / 60, l = TIMER_DURATIONS.long / 60;
             const info = document.getElementById('focusCycleInfo');
             if (info) info.textContent = '' + f + ' دقيقة تركيز · ' + s + ' دقيقة راحة · ' + l + ' دقيقة راحة طويلة بعد ' + LONG_BREAK_EVERY + ' جلسات';
-            const labels = {focus:'تركيز ' + f + 'د',short:'راحة ' + s + 'د',long:'راحة طويلة ' + l + 'د'};
-            document.querySelectorAll('.timer-mode-btn').forEach(b => { b.textContent = labels[b.dataset.mode]; });
+            const fmt = n => new Intl.NumberFormat('ar-EG-u-nu-arab',{maximumFractionDigits:0}).format(n);
+            const labels = {
+                focus:'تركيز · ' + fmt(f) + 'د',
+                short:'راحة · ' + fmt(s) + 'د',
+                long:'راحة طويلة · ' + fmt(l) + 'د'
+            };
+            document.querySelectorAll('.timer-mode-btn').forEach(b => {
+                b.textContent = labels[b.dataset.mode];
+                b.setAttribute('dir','rtl');
+                b.setAttribute('lang','ar');
+            });
         }
         function fillFocusSettings(settings) {
             const ids = {focus:'focusMinutes',short:'shortMinutes',long:'longMinutes',cycles:'focusCycles'};
