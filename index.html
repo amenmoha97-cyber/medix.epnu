@@ -2284,6 +2284,52 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
               <button id="medixPushDisable" type="button" class="n2-btn medix-push-disable" onclick="medixPushDisable()" hidden><i class="fa-solid fa-bell-slash"></i> إيقاف</button>
             </section>
             <div class="other-tools">
+                <div class="study-timer-section">
+                    <div class="focus-heading"><span class="focus-eyebrow">YOUR PERSONAL PRODUCTIVITY SPACE</span><h3><i class="fa-solid fa-gem" aria-hidden="true"></i> GOLDEN FOCUS</h3></div>
+
+                    <div class="timer-modes">
+                        <button class="timer-mode-btn active" data-mode="focus" onclick="setTimerMode('focus', this)">تركيز 50د</button>
+                        <button class="timer-mode-btn break-mode" data-mode="short" onclick="setTimerMode('short', this)">راحة 10د</button>
+                        <button class="timer-mode-btn long-mode" data-mode="long" onclick="setTimerMode('long', this)">راحة طويلة 30د</button>
+                    <details class="medix-alarm-settings focus-settings">
+                        <summary aria-label="إعدادات GOLDEN FOCUS"><i class="fa-solid fa-sliders"></i><span>الإعدادات</span></summary>
+                        <form id="focusSettingsForm" onsubmit="event.preventDefault(); saveFocusSettings();">
+                            <label>التركيز بالدقائق <input id="focusMinutes" type="number" min="1" max="180" required></label>
+                            <label>الراحة القصيرة <input id="shortMinutes" type="number" min="1" max="60" required></label>
+                            <label>الراحة الطويلة <input id="longMinutes" type="number" min="1" max="120" required></label>
+                            <label>جلسات قبل الراحة الطويلة <input id="focusCycles" type="number" min="1" max="12" required></label>
+                            <label class="focus-check"><input id="focusAutoStart" type="checkbox"> بدء الجلسة التالية تلقائياً</label>
+                            <button class="n2-btn n2-primary" type="submit">حفظ الإعدادات</button>
+                            
+                        </form>
+                        <p id="focusSettingsStatus" role="status" aria-live="polite"></p>
+                    </details>
+                    </div>
+                    <div class="timer-display-wrap">
+                        <div class="golden-dial-ticks" aria-hidden="true"></div>
+                        <div class="golden-dial-bezel" aria-hidden="true"></div>
+                        <svg class="timer-ring" viewBox="0 0 200 200" aria-hidden="true">
+                            <defs><linearGradient id="goldenFocusStroke" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff1c5"/><stop offset="48%" stop-color="#e8c574"/><stop offset="100%" stop-color="#b98538"/></linearGradient></defs>
+                            <circle class="timer-ring-bg" cx="100" cy="100" r="88"></circle>
+                            <circle class="timer-ring-fill" id="timerRingFill" cx="100" cy="100" r="88"></circle>
+                        </svg>
+                        <div class="timer-display">
+                            <span id="timerTime">50:00</span>
+                            <small id="timerLabel">Focus Time · وقت التركيز</small>
+                        </div>
+                    </div>
+                    <div class="timer-controls">
+                        <button class="timer-btn" onclick="skipTimer()"><i class="fa-solid fa-forward"></i> <span>تخطي</span></button>
+                        <button class="timer-btn primary" id="timerStartBtn" onclick="toggleTimer()"><i class="fa-solid fa-play"></i> <span>بدء</span></button>
+                        <button class="timer-btn" onclick="resetTimer()"><i class="fa-solid fa-rotate-left"></i> <span>إعادة</span></button>
+                    </div>
+                    <div class="timer-stats">
+                        <div class="timer-stat"><strong id="timerSessions">0</strong><span>جلسات مكتملة</span></div>
+                        <div class="timer-stat"><strong id="timerTotalMin">0</strong><span>دقيقة مذاكرة</span></div>
+                        <div class="timer-stat"><strong id="timerCycle">1/4</strong><span>الجلسة في الدورة</span></div>
+                    </div>
+                </div>
+
                 <div class="countdown-section">
                     <h3><i class="fa-solid fa-hourglass-half"></i> فكرني </h3>
                     <div class="countdown-timer">
@@ -2343,51 +2389,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                     </div>
                 </div>
 
-                <div class="study-timer-section">
-                    <div class="focus-heading"><span class="focus-eyebrow">YOUR PERSONAL PRODUCTIVITY SPACE</span><h3><i class="fa-solid fa-gem" aria-hidden="true"></i> GOLDEN FOCUS</h3></div>
 
-                    <div class="timer-modes">
-                        <button class="timer-mode-btn active" data-mode="focus" onclick="setTimerMode('focus', this)">تركيز 50د</button>
-                        <button class="timer-mode-btn break-mode" data-mode="short" onclick="setTimerMode('short', this)">راحة 10د</button>
-                        <button class="timer-mode-btn long-mode" data-mode="long" onclick="setTimerMode('long', this)">راحة طويلة 30د</button>
-                    <details class="medix-alarm-settings focus-settings">
-                        <summary aria-label="إعدادات GOLDEN FOCUS"><i class="fa-solid fa-sliders"></i><span>الإعدادات</span></summary>
-                        <form id="focusSettingsForm" onsubmit="event.preventDefault(); saveFocusSettings();">
-                            <label>التركيز بالدقائق <input id="focusMinutes" type="number" min="1" max="180" required></label>
-                            <label>الراحة القصيرة <input id="shortMinutes" type="number" min="1" max="60" required></label>
-                            <label>الراحة الطويلة <input id="longMinutes" type="number" min="1" max="120" required></label>
-                            <label>جلسات قبل الراحة الطويلة <input id="focusCycles" type="number" min="1" max="12" required></label>
-                            <label class="focus-check"><input id="focusAutoStart" type="checkbox"> بدء الجلسة التالية تلقائياً</label>
-                            <button class="n2-btn n2-primary" type="submit">حفظ الإعدادات</button>
-                            
-                        </form>
-                        <p id="focusSettingsStatus" role="status" aria-live="polite"></p>
-                    </details>
-                    </div>
-                    <div class="timer-display-wrap">
-                        <div class="golden-dial-ticks" aria-hidden="true"></div>
-                        <div class="golden-dial-bezel" aria-hidden="true"></div>
-                        <svg class="timer-ring" viewBox="0 0 200 200" aria-hidden="true">
-                            <defs><linearGradient id="goldenFocusStroke" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff1c5"/><stop offset="48%" stop-color="#e8c574"/><stop offset="100%" stop-color="#b98538"/></linearGradient></defs>
-                            <circle class="timer-ring-bg" cx="100" cy="100" r="88"></circle>
-                            <circle class="timer-ring-fill" id="timerRingFill" cx="100" cy="100" r="88"></circle>
-                        </svg>
-                        <div class="timer-display">
-                            <span id="timerTime">50:00</span>
-                            <small id="timerLabel">Focus Time · وقت التركيز</small>
-                        </div>
-                    </div>
-                    <div class="timer-controls">
-                        <button class="timer-btn" onclick="skipTimer()"><i class="fa-solid fa-forward"></i> <span>تخطي</span></button>
-                        <button class="timer-btn primary" id="timerStartBtn" onclick="toggleTimer()"><i class="fa-solid fa-play"></i> <span>بدء</span></button>
-                        <button class="timer-btn" onclick="resetTimer()"><i class="fa-solid fa-rotate-left"></i> <span>إعادة</span></button>
-                    </div>
-                    <div class="timer-stats">
-                        <div class="timer-stat"><strong id="timerSessions">0</strong><span>جلسات مكتملة</span></div>
-                        <div class="timer-stat"><strong id="timerTotalMin">0</strong><span>دقيقة مذاكرة</span></div>
-                        <div class="timer-stat"><strong id="timerCycle">1/4</strong><span>الجلسة في الدورة</span></div>
-                    </div>
-                </div>
 
             </div>
         </div>
@@ -2550,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-settings-integrated-14" defer></script>
+    <script src="./medix-main.js?v=golden-responsive-mobile-header-15" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11592,6 +11594,186 @@ html[data-theme="light"] .study-timer-section .timer-stat{
  .study-timer-section .timer-modes .focus-settings[open] form{
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
  }
+}
+
+
+/* MEDIX responsive GOLDEN FOCUS + mobile sticky masthead */
+.study-timer-section{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ box-sizing:border-box!important;margin-inline:auto!important;
+}
+.study-timer-section *{box-sizing:border-box}
+.study-timer-section .timer-modes{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr)) minmax(104px,.92fr)!important;
+ align-items:stretch!important;gap:7px!important;
+ width:min(100%,900px)!important;max-width:100%!important;
+ margin:0 auto 25px!important;
+}
+.study-timer-section .timer-modes>.timer-mode-btn{
+ min-width:0!important;width:100%!important;max-width:100%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-direction:row!important;gap:8px!important;padding:10px 9px!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;
+}
+.study-timer-section .timer-modes .focus-settings{
+ position:relative!important;display:block!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ margin:0!important;padding:0!important;border:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+.study-timer-section .timer-modes .focus-settings>summary{
+ list-style:none!important;width:100%!important;height:100%!important;min-height:46px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;padding:9px 10px!important;margin:0!important;
+ border:1px solid rgba(226,193,119,.28)!important;border-radius:13px!important;
+ background:linear-gradient(145deg,rgba(235,207,148,.09),rgba(255,255,255,.018))!important;
+ color:rgba(241,216,164,.92)!important;font-size:12px!important;font-weight:800!important;
+ white-space:nowrap!important;
+}
+.study-timer-section .timer-modes .focus-settings>summary::-webkit-details-marker{display:none}
+.study-timer-section .timer-modes .focus-settings>summary::after{display:none!important;content:none!important}
+.study-timer-section .timer-modes .focus-settings>summary i{color:#e5c578!important;font-size:13px!important}
+.study-timer-section .timer-modes .focus-settings[open]{
+ position:absolute!important;z-index:80!important;
+ top:calc(100% + 10px)!important;left:0!important;right:0!important;
+ width:min(620px,calc(100vw - 28px))!important;
+ margin:0!important;padding:0 14px 13px!important;
+ border:1px solid rgba(226,193,119,.3)!important;border-radius:16px!important;
+ background:linear-gradient(145deg,#22221e,#111314)!important;
+ box-shadow:0 18px 48px rgba(0,0,0,.48),0 0 24px rgba(224,190,116,.1)!important;
+}
+.study-timer-section .timer-modes .focus-settings[open]>summary{
+ height:38px!important;min-height:38px!important;justify-content:flex-start!important;
+ padding:7px 2px!important;border:0!important;background:transparent!important;
+}
+.study-timer-section .timer-modes .focus-settings[open] form#focusSettingsForm{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-items:end!important;gap:9px!important;padding:8px 0 0!important;
+}
+.study-timer-section .timer-display-wrap{
+ width:clamp(240px,30vw,350px)!important;
+ height:clamp(240px,30vw,350px)!important;
+ max-width:calc(100% - 42px)!important;
+}
+.study-timer-section .timer-display{min-width:0!important;max-width:100%!important;overflow:visible!important}
+.study-timer-section .timer-display #timerTime{
+ display:inline-block!important;max-width:100%!important;
+ white-space:nowrap!important;direction:ltr!important;unicode-bidi:isolate!important;
+ font-variant-numeric:tabular-nums lining-nums!important;
+}
+@media(min-width:761px){
+ .study-timer-section .timer-modes{grid-template-columns:repeat(3,minmax(145px,1fr)) 120px!important}
+ .study-timer-section .timer-modes .focus-settings[open]{
+  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+ }
+}
+@media(min-width:761px) and (max-width:850px){
+ .container>.nav-tabs{top:72px!important}
+}
+@media(max-width:760px){
+ body>header{
+  position:sticky!important;top:0!important;z-index:1200!important;
+  flex-wrap:wrap!important;gap:8px!important;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 12px 9px!important;
+  min-height:0!important;
+  background:rgba(20,20,18,.96)!important;
+  border-bottom:1px solid rgba(221,190,112,.32)!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.32)!important;
+  -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;
+ }
+ html[data-theme="light"] body>header{background:rgba(250,247,240,.96)!important}
+ body>header .logo-container{min-width:0!important;gap:8px!important}
+ body>header .site-logo{width:38px!important;height:38px!important;flex:0 0 38px!important}
+ body>header .brand-title{font-size:clamp(20px,6vw,27px)!important;letter-spacing:3px!important}
+ body>header .medix-brand-subtitle{font-size:9px!important;letter-spacing:1.5px!important}
+ body>header .user-control{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;
+  padding:1px 0 2px!important;
+ }
+ body>header .user-control::-webkit-scrollbar{display:none}
+ body>header .user-control>*{flex:0 0 auto!important}
+ .study-timer-section{
+  padding:19px 11px 18px!important;border-radius:18px!important;
+  margin:0 auto!important;
+ }
+ .study-timer-section .focus-heading{gap:5px!important;margin-bottom:12px!important}
+ .study-timer-section .focus-heading h3{
+  font-size:clamp(23px,6.6vw,31px)!important;gap:8px!important;
+  line-height:1.15!important;white-space:nowrap!important;
+ }
+ .study-timer-section .focus-heading h3 i{width:36px!important;height:36px!important;font-size:15px!important}
+ .study-timer-section .focus-heading .focus-eyebrow{font-size:8px!important;letter-spacing:.15em!important}
+ .study-timer-section .timer-modes{
+  width:100%!important;grid-template-columns:repeat(3,minmax(0,1fr)) 68px!important;
+  gap:3px!important;padding:4px!important;margin:0 auto 18px!important;
+  border-radius:15px!important;
+ }
+ .study-timer-section .timer-modes>.timer-mode-btn{
+  min-height:55px!important;padding:5px 2px!important;
+  flex-direction:column!important;gap:3px!important;
+  white-space:normal!important;overflow:hidden!important;
+  font-size:clamp(9px,2.65vw,11px)!important;line-height:1.2!important;
+ }
+ .study-timer-section .timer-mode-btn .mode-name{
+  display:block!important;max-width:100%!important;
+  white-space:normal!important;line-height:1.2!important;
+  font-size:inherit!important;text-align:center!important;
+ }
+ .study-timer-section .timer-mode-btn .mode-duration{
+  display:block!important;white-space:nowrap!important;
+  font-size:clamp(8px,2.35vw,9.5px)!important;line-height:1.1!important;
+ }
+ .study-timer-section .timer-modes .focus-settings>summary{
+  min-height:55px!important;height:100%!important;padding:4px 2px!important;
+  flex-direction:column!important;gap:4px!important;
+  border-radius:11px!important;font-size:clamp(9px,2.5vw,10px)!important;
+ }
+ .study-timer-section .timer-modes .focus-settings>summary i{font-size:14px!important}
+ .study-timer-section .timer-modes .focus-settings[open]{
+  top:calc(100% + 8px)!important;left:0!important;right:0!important;
+  transform:none!important;width:calc(100vw - 48px)!important;
+  max-width:440px!important;padding:0 10px 11px!important;
+ }
+ .study-timer-section .timer-display-wrap{
+  width:min(74vw,300px)!important;height:min(74vw,300px)!important;
+  max-width:calc(100% - 38px)!important;
+  margin:25px auto 23px!important;
+ }
+ .study-timer-section .timer-display #timerTime{
+  font-size:clamp(48px,13vw,65px)!important;letter-spacing:-.035em!important;
+ }
+ .study-timer-section .timer-display::before{font-size:8px!important;letter-spacing:.16em!important}
+ .study-timer-section .timer-display small{font-size:10px!important}
+ .study-timer-section .timer-controls{
+  width:100%!important;max-width:100%!important;gap:6px!important;
+  justify-content:center!important;flex-wrap:nowrap!important;
+ }
+ .study-timer-section .timer-controls .timer-btn{
+  flex:1 1 0!important;min-width:0!important;max-width:none!important;
+  min-height:46px!important;padding:8px 4px!important;font-size:11px!important;
+  gap:5px!important;white-space:nowrap!important;
+ }
+ .study-timer-section .timer-controls #timerStartBtn{flex:1.12 1 0!important;min-height:49px!important}
+ .study-timer-section .timer-stats{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;margin-top:16px!important;
+ }
+ .study-timer-section .timer-stat{min-width:0!important;padding:10px 4px!important}
+ .study-timer-section .timer-stat strong{font-size:clamp(17px,5vw,21px)!important}
+ .study-timer-section .timer-stat span{font-size:9px!important;line-height:1.35!important}
+}
+@media(max-width:360px){
+ .study-timer-section{padding-inline:8px!important}
+ .study-timer-section .timer-modes{grid-template-columns:repeat(3,minmax(0,1fr)) 60px!important}
+ .study-timer-section .timer-mode-btn .mode-name{font-size:9px!important}
+ .study-timer-section .timer-mode-btn .mode-duration{font-size:8px!important}
+ .study-timer-section .timer-modes .focus-settings>summary{font-size:8px!important}
+ .study-timer-section .timer-display-wrap{width:70vw!important;height:70vw!important}
+ .study-timer-section .timer-display #timerTime{font-size:clamp(45px,12vw,56px)!important}
 }
 
 </style>
