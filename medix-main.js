@@ -2836,6 +2836,55 @@ function medixRestorePendingViewer(){
             }
         });
 
+        function medixSetLoginJourney(state) {
+            const form = document.getElementById("loginForm");
+            const btn = document.getElementById("loginSubmitBtn");
+            if (!form || !btn) return;
+            if (!document.getElementById("medix-login-journey-style")) {
+                const style = document.createElement("style");
+                style.id = "medix-login-journey-style";
+                style.textContent = `
+                    .medix-login-journey{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 13px;padding:11px 13px 10px;border:1px solid rgba(212,175,55,.18);border-radius:13px;background:linear-gradient(110deg,rgba(212,175,55,.045),rgba(255,255,255,.018));opacity:0;transform:translateY(-5px);max-height:0;overflow:hidden;transition:opacity .28s ease,transform .35s cubic-bezier(.22,1,.36,1),max-height .35s ease,padding .35s ease,margin .35s ease}
+                    .medix-login-journey.is-visible{opacity:1;transform:translateY(0);max-height:80px}
+                    .medix-login-journey-line{position:relative;height:3px;border-radius:10px;background:rgba(212,175,55,.12);overflow:hidden}
+                    .medix-login-journey-line:before{content:"";position:absolute;inset:0 auto 0 0;width:35%;border-radius:10px;background:linear-gradient(90deg,transparent,#d4af37,#f8e6a8);box-shadow:0 0 12px rgba(212,175,55,.65);animation:medixLoginTravel 1.45s cubic-bezier(.45,0,.55,1) infinite}
+                    .medix-login-journey-copy{display:flex;align-items:center;justify-content:space-between;gap:10px;color:rgba(232,216,200,.78);font-size:11px;line-height:1.5}
+                    .medix-login-journey-copy strong{color:#d9bd78;font-weight:700}
+                    .medix-login-journey-dots{display:flex;align-items:center;gap:4px;direction:ltr}
+                    .medix-login-journey-dots i{display:block;width:4px;height:4px;border-radius:50%;background:#d4af37;opacity:.28;animation:medixLoginDot .9s ease-in-out infinite}
+                    .medix-login-journey-dots i:nth-child(2){animation-delay:.14s}.medix-login-journey-dots i:nth-child(3){animation-delay:.28s}
+                    .medix-login-journey.is-success{border-color:rgba(46,204,113,.28);background:linear-gradient(110deg,rgba(46,204,113,.08),rgba(255,255,255,.018))}
+                    .medix-login-journey.is-success .medix-login-journey-line:before{width:100%;animation:none;background:linear-gradient(90deg,#27ae60,#8be0ae);box-shadow:0 0 12px rgba(46,204,113,.45)}
+                    .medix-login-journey.is-success .medix-login-journey-copy strong{color:#8be0ae}
+                    .medix-login-journey.is-success .medix-login-journey-dots{width:17px;height:17px;justify-content:center;border-radius:50%;background:rgba(46,204,113,.14);color:#8be0ae;font-size:11px}
+                    .medix-login-journey.is-success .medix-login-journey-dots i{display:none}
+                    .medix-login-journey.is-success .medix-login-journey-dots:after{content:"✓";font-style:normal;font-weight:800}
+                    @keyframes medixLoginTravel{0%{transform:translateX(-115%)}100%{transform:translateX(310%)}}
+                    @keyframes medixLoginDot{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.25);box-shadow:0 0 7px rgba(212,175,55,.7)}}
+                    @media(prefers-reduced-motion:reduce){.medix-login-journey,.medix-login-journey-line:before,.medix-login-journey-dots i{animation:none!important;transition:none!important}}
+                `;
+                document.head.appendChild(style);
+            }
+            let panel = document.getElementById("medixLoginJourney");
+            if (!panel) {
+                panel = document.createElement("div");
+                panel.id = "medixLoginJourney";
+                panel.className = "medix-login-journey";
+                panel.setAttribute("role", "status");
+                panel.setAttribute("aria-live", "polite");
+                btn.parentNode.insertBefore(panel, btn);
+            }
+            if (state === "hide") {
+                panel.classList.remove("is-visible", "is-success");
+                return;
+            }
+            panel.classList.add("is-visible");
+            panel.classList.toggle("is-success", state === "success");
+            panel.innerHTML = state === "success"
+                ? '<div class="medix-login-journey-copy"><strong>تم التحقق بنجاح</strong><span>جارٍ فتح مساحتك الدراسية</span><span class="medix-login-journey-dots"></span></div><div class="medix-login-journey-line"></div>'
+                : '<div class="medix-login-journey-copy"><strong>جارٍ التحقق من بيانات الدخول</strong><span>اتصال آمن بـ MEDIX</span><span class="medix-login-journey-dots"><i></i><i></i><i></i></span></div><div class="medix-login-journey-line"></div>';
+        }
+
         document.getElementById("loginForm").addEventListener("submit", async function(e) {
             e.preventDefault();
             const email = document.getElementById("loginEmail").value.trim().toLowerCase();
@@ -2855,11 +2904,13 @@ function medixRestorePendingViewer(){
             if (!isValidEmail(email)) return showErr("أدخل بريدًا إلكترونيًا صحيحًا.");
             showErr("جارٍ التحقق...");
             alertBox.className = "alert-msg";
+            medixSetLoginJourney("loading");
             setBtnLoading(btn, true);
             try {
                 const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({ email, password });
                 if (authError || !authData || !authData.user) {
                     setBtnLoading(btn, false);
+                    medixSetLoginJourney("hide");
                     shakeField(document.getElementById("loginPassword").closest(".auth-field"));
                     return showErr("البريد الإلكتروني أو كلمة السر غير صحيحة.");
                 }
@@ -2867,11 +2918,13 @@ function medixRestorePendingViewer(){
                 const displayName = (profile && profile.full_name) ? profile.full_name : (authData.user.user_metadata?.full_name || email);
                 localStorage.setItem("nova_active_user", JSON.stringify({name: displayName, email, supabaseId: authData.user.id}));
                 setBtnLoading(btn, false);
+                medixSetLoginJourney("success");
                 setBtnSuccess(btn);
                 setTimeout(() => { showMainApp(displayName); }, 700);
             } catch (err) {
                 console.error(err);
                 setBtnLoading(btn, false);
+                medixSetLoginJourney("hide");
                 showErr("خطأ في الاتصال بـ Supabase.");
             }
         });
