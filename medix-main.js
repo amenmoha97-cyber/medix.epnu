@@ -957,35 +957,39 @@ function renderDashboardLastOpened(){
         let mxECGLastTimeBase=performance.now();
         function mxDrawAudioVisualizerIdle(){
             const canvas=document.getElementById('audioVisualizerCanvas');
+            if(!canvas)return;
             mxRenderECGVisualizer(canvas,.08,.08,false,performance.now());
         }
         function mxDrawAudioVisualizer(){
             if(mxVisualizerFrame)return;
-            const canvas=document.getElementById('audioVisualizerCanvas');if(!canvas||!mxVisualizerAnalyser)return;
+            const canvas=document.getElementById('audioVisualizerCanvas');
+            if(!canvas)return;
+            // Decorative ECG motion is intentionally independent from the audio
+            // output chain. This keeps the animation alive without Web Audio,
+            // so it cannot silence playback on iOS/Safari or other browsers.
             mxECGLastTimeBase=performance.now();mxECGLastFrame=0;
             const draw=now=>{
+                if(!mxVisualizerActive||!document.getElementById('audioVisualizerCanvas')){
+                    mxVisualizerFrame=0;
+                    return;
+                }
                 mxVisualizerFrame=requestAnimationFrame(draw);
-                if(!document.getElementById('audioVisualizerCanvas')){cancelAnimationFrame(mxVisualizerFrame);mxVisualizerFrame=0;return;}
-                // Cap drawing at ~30 FPS to reduce CPU/GPU load on phones and laptops.
                 if(now-mxECGLastFrame<33)return;
                 mxECGLastFrame=now;
-                mxVisualizerAnalyser.getByteFrequencyData(mxVisualizerData);
-                let total=0,bassTotal=0;const bassCount=Math.max(3,Math.floor(mxVisualizerData.length*.12));
-                for(let i=0;i<mxVisualizerData.length;i++){const v=mxVisualizerData[i]/255;total+=v;if(i<bassCount)bassTotal+=v;}
-                const energy=total/mxVisualizerData.length,bass=bassTotal/bassCount;
-                mxProcessAudioSilence(energy,now);
-                mxRenderECGVisualizer(canvas,energy,bass,mxVisualizerActive,now);
+                const energy=.17+.055*(.5+.5*Math.sin(now/620));
+                const bass=.12+.045*(.5+.5*Math.sin(now/910+1.2));
+                mxRenderECGVisualizer(canvas,energy,bass,true,now);
             };
             mxVisualizerFrame=requestAnimationFrame(draw);
         }
         function mxStartAudioVisualizer(){
             mxVisualizerActive=true;
-            if(mxVisualizerContext?.state==='suspended')mxVisualizerContext.resume().catch(()=>{});
             mxDrawAudioVisualizer();
         }
         function mxStopAudioVisualizer(){
             mxVisualizerActive=false;
-            // Keep the spectrum animation running at a calm idle level while paused.
+            if(mxVisualizerFrame){cancelAnimationFrame(mxVisualizerFrame);mxVisualizerFrame=0;}
+            mxDrawAudioVisualizerIdle();
         }
         window.addEventListener('resize',()=>{if(!mxVisualizerActive)mxDrawAudioVisualizerIdle();});
 
