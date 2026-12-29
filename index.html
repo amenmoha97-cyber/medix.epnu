@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-focus-audio-resume-fix-31" defer></script>
+    <script src="./medix-main.js?v=medix-editorial-announcement-luxury-32" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -12892,6 +12892,100 @@ html[data-theme="light"] .countdown-section>h3>i{
   width:52px!important;height:52px!important;flex-basis:52px!important;
   border-radius:16px!important;font-size:23px!important;
  }
+}
+
+
+/* MEDIX — editorial luxury announcement / student bulletin */
+.medix-announcement{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ display:grid!important;grid-template-columns:64px minmax(0,1fr)!important;
+ align-items:start!important;gap:20px!important;
+ width:min(100% - 32px,1280px)!important;max-width:1280px!important;
+ margin:24px auto 30px!important;padding:27px 30px 28px!important;
+ border:1px solid rgba(213,190,132,.42)!important;border-radius:24px!important;
+ background:
+  radial-gradient(ellipse at 100% 0%,rgba(208,177,111,.17),transparent 38%),
+  radial-gradient(ellipse at 0% 100%,rgba(100,139,111,.13),transparent 42%),
+  linear-gradient(128deg,#1c211d 0%,#171b19 48%,#111715 100%)!important;
+ color:#f2ead8!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09),
+  inset 0 -1px 0 rgba(0,0,0,.35),0 18px 42px rgba(0,0,0,.27),
+  0 0 28px rgba(204,177,119,.055)!important;
+ direction:rtl!important;
+}
+.medix-announcement::before{
+ content:""!important;position:absolute!important;inset:7px!important;z-index:-1!important;
+ border:1px solid rgba(218,198,151,.10)!important;border-radius:18px!important;
+ pointer-events:none!important;
+}
+.medix-announcement::after{
+ content:""!important;position:absolute!important;top:0!important;right:8%!important;
+ width:180px!important;height:2px!important;
+ background:linear-gradient(90deg,transparent,rgba(241,220,166,.85),transparent)!important;
+ box-shadow:0 0 18px rgba(224,196,131,.35)!important;
+ pointer-events:none!important;
+}
+.medix-announcement-icon{
+ position:relative!important;width:60px!important;height:60px!important;
+ display:grid!important;place-items:center!important;align-self:start!important;
+ margin-top:2px!important;border:1px solid rgba(226,203,151,.56)!important;
+ border-radius:19px!important;color:#f3dfaa!important;font-size:23px!important;
+ background:
+  radial-gradient(circle at 28% 20%,rgba(255,244,205,.25),transparent 55%),
+  linear-gradient(145deg,#7d7956 0%,#4d6049 48%,#293c30 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.26),
+  inset 0 -8px 14px rgba(0,0,0,.22),0 9px 22px rgba(0,0,0,.25),
+  0 0 20px rgba(218,191,128,.12)!important;
+}
+.medix-announcement-copy{min-width:0!important;text-align:right!important;padding:0 2px!important}
+.medix-announcement-label{
+ display:inline-flex!important;align-items:center!important;gap:9px!important;
+ width:max-content!important;max-width:100%!important;
+ margin:0 0 9px!important;padding:5px 11px!important;
+ border:1px solid rgba(218,195,142,.22)!important;border-radius:999px!important;
+ color:#dfc78e!important;background:rgba(202,177,119,.075)!important;
+ font:700 10px/1.4 var(--font-ui)!important;letter-spacing:1.05px!important;
+}
+.medix-announcement-label::before{
+ content:""!important;width:6px!important;height:6px!important;flex:0 0 6px!important;
+ border-radius:50%!important;background:#d9bd7c!important;
+ box-shadow:0 0 9px rgba(224,197,132,.65)!important;
+}
+.medix-announcement-copy strong{
+ display:block!important;margin:0!important;
+ color:#f6e7bd!important;font:800 clamp(20px,2.1vw,25px)/1.45 var(--font-ui)!important;
+ letter-spacing:.01em!important;text-shadow:0 2px 14px rgba(218,187,119,.12)!important;
+}
+.medix-announcement-copy p{
+ position:relative!important;margin:12px 0 0!important;padding:12px 17px 2px 0!important;
+ border-top:1px solid rgba(216,198,155,.15)!important;
+ color:#e1dfd6!important;font:400 clamp(14px,1.15vw,16px)/2.05 var(--font-ui)!important;
+ white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:760px){
+ .medix-announcement{
+  grid-template-columns:48px minmax(0,1fr)!important;gap:13px!important;
+  width:calc(100% - 22px)!important;margin:15px auto 21px!important;
+  padding:19px 16px 20px!important;border-radius:20px!important;
+ }
+ .medix-announcement::before{inset:5px!important;border-radius:15px!important}
+ .medix-announcement-icon{
+  width:46px!important;height:46px!important;border-radius:15px!important;
+  font-size:18px!important;
+ }
+ .medix-announcement-label{font-size:9px!important;margin-bottom:7px!important;padding:4px 9px!important}
+ .medix-announcement-copy strong{font-size:19px!important;line-height:1.5!important}
+ .medix-announcement-copy p{font-size:13px!important;line-height:1.95!important;margin-top:9px!important;padding-top:10px!important}
+}
+@media(max-width:420px){
+ .medix-announcement{grid-template-columns:40px minmax(0,1fr)!important;gap:10px!important;padding:15px 12px 17px!important}
+ .medix-announcement-icon{width:39px!important;height:39px!important;border-radius:13px!important;font-size:16px!important}
+ .medix-announcement-copy strong{font-size:17px!important}
+ .medix-announcement-copy p{font-size:12.5px!important;line-height:1.9!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .medix-announcement{animation:medixNoticeReveal .7s cubic-bezier(.2,.75,.25,1) both!important}
+ @keyframes medixNoticeReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 }
 
 </style>
