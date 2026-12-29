@@ -2552,7 +2552,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-focus-number-bounds-24" defer></script>
+    <script src="./medix-main.js?v=fakkarni-luxury-icons-25" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -12445,6 +12445,69 @@ html[data-theme="light"] .countdown-section .appt-field>span{color:#496e53!impor
  .study-timer-section .timer-display #timerTime{
   font-size:clamp(56px,16vw,66px)!important;
  }
+}
+
+
+/* FAKKARNI — refined luxury icon language for the three utility cards */
+.countdown-section .medix-alarm-settings>summary{
+ gap:13px!important;
+ letter-spacing:.01em!important;
+}
+.countdown-section .medix-alarm-settings>summary i{
+ width:38px!important;height:38px!important;flex:0 0 38px!important;
+ font-size:16px!important;line-height:1!important;
+ border-radius:12px!important;
+ border:1px solid rgba(194,211,185,.34)!important;
+ color:#e6d39f!important;
+ background:linear-gradient(145deg,rgba(216,189,123,.19),rgba(134,164,137,.10))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.13),
+  inset 0 -5px 10px rgba(0,0,0,.12),
+  0 5px 13px rgba(0,0,0,.18),
+  0 0 12px rgba(190,205,157,.055)!important;
+ text-shadow:0 1px 8px rgba(231,210,158,.22)!important;
+ transition:transform .32s cubic-bezier(.2,.8,.2,1),color .3s ease,
+  background .3s ease,border-color .3s ease,box-shadow .3s ease!important;
+}
+.countdown-section .medix-alarm-settings:nth-child(1)>summary i{
+ color:#e6d39f!important;
+ border-color:rgba(220,195,137,.38)!important;
+ background:linear-gradient(145deg,rgba(220,195,137,.20),rgba(151,133,91,.09))!important;
+}
+.countdown-section .medix-alarm-settings:nth-child(2)>summary i{
+ color:#b9d9c2!important;
+ border-color:rgba(159,199,171,.38)!important;
+ background:linear-gradient(145deg,rgba(143,190,157,.20),rgba(83,125,94,.10))!important;
+ text-shadow:0 1px 9px rgba(164,211,177,.22)!important;
+}
+.countdown-section .medix-alarm-settings:nth-child(3)>summary i{
+ color:#d4dfc1!important;
+ border-color:rgba(190,207,169,.38)!important;
+ background:linear-gradient(145deg,rgba(177,198,151,.19),rgba(111,139,103,.10))!important;
+ text-shadow:0 1px 9px rgba(196,216,171,.20)!important;
+}
+.countdown-section .medix-alarm-settings:hover>summary i,
+.countdown-section .medix-alarm-settings[open]>summary i{
+ transform:translateY(-1px) scale(1.055)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),
+  0 7px 16px rgba(0,0,0,.20),0 0 15px rgba(180,207,166,.10)!important;
+}
+.countdown-section .medix-alarm-settings>summary:focus-visible{
+ outline:2px solid rgba(194,218,174,.68)!important;
+ outline-offset:4px!important;
+ border-radius:12px!important;
+}
+html[data-theme="light"] .countdown-section .medix-alarm-settings>summary i{
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 12px rgba(45,75,51,.09)!important;
+}
+@media(max-width:760px){
+ .countdown-section .medix-alarm-settings>summary{gap:11px!important}
+ .countdown-section .medix-alarm-settings>summary i{
+  width:35px!important;height:35px!important;flex-basis:35px!important;font-size:15px!important;
+  border-radius:11px!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .countdown-section .medix-alarm-settings>summary i{transition:none!important}
 }
 
 </style>
