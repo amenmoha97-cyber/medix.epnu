@@ -3590,10 +3590,10 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
    const r=mini.getBoundingClientRect();
    const isResize=e.target.closest('.mx-mini-resize-grip');
    action={type:isResize?'resize':'drag',id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,width:r.width,height:r.height,moved:false};
-   try{mini.setPointerCapture(e.pointerId)}catch(_){}
+   // Keep native click targeting intact so tapping the player opens the full recording.
    if(action.type==='drag')mini.classList.add('mx-mini-dragging');
   });
-  mini.addEventListener('pointermove',e=>{
+  window.addEventListener('pointermove',e=>{
    if(!action||action.id!==e.pointerId)return;
    const dx=e.clientX-action.x,dy=e.clientY-action.y;
    if(!action.moved&&Math.hypot(dx,dy)<4)return;
@@ -3605,9 +3605,8 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
     setGeometry({left:action.left,top:action.top,width:action.width+dx,height:action.height+dy});
    }
   });
-  mini.addEventListener('pointerup',e=>{if(action?.id===e.pointerId)finish()});
-  mini.addEventListener('pointercancel',e=>{if(action?.id===e.pointerId)finish()});
-  mini.addEventListener('lostpointercapture',finish);
+  window.addEventListener('pointerup',e=>{if(action?.id===e.pointerId)finish()});
+  window.addEventListener('pointercancel',e=>{if(action?.id===e.pointerId)finish()});
   mini.addEventListener('click',e=>{
    if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;clearTimeout(suppressTimer);}
   },true);
