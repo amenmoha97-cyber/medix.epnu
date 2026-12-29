@@ -2551,7 +2551,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-focus-chronograph-3" defer></script>
+    <script src="./medix-main.js?v=focus-labels-clean-4" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11088,6 +11088,39 @@ html[data-theme="light"] .study-timer-section .timer-stat{
 }
 @media(prefers-reduced-motion:reduce){
  .study-timer-section .timer-display-wrap::before{animation:none!important}
+}
+
+
+/* Focus Time tabs — isolate Arabic labels from Latin duration values */
+.study-timer-section .timer-modes{direction:rtl!important}
+.study-timer-section .timer-mode-btn{
+ direction:rtl!important;unicode-bidi:isolate!important;
+ display:inline-flex!important;flex-direction:row!important;
+ align-items:center!important;justify-content:center!important;
+ gap:clamp(8px,1vw,13px)!important;
+ white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;
+ letter-spacing:0!important;line-height:1.25!important;
+ font-variant-numeric:normal!important;
+}
+.study-timer-section .timer-mode-btn .mode-name{
+ display:inline-block!important;direction:rtl!important;unicode-bidi:isolate!important;
+ flex:0 1 auto!important;white-space:nowrap!important;line-height:1.3!important;
+}
+.study-timer-section .timer-mode-btn .mode-duration{
+ display:inline-block!important;direction:ltr!important;unicode-bidi:isolate!important;
+ flex:0 0 auto!important;white-space:nowrap!important;
+ font-family:Arial,sans-serif!important;font-variant-numeric:tabular-nums!important;
+ letter-spacing:.015em!important;line-height:1.3!important;
+}
+@media(min-width:601px){
+ .study-timer-section .timer-mode-btn{min-width:142px!important;padding-inline:19px!important}
+}
+@media(max-width:600px){
+ .study-timer-section .timer-mode-btn{
+  min-width:0!important;gap:5px!important;padding-inline:5px!important;
+  font-size:clamp(10px,2.7vw,12px)!important;
+ }
+ .study-timer-section .timer-mode-btn .mode-duration{font-size:.92em!important}
 }
 
 </style>
