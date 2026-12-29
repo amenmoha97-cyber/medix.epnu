@@ -2554,7 +2554,7 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
         .btn-gold { width: 100%; padding: 0.9rem; background: var(--gold-primary); color: #0A0A0A; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; margin-top: 0.5rem; }
     </style>
 
-    <script src="./medix-main.js?v=golden-settings-dial-fix-6" defer></script>
+    <script src="./medix-main.js?v=golden-rhythm-luxury-7" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -11289,6 +11289,55 @@ html[data-theme="light"] .study-timer-section .timer-stat{
  .study-timer-section .timer-display #timerTime{
   font-size:clamp(49px,13vw,65px)!important;letter-spacing:-.025em!important;
  }
+}
+
+
+/* GOLDEN FOCUS — luxury session rhythm strip */
+.study-timer-section .timer-cycle-info{
+ width:min(100%,850px)!important;margin:13px auto 24px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ gap:9px!important;padding:13px 20px 14px!important;
+ border:1px solid rgba(226,193,119,.23)!important;border-radius:18px!important;
+ background:linear-gradient(110deg,rgba(255,255,255,.025),rgba(221,184,103,.075),rgba(255,255,255,.02))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 9px 24px rgba(0,0,0,.14)!important;
+}
+.study-timer-section .golden-rhythm-kicker{
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ color:rgba(237,211,157,.67);font:800 9px/1.2 var(--font-ui,sans-serif);
+ letter-spacing:.22em;text-transform:uppercase;
+}
+.study-timer-section .golden-rhythm-kicker i{font-size:10px;color:#e7c77e}
+.study-timer-section .golden-rhythm-items{
+ width:100%;display:flex;align-items:center;justify-content:center;
+ gap:clamp(12px,2.5vw,28px);flex-wrap:wrap;
+}
+.study-timer-section .golden-rhythm-item{
+ min-width:105px;display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.study-timer-section .golden-rhythm-item strong{
+ display:flex;align-items:baseline;gap:4px;
+ color:#f0d391;font:850 17px/1.1 var(--font-ui,sans-serif);
+ font-variant-numeric:tabular-nums;letter-spacing:-.025em;
+ text-shadow:0 2px 12px rgba(224,186,103,.13);
+}
+.study-timer-section .golden-rhythm-item strong small{
+ color:rgba(230,203,148,.64);font-size:8px;letter-spacing:.12em;font-weight:800;
+}
+.study-timer-section .golden-rhythm-item em{
+ color:rgba(240,230,210,.72);font-style:normal;font-size:10px;font-weight:650;
+ white-space:nowrap;
+}
+.study-timer-section .golden-rhythm-separator{
+ width:1px;height:27px;flex:0 0 1px;
+ background:linear-gradient(180deg,transparent,rgba(226,193,119,.35),transparent);
+}
+@media(max-width:600px){
+ .study-timer-section .timer-cycle-info{padding:11px 9px!important;margin:10px auto 18px!important;gap:8px!important}
+ .study-timer-section .golden-rhythm-items{gap:10px 13px!important}
+ .study-timer-section .golden-rhythm-item{min-width:calc(50% - 18px)!important}
+ .study-timer-section .golden-rhythm-separator{display:none!important}
+ .study-timer-section .golden-rhythm-item strong{font-size:15px!important}
+ .study-timer-section .golden-rhythm-item em{font-size:9px!important}
 }
 
 </style>
