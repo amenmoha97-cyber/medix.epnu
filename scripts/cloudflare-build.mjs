@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs";
+const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
+if (!config.previews?.d1_databases?.some(db => db.binding === "DB")) throw new Error("Missing preview DB in wrangler.jsonc");
+console.log("MEDIX preview configuration verified");
 import { execFileSync } from "node:child_process";
 import { mkdirSync, copyFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
