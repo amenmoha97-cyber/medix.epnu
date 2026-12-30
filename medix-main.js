@@ -3081,12 +3081,15 @@ function medixRestorePendingViewer(){
                 if (authError || !authData || !authData.user) {
                     setBtnLoading(btn, false);
                     medixSetLoginJourney("hide");
+                    const serviceRestricted = authError?.status === 402 || /exceed_egress_quota|service.*restricted|quota/i.test(String(authError?.message || ""));
+                    if (serviceRestricted) {
+                        return showErr("خدمة تسجيل الدخول متوقفة مؤقتًا بسبب تجاوز حصة المشروع. يلزم استعادة خدمة Supabase أو رفع الحصة من لوحة المشروع.");
+                    }
                     if (authError?.code === "invalid_credentials" || authError?.message === "Invalid login credentials") {
                         if (input.value === password) animateLoginDots(input, false);
-                    } else {
-                        return showErr("تعذّر التحقق من بيانات الدخول. حاول مرة أخرى بعد قليل.");
+                        return showErr("البريد الإلكتروني أو كلمة السر غير صحيحة.");
                     }
-                    return showErr("البريد الإلكتروني أو كلمة السر غير صحيحة.");
+                    return showErr("تعذّر التحقق من بيانات الدخول. حاول مرة أخرى بعد قليل.");
                 }
                 const { data: profile } = await supabaseClient.from("profiles").select("full_name,email").eq("id", authData.user.id).maybeSingle();
                 const displayName = (profile && profile.full_name) ? profile.full_name : (authData.user.user_metadata?.full_name || email);
@@ -3112,7 +3115,10 @@ function medixRestorePendingViewer(){
                 console.error(err);
                 setBtnLoading(btn, false);
                 medixSetLoginJourney("hide");
-                showErr("خطأ في الاتصال بـ Supabase.");
+                const serviceRestricted = err?.status === 402 || /exceed_egress_quota|service.*restricted|quota/i.test(String(err?.message || ""));
+                showErr(serviceRestricted
+                    ? "خدمة تسجيل الدخول متوقفة مؤقتًا بسبب تجاوز حصة المشروع. يلزم استعادة خدمة Supabase أو رفع الحصة من لوحة المشروع."
+                    : "خطأ في الاتصال بـ Supabase.");
             }
         });
 
