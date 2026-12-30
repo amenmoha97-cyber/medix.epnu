@@ -3400,31 +3400,23 @@ function mxRestoreReadingPosition(saved){
     const saved=window.getMedixReadingPosition?.(url);
     viewer.src=readingObjectUrl+(saved?.page?'#page='+saved.page:'');host.replaceChildren(viewer);return;
    }
-   let lib,target;
-   try {
-    if(offline)readingObjectUrl=URL.createObjectURL(offline);
-    [lib,target]=await Promise.all([window.mxLoadPdfJs(),offline?Promise.resolve(readingObjectUrl):window.mxFreshFileUrl(url)]);
-   } catch(error) {
-    const blob=offline||await window.medixOfflineBlob?.(url);
-    if(!blob)throw error;
-    const viewer=document.createElement('iframe');viewer.title=name||'PDF';viewer.className='mx-offline-pdf-frame';
-    if(!readingObjectUrl)readingObjectUrl=URL.createObjectURL(blob);
-    const saved=window.getMedixReadingPosition?.(url);viewer.src=readingObjectUrl+(saved?.page?'#page='+saved.page:'');host.replaceChildren(viewer);
-    return;
-   }
-   if(gen!==generation)return;
-   const options={isEvalSupported:false,cMapUrl:lib.mxAssetRoot+'cmaps/',cMapPacked:true,standardFontDataUrl:lib.mxAssetRoot+'standard_fonts/'};
-   loading=lib.getDocument({...options,url:target,rangeChunkSize:65536,disableStream:true,disableAutoFetch:true});
-   let result;
-   try{result=await loading.promise;}
-   catch(error){
+   let lib,bytes;
+    try {
+     if(offline)readingObjectUrl=URL.createObjectURL(offline);
+     [lib,bytes]=await Promise.all([window.mxLoadPdfJs(),offline?Promise.resolve(await offline.arrayBuffer()):window.mxReadPdfBytes(url)]);
+    } catch(error) {
+     const blob=offline||await window.medixOfflineBlob?.(url);
+     if(!blob)throw error;
+     const viewer=document.createElement('iframe');viewer.title=name||'PDF';viewer.className='mx-offline-pdf-frame';
+     if(!readingObjectUrl)readingObjectUrl=URL.createObjectURL(blob);
+     const saved=window.getMedixReadingPosition?.(url);viewer.src=readingObjectUrl+(saved?.page?'#page='+saved.page:'');host.replaceChildren(viewer);
+     return;
+    }
     if(gen!==generation)return;
-    try{await loading.destroy();}catch(_){}
-    const bytes=await window.mxReadPdfBytes(url);if(gen!==generation)return;
+    const options={isEvalSupported:false,cMapUrl:lib.mxAssetRoot+'cmaps/',cMapPacked:true,standardFontDataUrl:lib.mxAssetRoot+'standard_fonts/'};
     loading=lib.getDocument({...options,data:new Uint8Array(bytes)});
-    result=await loading.promise;
-   }
-   if(gen!==generation){result.destroy();return;}doc=result;
+    const result=await loading.promise;
+    if(gen!==generation){result.destroy();return;}doc=result;
    const first=await doc.getPage(1);if(gen!==generation)return;
    const base=first.getViewport({scale:1}),ratio=base.height/base.width;
    const container=document.createElement('div');container.className='mx-reader-pages';host.replaceChildren(container);
@@ -3719,27 +3711,70 @@ document.addEventListener('DOMContentLoaded', () => {
   for (const b of new Uint8Array(bytes)) hash = Math.imul(hash ^ b, 16777619);
   return bytes.byteLength + '-' + (hash >>> 0).toString(16);
  }
- async function getPdfBytesUncached(url) {
-  if(!navigator.onLine){
-   const blob=await window.medixOfflineBlob?.(url);
-   if(blob)return blob.arrayBuffer();
+ function medixPersistentPdfKey(url){
+   const uid=typeof getUserKey==='function'?getUserKey():'guest';
+   if(!uid||uid==='guest')return '';
+   let key=String(url||'');
+   try{key=typeof medixResourceKey==='function'?medixResourceKey(url):key;}catch(_){}
+   return '__medix_pdf_cache__:'+uid+':'+key;
   }
-  let bytes;
-  try{
-   const target=await window.mxFreshFileUrl(url);
-   const parsed=new URL(target,document.baseURI);
-   const response=await fetch(parsed.href,{credentials:parsed.origin===location.origin?'same-origin':'omit'});
-   if(!response.ok)throw new Error('تعذر تحميل الملف ('+response.status+')');
-   bytes=await response.arrayBuffer();
-  }catch(error){
-   const blob=await window.medixOfflineBlob?.(url);
-   if(!blob)throw error;
-   bytes=await blob.arrayBuffer();
+  async function medixReadPersistentPdf(url){
+   const id=medixPersistentPdfKey(url);if(!id)return null;
+   try{
+    const record=await dbRead(id);if(!record||record.version!==2||!(record.bytes instanceof ArrayBuffer))return null;
+    const current=typeof medixFileVersion==='function'?medixFileVersion({url}):'';
+    if(current&&record.resourceVersion&&current!==record.resourceVersion)return null;
+    return record.bytes.slice(0);
+   }catch(_){return null;}
   }
-  if(!new TextDecoder('latin1').decode(bytes.slice(0,1024)).includes('%PDF-'))throw new Error('الملف ليس PDF');
-  return bytes;
- }
- const pdfByteCache=new Map();
+  async function medixWritePersistentPdf(url,bytes){
+   const id=medixPersistentPdfKey(url);
+   if(!id||!(bytes instanceof ArrayBuffer)||bytes.byteLength>25*1024*1024)return;
+   try{
+    const db=await openDb();
+    const records=await new Promise((resolve,reject)=>{
+     const tx=db.transaction('documents','readonly'),req=tx.objectStore('documents').getAll();
+     req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);
+    });
+    const prefix='__medix_pdf_cache__:',cached=records.filter(r=>typeof r.id==='string'&&r.id.startsWith(prefix));
+    let total=cached.reduce((n,r)=>n+(Number(r.size)||0),0);
+    const existing=cached.find(r=>r.id===id);if(existing)total-=Number(existing.size)||0;
+    const candidates=cached.filter(r=>r.id!==id).sort((x,y)=>(x.accessedAt||x.savedAt||0)-(y.accessedAt||y.savedAt||0));
+    while(total+bytes.byteLength>100*1024*1024&&candidates.length){
+     const victim=candidates.shift();await new Promise((resolve,reject)=>{
+      const tx=db.transaction('documents','readwrite');tx.objectStore('documents').delete(victim.id);
+      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Cache cleanup failed'));
+     });total-=Number(victim.size)||0;
+    }
+    if(total+bytes.byteLength>100*1024*1024)return;
+    const resourceVersion=typeof medixFileVersion==='function'?medixFileVersion({url}):'';
+    await dbWrite({id,version:2,bytes:bytes.slice(0),size:bytes.byteLength,resourceVersion,savedAt:Date.now(),accessedAt:Date.now()});
+   }catch(error){console.info('MEDIX local PDF cache skipped:',error?.message||error);}
+  }
+  async function getPdfBytesUncached(url) {
+   const saved=await medixReadPersistentPdf(url);if(saved)return saved;
+   if(!navigator.onLine){
+    const blob=await window.medixOfflineBlob?.(url);
+    if(blob)return blob.arrayBuffer();
+    throw new Error('لا توجد نسخة محفوظة من الملف على هذا الجهاز.');
+   }
+   let bytes;
+   try{
+    const target=await window.mxFreshFileUrl(url);
+    const parsed=new URL(target,document.baseURI);
+    const response=await fetch(parsed.href,{credentials:parsed.origin===location.origin?'same-origin':'omit',cache:'force-cache'});
+    if(!response.ok)throw new Error('تعذر تحميل الملف ('+response.status+')');
+    bytes=await response.arrayBuffer();
+   }catch(error){
+    const blob=await window.medixOfflineBlob?.(url);
+    if(!blob)throw error;
+    bytes=await blob.arrayBuffer();
+   }
+   if(!new TextDecoder('latin1').decode(bytes.slice(0,1024)).includes('%PDF-'))throw new Error('الملف ليس PDF');
+   await medixWritePersistentPdf(url,bytes);
+   return bytes;
+  }
+  const pdfByteCache=new Map();
  async function getPdfBytes(url) {
   let entry=pdfByteCache.get(url);
   if(entry&&Date.now()-entry.time<120000){pdfByteCache.delete(url);pdfByteCache.set(url,entry);return (await entry.promise).slice(0);}
