@@ -2788,66 +2788,64 @@ html[data-theme="light"] .extra-library-section.extra-library-summaries .file-se
                 }
             }catch(error){console.debug('MEDIX settings refresh postponed:',error);}
         }
-        async function mxEnsureRevision(){
-            if(mxRevisionChannel||mxRevisionChecking||Date.now()<mxRevisionProbe)return;
-            mxRevisionChecking=true;
-            try{
-                const {data,error}=await supabaseClient.from('medix_live_revision').select('revision').eq('id',1).maybeSingle();
-                if(error||!data){mxRevisionProbe=Date.now()+600000;return;}
-                const channel=supabaseClient.channel('medix-revision');
-                mxRevisionChannel=channel;
-                channel.on('postgres_changes',{event:'UPDATE',schema:'public',table:'medix_live_revision'},payload=>{
-                    const table=payload.new?.last_table;
-                    if(['nova_content_files','nova_content_blocks','nova_site_assets'].includes(table))novaRefreshVisibleContent();
-                    if(['nova_global_announcements','nova_platform_settings'].includes(table))mxRefreshNotices();
-                    if(table==='nova_weekly_schedules')window.mxReloadWeekly?.();
-                }).subscribe(status=>{
-                    if(mxRevisionChannel!==channel)return;
-                    if(status==='SUBSCRIBED'){novaRefreshVisibleContent();mxRefreshNotices();}
-                    if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
-                        mxRevisionChannel=null;mxRevisionProbe=Date.now()+15000;
-                        supabaseClient.removeChannel(channel).catch(()=>{});
-                        setTimeout(()=>{if(naActive||document.getElementById('naGateTitle')?.textContent==='MEDIX تحت الصيانة')mxEnsureRevision();},16000);
-                    }
-                });
-            }catch(error){mxRevisionProbe=Date.now()+60000;console.debug('MEDIX live revision unavailable:',error);}
-            finally{mxRevisionChecking=false;}
+        let mxLastRevision=null,mxRevisionFlight=null,mxRevisionTimer=0;
+        function mxApplyRevision(row,force=false){
+            if(!row||row.revision==null)return;
+            const next=Number(row.revision),previous=mxLastRevision;
+            if(previous!==null&&next<=previous)return;
+            mxLastRevision=next;
+            if(previous===null||force||next!==previous+1){
+                novaRefreshVisibleContent();mxRefreshNotices();window.mxReloadWeekly?.();return;
+            }
+            const table=row.last_table;
+            if(['nova_content_files','nova_content_blocks','nova_site_assets'].includes(table))novaRefreshVisibleContent();
+            else if(['nova_global_announcements','nova_platform_settings'].includes(table))mxRefreshNotices();
+            else if(table==='nova_weekly_schedules')window.mxReloadWeekly?.();
+            else {novaRefreshVisibleContent();mxRefreshNotices();window.mxReloadWeekly?.();}
+        }
+        async function mxCheckRevision(force=false){
+            if(!naActive||document.hidden||!navigator.onLine||mxRevisionFlight)return;
+            mxRevisionFlight=(async()=>{
+                try{
+                    const {data,error}=await supabaseClient.from('medix_live_revision').select('revision,last_table').eq('id',1).maybeSingle();
+                    if(error||!data)return;
+                    // A missed event can include changes to several different tables.
+                    mxApplyRevision(data,force||mxLastRevision!==Number(data.revision));
+                }catch(error){console.debug('MEDIX revision check postponed:',error);}
+            })().finally(()=>{mxRevisionFlight=null;});
+            return mxRevisionFlight;
         }
         function novaSubscribeContentRealtime(){
             if(!mxLiveStarted){
                 mxLiveStarted=true;
-                const catchUp=()=>{
-                if(document.hidden)return;
-                if(!naActive){
-                    if(document.getElementById('naGateTitle')?.textContent==='MEDIX تحت الصيانة')showMainApp();
-                    return;
-                }
-                    mxEnsureRevision();novaRefreshVisibleContent();mxRefreshNotices();window.mxReloadWeekly?.();
-                };
+                const catchUp=()=>{if(!document.hidden){if(!mxRevisionChannel&&Date.now()>=mxRevisionProbe)novaSubscribeContentRealtime();else void mxCheckRevision();}};
                 document.addEventListener('visibilitychange',catchUp);
                 window.addEventListener('online',catchUp);
-                setInterval(catchUp,120000);
+                setInterval(catchUp,300000);
             }
-            mxEnsureRevision();
-            if(novaContentRealtimeChannel)return;
-            let retry=0;
-            const connect=()=>{
-                if(novaContentRealtimeChannel)return;
-                const channel=supabaseClient.channel('nova-live-content');
-                novaContentRealtimeChannel=channel;
-                for(const table of ['nova_content_files','nova_content_blocks',...(mxAssetsAvailable?['nova_site_assets']:[])])
-                    channel.on('postgres_changes',{event:'*',schema:'public',table},novaRefreshVisibleContent);
-                channel.subscribe(status=>{
-                    if(channel!==novaContentRealtimeChannel)return;
-                    if(status==='SUBSCRIBED'){retry=0;novaRefreshVisibleContent();mxRefreshNotices();}
-                    if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
-                        novaContentRealtimeChannel=null;
-                        supabaseClient.removeChannel(channel).catch(()=>{});
-                        setTimeout(connect,Math.min(60000,3000*Math.pow(2,retry++)));
-                    }
-                });
-            };
-            connect();
+            if(mxRevisionChannel||mxRevisionChecking)return;
+            mxRevisionChecking=true;
+            void (async()=>{
+                try{
+                    const {data,error}=await supabaseClient.from('medix_live_revision').select('revision,last_table').eq('id',1).maybeSingle();
+                    if(error||!data){mxRevisionProbe=Date.now()+60000;return;}
+                    mxApplyRevision(data);
+                    const channel=supabaseClient.channel('medix-revision');
+                    mxRevisionChannel=channel;
+                    channel.on('postgres_changes',{event:'UPDATE',schema:'public',table:'medix_live_revision',filter:'id=eq.1'},payload=>mxApplyRevision(payload.new))
+                    .subscribe(status=>{
+                        if(mxRevisionChannel!==channel)return;
+                        if(status==='SUBSCRIBED'){void mxCheckRevision();return;}
+                        if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
+                            mxRevisionChannel=null;
+                            supabaseClient.removeChannel(channel).catch(()=>{});
+                            clearTimeout(mxRevisionTimer);
+                            mxRevisionTimer=setTimeout(()=>{if(naActive&&!document.hidden)novaSubscribeContentRealtime();},30000);
+                        }
+                    });
+                }catch(error){console.debug('MEDIX live revision unavailable:',error);}
+                finally{mxRevisionChecking=false;}
+            })();
         }
 
     </script>
@@ -4567,7 +4565,7 @@ function startMedixFeatures(){
  localStorage.setItem('medix_offline_last_user',uid);
  medixApplyColor();renderMedixColorChoices();renderMedixCalendar();renderMedixWeeklyReport();
  syncMedixStudentTools(false);
- medixFeatureState.poll=setInterval(()=>syncMedixStudentTools(false),60000);
+ medixFeatureState.poll=setInterval(()=>{if(!document.hidden&&navigator.onLine)syncMedixStudentTools(false);},300000);
 }
 function stopMedixFeatures(){
  clearTimeout(medixFeatureState.timer);clearInterval(medixFeatureState.poll);
