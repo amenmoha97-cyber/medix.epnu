@@ -67,6 +67,41 @@ self.addEventListener('fetch', event => {
   })());
 });
 
+// Uploaded files: download once per device. The signed token changes on every
+// visit, so the cache key leaves it out.
+const FILES_CACHE = 'medix-files-v1';
+const FILES_LIMIT = 120;
+
+async function serveFile(event, url) {
+  url.searchParams.delete('token');
+  const key = url.href;
+  let cache;
+  try {
+    cache = await caches.open(FILES_CACHE);
+    const hit = await cache.match(key);
+    if (hit) return hit;
+  } catch (error) { console.warn('MEDIX file cache unavailable:', error); }
+  const response = await fetch(event.request.url, { mode: 'cors', credentials: 'omit' });
+  if (cache && response.status === 200) {
+    const copy = response.clone();
+    event.waitUntil((async () => {
+      await cache.put(key, copy);
+      const keys = await cache.keys();
+      await Promise.all(keys.slice(0, Math.max(0, keys.length - FILES_LIMIT)).map(k => cache.delete(k)));
+    })().catch(error => console.warn('MEDIX file was not cached:', error)));
+  }
+  return response;
+}
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  // Range requests (audio seeking) go straight to the network.
+  if (request.method !== 'GET' || request.headers.has('range')) return;
+  const url = new URL(request.url);
+  if (!url.hostname.endsWith('.supabase.co') || !url.pathname.startsWith('/storage/v1/object/sign/')) return;
+  event.respondWith(serveFile(event, url));
+});
+
 self.addEventListener('push', event => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch (_) { payload = { message: event.data?.text() || '' }; }
