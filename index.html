@@ -5321,6 +5321,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 
         window.onload = async function() {
             const overlay = document.getElementById("authOverlay");
+            overlay?.removeAttribute("aria-busy");
             let restored = false;
             try {
                 const sessionResult = await Promise.race([
