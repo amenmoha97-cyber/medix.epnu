@@ -24,7 +24,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.field{background:#0c0c0c;border:1px solid #413821;color:var(--text);border-radius:10px;padding:10px 12px;min-width:180px;outline:none}.field:focus{border-color:var(--gold)}
 .tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px 10px;text-align:right;border-bottom:1px solid #30291c;font-size:13px}th{color:var(--gold2);font-weight:700}td{color:#e9dfd1}.status{display:inline-block;padding:4px 9px;border-radius:20px;font-size:11px;background:#7772;color:#ddd}.status.approved{background:#39c98720;color:#64e2a6}.status.pending{background:#d4af3720;color:#f3d779}.status.blocked,.status.rejected{background:#e66b6320;color:#ff9990}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:6px 9px;font-size:11px}
 .notice{padding:13px 15px;border-radius:12px;background:#d4af3710;border:1px solid #d4af3733;color:#e8d69e;font-size:13px;line-height:1.8}
-.view{display:none}.view.active{display:block}.login{position:relative;isolation:isolate;overflow:hidden;max-width:500px;margin:clamp(6vh,9vh,12vh) auto;padding:30px;background:linear-gradient(145deg,rgba(27,25,20,.98),rgba(14,14,13,.98));border:1px solid rgba(212,175,55,.36);box-shadow:0 28px 80px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.025) inset}.login::before{content:"";position:absolute;inset:-35% -20% auto;height:230px;background:radial-gradient(circle,rgba(212,175,55,.18),transparent 68%);filter:blur(10px);z-index:-1;pointer-events:none;animation:medixLoginGlow 4.8s ease-in-out infinite}.login::after{content:"";position:absolute;width:230px;height:230px;left:-100px;bottom:-150px;border:1px solid rgba(212,175,55,.16);border-radius:50%;box-shadow:0 0 0 22px rgba(212,175,55,.025),0 0 0 44px rgba(212,175,55,.02);z-index:-1;animation:medixLoginOrbit 9s linear infinite;pointer-events:none}.login h2{margin:0;font-size:clamp(21px,3vw,27px);letter-spacing:-.3px}.login input{width:100%;margin:8px 0 13px}.login .btn{width:100%}.login .btn.primary{position:relative;overflow:hidden;min-height:50px;transition:transform .28s ease,box-shadow .28s ease,background .28s ease}.login .btn.primary::before{content:"";position:absolute;inset:0;transform:translateX(-115%);background:linear-gradient(105deg,transparent,rgba(255,255,255,.32),transparent);transition:transform .9s cubic-bezier(.22,1,.36,1)}.login .btn.primary:hover::before{transform:translateX(115%)}.login.auth-loading .btn.primary{pointer-events:none;background:linear-gradient(110deg,#b58e2e,#f1d47b,#b58e2e);background-size:220% 100%;animation:medixLoginButton 1.25s ease-in-out infinite}.login.auth-loading .btn.primary>*{opacity:0}.login.auth-loading .btn.primary::after{content:"";position:absolute;width:20px;height:20px;border:2px solid rgba(8,8,8,.28);border-top-color:#111;border-radius:50%;inset:50% auto auto 50%;margin:-11px 0 0 -11px;animation:medixLoginSpin .72s linear infinite}.login.auth-success{animation:medixLoginSuccess .55s cubic-bezier(.22,1,.36,1) both}.login.auth-success .btn.primary{background:linear-gradient(135deg,#2fba7a,#45d99b);color:#07130e;box-shadow:0 12px 30px rgba(57,201,135,.28)}.login.auth-error{animation:medixLoginShake .42s cubic-bezier(.36,.07,.19,.97) both}.login-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}.login-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;color:#15110a;background:linear-gradient(145deg,#f4d884,#b88c28);box-shadow:0 10px 24px rgba(212,175,55,.2);font-size:20px;animation:medixLoginMark 3.2s ease-in-out infinite}.login-subtitle{margin:7px 0 22px;color:var(--muted);font-size:13px;line-height:1.8}.login-field-label{display:block;color:#dfd0ae;font-size:12px;font-weight:700;margin:0 0 5px}.login-field-group{position:relative}.login.password-slope-drop .login-password-group{animation:medixPasswordSlopeDrop .78s cubic-bezier(.22,1,.36,1) both}.login.password-slope-drop .login-password-group::after{content:"";position:absolute;right:9%;bottom:4px;width:44%;height:14px;border-bottom:2px solid rgba(230,107,99,.72);border-radius:50%;filter:blur(.2px);opacity:0;animation:medixSlopeTrail .78s ease-out both;pointer-events:none}@keyframes medixPasswordSlopeDrop{0%{transform:translate3d(0,0,0) rotate(0);opacity:1}22%{transform:translate3d(-4px,-2px,0) rotate(-4deg)}48%{transform:translate3d(12px,12px,0) rotate(8deg)}70%{transform:translate3d(34px,44px,0) rotate(18deg);opacity:.34}84%{transform:translate3d(-5px,-5px,0) rotate(-2deg);opacity:.82}100%{transform:translate3d(0,0,0) rotate(0);opacity:1}}@keyframes medixSlopeTrail{0%,30%{opacity:0;transform:translateX(-18px) scaleX(.5)}55%{opacity:.8;transform:translateX(4px) scaleX(1)}100%{opacity:0;transform:translateX(30px) scaleX(.7)}}.login-security{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;color:#918672;font-size:11px}.login-security i{color:var(--green)}.msg{min-height:24px;color:var(--muted);font-size:13px;margin-top:10px}.hidden{display:none!important}@keyframes medixLoginGlow{0%,100%{opacity:.55;transform:translate3d(-2%,0,0) scale(.96)}50%{opacity:1;transform:translate3d(4%,8px) scale(1.06)}}@keyframes medixLoginOrbit{to{transform:rotate(360deg)}}@keyframes medixLoginMark{0%,100%{transform:translateY(0);box-shadow:0 10px 24px rgba(212,175,55,.2)}50%{transform:translateY(-3px);box-shadow:0 15px 32px rgba(212,175,55,.34)}}@keyframes medixLoginButton{0%,100%{background-position:0 0}50%{background-position:100% 0}}@keyframes medixLoginSpin{to{transform:rotate(360deg)}}@keyframes medixLoginSuccess{0%{transform:scale(1);filter:none}45%{transform:scale(1.015);filter:brightness(1.08)}100%{transform:scale(.985);filter:brightness(1.03)}}@keyframes medixLoginShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}@media(prefers-reduced-motion:reduce){.login::before,.login::after,.login-mark,.login.auth-loading .btn.primary{animation:none!important}.login .btn.primary::before{transition:none}}
+.view{display:none}.view.active{display:block}.login{max-width:460px;margin:9vh auto;padding:28px}.login h2{margin-top:0}.login input{width:100%;margin:8px 0 13px}.login .btn{width:100%}.msg{min-height:24px;color:var(--muted);font-size:13px;margin-top:10px}.hidden{display:none!important}
 .coming{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.coming div{padding:17px;border:1px solid var(--line);border-radius:13px;background:#ffffff04}.coming i{color:var(--gold);margin-left:8px}.coming small{display:block;color:var(--muted);margin-top:5px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static;display:grid;grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.shell{padding:12px}.top{padding:13px;align-items:flex-start}.brand h1{font-size:15px}.top-actions{flex-direction:column;align-items:flex-end}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.side{grid-template-columns:1fr 1fr}.welcome{padding:19px}.coming{grid-template-columns:1fr}}
@@ -107,17 +107,13 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
     <div class="top-actions"><span class="pill" id="ownerState">جارٍ التحقق...</span><button class="btn" id="studentPreviewBtn" onclick="previewAsStudent()" hidden><i class="fa-solid fa-eye"></i> معاينة كطالب</button><button class="btn" id="signOutBtn" onclick="signOut()" hidden><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button></div>
   </header>
 
-  <section class="maincard login hidden" id="loginCard" aria-live="polite">
-    <div class="login-head"><div class="login-mark" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></div><div><h2>دخول لوحة MEDIX</h2><p class="login-subtitle">وصول آمن للمالك أو للمحررين المعتمدين.</p></div></div>
-    <label class="login-field-label" for="email">البريد الإلكتروني</label>
-    <input class="field" id="email" type="email" autocomplete="username" placeholder="admin@example.com">
-    <div class="login-field-group login-password-group">
-      <label class="login-field-label" for="password">كلمة المرور</label>
-      <input class="field" id="password" type="password" autocomplete="current-password" placeholder="••••••••">
-    </div>
-    <button class="btn primary" id="loginSubmit" onclick="signIn()"><i class="fa-solid fa-lock"></i><span>تسجيل الدخول</span></button>
-    <div class="msg" id="loginMsg" role="status"></div>
-    <div class="login-security"><i class="fa-solid fa-circle-check"></i><span>اتصال مشفّر وآمن مع MEDIX</span></div>
+  <section class="maincard login hidden" id="loginCard">
+    <h2><i class="fa-solid fa-shield-halved" style="color:var(--gold)"></i> دخول لوحة MEDIX</h2>
+    <p style="color:var(--muted)">دخول آمن للمالك أو للمحررين المعتمدين.</p>
+    <label>البريد الإلكتروني</label><input class="field" id="email" type="email" autocomplete="username" placeholder="admin@example.com">
+    <label>كلمة المرور</label><input class="field" id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button class="btn primary" onclick="signIn()"><i class="fa-solid fa-lock"></i> تسجيل الدخول</button>
+    <div class="msg" id="loginMsg"></div>
   </section>
 
   <div id="adminApp" class="hidden">
@@ -466,25 +462,10 @@ async function showApp(){
   return appInitPromise;
 }
 async function signIn(){
-  const card=$('loginCard'),button=$('loginSubmit'),email=$('email'),password=$('password');
-  if(!card||card.dataset.authBusy==='1')return;
-  card.dataset.authBusy='1';card.classList.remove('auth-error','auth-success');card.classList.add('auth-loading');
-  button.disabled=true;message('loginMsg','جارٍ التحقق من بيانات الدخول...');
-  try{
-    const {error}=await supabaseClient.auth.signInWithPassword({email:email.value.trim(),password:password.value});
-    if(error){card.classList.remove('auth-loading');card.classList.add('auth-error','password-slope-drop');button.disabled=false;message('loginMsg',error.message);setTimeout(()=>card.classList.remove('password-slope-drop'),820);return;}
-    card.classList.remove('auth-loading');card.classList.add('auth-success');
-    button.innerHTML='<i class="fa-solid fa-circle-check"></i><span>تم التحقق</span>';
-    message('loginMsg','تم التحقق — جارٍ تجهيز لوحة التحكم...');
-    await new Promise(resolve=>setTimeout(resolve,420));
-    await showApp();
-  }catch(error){
-    card.classList.remove('auth-loading');card.classList.add('auth-error');button.disabled=false;
-    message('loginMsg',error?.message||'تعذر تسجيل الدخول حاليًا.');
-  }finally{
-    card.dataset.authBusy='';
-    if(!card.classList.contains('auth-success'))button.disabled=false;
-  }
+  message('loginMsg','جارٍ التحقق...');
+  const {error}=await supabaseClient.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error){message('loginMsg',error.message);return;}
+  await showApp();
 }
 async function signOut(){await supabaseClient.auth.signOut();users=[];$('adminApp').classList.add('hidden');$('editorPortal').classList.add('hidden');$('studentPreviewBtn').hidden=true;$('signOutBtn').hidden=true;if(isEmbeddedOwnerConsole){ownerSessionReceived=false;$('loginCard').classList.add('hidden');$('ownerState').textContent='WAITING FOR MEDIX SESSION';}else{$('loginCard').classList.remove('hidden');$('ownerState').textContent='OWNER ACCESS';message('loginMsg','تم تسجيل الخروج.');}}
 
