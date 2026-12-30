@@ -8767,5 +8767,16 @@ async function start(){
 })();
 </script>
 
+<script>
+setTimeout(function(){
+  const o=document.getElementById('authOverlay');
+  if(o && o.getAttribute('aria-busy')==='true'){
+    o.setAttribute('aria-busy','false');
+    o.classList.remove('loading');
+    const a=document.getElementById('loginAlert');
+    if(a){a.textContent='انتهت مهلة الجلسة. سجّل الدخول من جديد.';a.style.display='block';}
+  }
+},10000);
+</script>
 </body>
 </html>
