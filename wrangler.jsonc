@@ -18,5 +18,13 @@
       "database_name": "medix-db",
       "database_id": "423548a1-f6d3-47bc-9245-899e879db7f1"
     }
-  ]
+  ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_id": "423548a1-f6d3-47bc-9245-899e879db7f1"
+      }
+    ]
+  }
 }
